@@ -1,7 +1,7 @@
 {
   "$schema": "https://nami.ai/theme.json",
   "defs": {
-    "darkStep1": "#0d1017",
+    "darkStep1": "#0b110e",
     "darkStep2": "#141414",
     "darkStep3": "#1e1e1e",
     "darkStep4": "#282828",
@@ -9,17 +9,17 @@
     "darkStep6": "#3c3c3c",
     "darkStep7": "#484848",
     "darkStep8": "#606060",
-    "darkStep9": "#fab283",
-    "darkStep10": "#ffc09f",
+    "darkStep9": "#92b3f4",
+    "darkStep10": "#b4cbf8",
     "darkStep11": "#808080",
     "darkStep12": "#eeeeee",
-    "darkSecondary": "#5c9cf5",
-    "darkAccent": "#9d7cd8",
-    "darkRed": "#e06c75",
-    "darkOrange": "#f5a742",
+    "darkSecondary": "#92b3f4",
+    "darkAccent": "#c792ea",
+    "darkRed": "#e5738a",
+    "darkOrange": "#c792ea",
     "darkGreen": "#7fd88f",
     "darkCyan": "#56b6c2",
-    "darkYellow": "#e5c07b",
+    "darkYellow": "#b79df0",
     "lightStep1": "#ffffff",
     "lightStep2": "#fafafa",
     "lightStep3": "#f5f5f5",
@@ -28,17 +28,23 @@
     "lightStep6": "#d4d4d4",
     "lightStep7": "#b8b8b8",
     "lightStep8": "#a0a0a0",
-    "lightStep9": "#3b7dd8",
-    "lightStep10": "#2968c3",
+    "lightStep9": "#2f9e55",
+    "lightStep10": "#1f7a40",
     "lightStep11": "#8a8a8a",
     "lightStep12": "#1a1a1a",
-    "lightSecondary": "#7b5bb6",
-    "lightAccent": "#d68c27",
+    "lightSecondary": "#3b7dd8",
+    "lightAccent": "#8e5bc7",
     "lightRed": "#d1383d",
-    "lightOrange": "#d68c27",
+    "lightOrange": "#8e5bc7",
     "lightGreen": "#3d9a57",
     "lightCyan": "#318795",
-    "lightYellow": "#b0851f"
+    "lightYellow": "#7a55b8",
+    "darkPurple": "#c792ea",
+    "darkTeal": "#4fd6be",
+    "darkPink": "#e58fb0",
+    "lightPurple": "#8e5bc7",
+    "lightTeal": "#1e8f7b",
+    "lightPink": "#c2467a"
   },
   "theme": {
     "primary": {
@@ -58,8 +64,8 @@
       "light": "lightRed"
     },
     "warning": {
-      "dark": "darkOrange",
-      "light": "lightOrange"
+      "dark": "darkPurple",
+      "light": "lightPurple"
     },
     "success": {
       "dark": "darkGreen",
@@ -154,12 +160,12 @@
       "light": "lightStep12"
     },
     "markdownHeading": {
-      "dark": "darkAccent",
-      "light": "lightAccent"
+      "dark": "darkSecondary",
+      "light": "lightSecondary"
     },
     "markdownLink": {
-      "dark": "darkStep9",
-      "light": "lightStep9"
+      "dark": "darkSecondary",
+      "light": "lightSecondary"
     },
     "markdownLinkText": {
       "dark": "darkCyan",
@@ -170,16 +176,16 @@
       "light": "lightGreen"
     },
     "markdownBlockQuote": {
-      "dark": "darkYellow",
-      "light": "lightYellow"
+      "dark": "darkTeal",
+      "light": "lightTeal"
     },
     "markdownEmph": {
       "dark": "darkYellow",
       "light": "lightYellow"
     },
     "markdownStrong": {
-      "dark": "darkOrange",
-      "light": "lightOrange"
+      "dark": "darkPurple",
+      "light": "lightPurple"
     },
     "markdownHorizontalRule": {
       "dark": "darkStep11",
@@ -210,28 +216,28 @@
       "light": "lightStep11"
     },
     "syntaxKeyword": {
-      "dark": "darkAccent",
-      "light": "lightAccent"
+      "dark": "darkPurple",
+      "light": "lightPurple"
     },
     "syntaxFunction": {
-      "dark": "darkStep9",
-      "light": "lightStep9"
+      "dark": "darkSecondary",
+      "light": "lightSecondary"
     },
     "syntaxVariable": {
-      "dark": "darkRed",
-      "light": "lightRed"
+      "dark": "darkPink",
+      "light": "lightPink"
     },
     "syntaxString": {
       "dark": "darkGreen",
       "light": "lightGreen"
     },
     "syntaxNumber": {
-      "dark": "darkOrange",
-      "light": "lightOrange"
+      "dark": "darkPurple",
+      "light": "lightPurple"
     },
     "syntaxType": {
-      "dark": "darkYellow",
-      "light": "lightYellow"
+      "dark": "darkTeal",
+      "light": "lightTeal"
     },
     "syntaxOperator": {
       "dark": "darkCyan",

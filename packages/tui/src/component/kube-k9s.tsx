@@ -2,6 +2,7 @@ import { createEffect, createMemo, createSignal, Match, on, onCleanup, onMount, 
 import { createStore } from "solid-js/store"
 import { TextAttributes } from "@opentui/core"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
+import { execFile } from "node:child_process"
 import { runInteractive } from "../editor"
 import { InstallationVersion } from "@rsmrtk/core/installation/version"
 import { useDialog } from "../ui/dialog"
@@ -22,14 +23,17 @@ import {
   type Hotkey,
 } from "./k9s-chrome"
 import { useToast } from "../ui/toast"
+import { useTheme } from "../context/theme"
 import { useSDK } from "../context/sdk"
 import { useClipboard } from "../context/clipboard"
 import {
   CLUSTER_SCOPED,
+  bindK9sTheme,
   K9S,
   NAMESPACED_KINDS,
   defaultSort,
   filterRows,
+  DROP_ORDER,
   isRightAligned,
   resolveKind,
   rowColor,
@@ -72,6 +76,7 @@ type View =
   | { type: "help" }
 
 export function KubeK9s() {
+  bindK9sTheme(useTheme().theme)
   const dialog = useDialog()
   const toast = useToast()
   const renderer = useRenderer()
@@ -82,10 +87,14 @@ export function KubeK9s() {
   onMount(() => dialog.setSize("full"))
 
   const [ns, setNsSignal] = createSignal("all")
+  // Node picked on the way contexts → nodes → namespaces → pods (as in helmsman); narrows the pods step.
+  const [pickedNode, setPickedNode] = createSignal<string>()
   // kubeconfig context this screen talks to; undefined = kubectl's current one.
   const [cluster, setCluster] = createSignal<string>()
   const [favorites, setFavorites] = createSignal<string[]>(["all", "default"])
   const [store, setStore] = createStore<{ stack: View[] }>({ stack: [{ type: "table", kind: "contexts", filter: "" }] })
+  // Whole-cluster CPU and MEM for the header, summed from the nodes table like helmsman's.
+  const [load, setLoad] = createSignal<{ cpu: string; mem: string }>()
   const [info, setInfo] = createSignal<{ context: string; cluster: string; user: string; version: string }>()
   const [table, setTable] = createSignal<Table>()
   const [text, setText] = createSignal<string>()
@@ -166,6 +175,20 @@ export function KubeK9s() {
     }),
   )
 
+  const refreshLoad = () => {
+    if (view().type === "table" && (view() as any).kind === "contexts") return
+    void sdk.client.experimental.kube.table({ kind: "nodes", ...withCluster() }).then(
+      (result) => {
+        const rows = (result.data?.rows ?? []).filter((row) => row.key !== "all")
+        const total = (index: number) => rows.reduce((sum, row) => sum + (Number(row.cells[index]) || 0), 0)
+        const pct = (used: number, of: number) => (of > 0 ? `${Math.round((used / of) * 100)}%` : "-")
+        setLoad(result.data ? { cpu: pct(total(6), total(7)), mem: pct(total(9), total(10)) } : undefined)
+      },
+      () => setLoad(undefined),
+    )
+  }
+  createEffect(on(cluster, () => { setLoad(undefined); refreshLoad() }))
+
   const scopeFor = (kind: string, forNs: string | undefined) => {
     if (CLUSTER_SCOPED.has(kind)) return {}
     if (!forNs || forNs === "all") return { allNamespaces: "true" as const }
@@ -205,11 +228,14 @@ export function KubeK9s() {
         if (key !== loadKey()) return
         if (!list.data) throw new Error(String((list.error as any)?.message ?? "could not read kubeconfig"))
         setTable({
-          columns: ["NAME", "CLUSTER", "USER", "NAMESPACE", "CURRENT"],
-          rows: list.data.map((item) => ({
-            name: item.name,
-            cells: [item.name, item.cluster, item.user, item.namespace, item.current ? "*" : ""],
-          })),
+          // Same page as helmsman: sorted by name, the active context marked `(*)` in the NAME cell.
+          columns: ["NAME", "CLUSTER", "AUTHINFO", "NAMESPACE"],
+          rows: [...list.data]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((item) => ({
+              name: item.name,
+              cells: [item.current ? `${item.name}(*)` : item.name, item.cluster, item.user, item.namespace],
+            })),
         })
         // First visit: put the cursor on the cluster kubectl already uses.
         const current = list.data.find((item) => item.current)
@@ -228,6 +254,8 @@ export function KubeK9s() {
         if (!result.data) throw new Error(String((result.error as any)?.message ?? "kubectl failed"))
         let next = toTable(result.data)
         if (v.prefix) next = { ...next, rows: next.rows.filter((row) => row.name.startsWith(`${v.prefix}-`)) }
+        // An `all` row first, so every namespace's pods are one Enter away.
+        if (v.kind === "namespaces") next = { ...next, rows: [{ name: "all", cells: ["all", "", ""] }, ...next.rows] }
         setTable(next)
         setLoadError(undefined)
         return
@@ -270,6 +298,7 @@ export function KubeK9s() {
   // entry, on a namespace change or on ctrl-r.
   const timer = setInterval(() => {
     if (view().type !== "resources") void fetchTable(view(), loadKey())
+    refreshLoad()
   }, 3000)
   onCleanup(() => clearInterval(timer))
 
@@ -282,12 +311,20 @@ export function KubeK9s() {
     return v?.sort ?? defaultSort(t.columns)
   })
 
+  // ctrl-z: only rows whose status is not healthy, as in helmsman.
+  const [problemsOnly, setProblemsOnly] = createSignal(false)
+  const [armed, setArmed] = createSignal<{ what: string; at: number }>()
+
   const rows = createMemo<Row[]>(() => {
     const t = table()
     const v = view()
     if (!t) return []
     const sorted = v.type === "table" ? sortRows(t, sort()!) : t.rows
-    return filterRows(sorted, v.type === "table" || v.type === "containers" ? v.filter : "")
+    const filtered = filterRows(sorted, v.type === "table" || v.type === "containers" ? v.filter : "")
+    if (!problemsOnly() || v.type !== "table") return filtered
+    const status = t.columns.indexOf("STATUS")
+    if (status < 0) return filtered
+    return filtered.filter((row) => row.name !== "all" && !/^(Running|Completed|Succeeded|Active|Ready|Bound|Available)$/i.test(row.cells[status] ?? ""))
   })
 
   const pickerRows = createMemo<Row[]>(() =>
@@ -348,7 +385,8 @@ export function KubeK9s() {
 
   // After a refresh the cursor stays on the same object, not the same index.
   createEffect(
-    on([rows, pickerRows], () => {
+    // selKey is a dependency too: the first visit to the contexts list sets it after the rows have arrived.
+    on([rows, pickerRows, () => (view() as { selKey?: string }).selKey], () => {
       const v = view()
       if (v.type !== "table" && v.type !== "containers") return
       const key = v.selKey
@@ -376,6 +414,57 @@ export function KubeK9s() {
     )
   }
 
+  const kubectlArgs = (args: string[]) => [...(cluster() ? [`--context=${cluster()}`] : []), ...args]
+
+  // Destructive keys need a second press within five seconds: the flash line says what will happen.
+  const confirmed = (what: string): boolean => {
+    const pending = armed()
+    if (pending && pending.what === what && Date.now() - pending.at < 5000) {
+      setArmed(undefined)
+      return true
+    }
+    setArmed({ what, at: Date.now() })
+    say(`Press again within 5s to confirm: ${what}`)
+    return false
+  }
+
+  const runKubectl = (args: string[], done: string) =>
+    execFile("kubectl", kubectlArgs(args), { timeout: 120_000 }, (error, _out, stderr) => {
+      if (error) return say((stderr || error.message).trim().split("\n")[0] ?? "kubectl failed", true)
+      say(done)
+      void fetchTable(view(), loadKey())
+    })
+
+  const node = (row: Row, action: "cordon" | "uncordon" | "drain") => {
+    if (row.name === "all") return say("Pick a node first.", true)
+    if (action === "drain") {
+      if (!confirmed(`drain node ${row.name}`)) return
+      return runKubectl(["drain", row.name, "--ignore-daemonsets", "--delete-emptydir-data", "--timeout=60s"], `Drained ${row.name}`)
+    }
+    runKubectl([action, row.name], `${action === "cordon" ? "Cordoned" : "Uncordoned"} ${row.name}`)
+  }
+
+  const remove = (kind: string, row: Row) => {
+    const forNs = rowNs(row)
+    if (kind === "secrets" || row.name === "all") return say("Not deleting that here.", true)
+    if (!confirmed(`delete ${kind} ${forNs ? `${forNs}/` : ""}${row.name}`)) return
+    runKubectl(["delete", kind, row.name, ...(forNs ? ["-n", forNs] : [])], `Deleted ${row.name}`)
+  }
+
+  const podShell = (row: Row, mode: "shell" | "attach" | "forward") => {
+    const forNs = rowNs(row)
+    if (!forNs) return say("Select a pod in a namespace first.", true)
+    const ctx = cluster() ? `--context=${cluster()} ` : ""
+    const target = `${ctx}-n ${forNs}`
+    const script =
+      mode === "shell"
+        ? `kubectl ${target} exec -it ${row.name} -- sh -c 'command -v bash >/dev/null && exec bash || exec sh'`
+        : mode === "attach"
+          ? `kubectl ${target} attach -it ${row.name}`
+          : `P=$(kubectl ${target} get pod ${row.name} -o jsonpath='{.spec.containers[0].ports[0].containerPort}'); [ -n "$P" ] || { echo "pod ${row.name} declares no container port"; sleep 2; exit 1; }; echo "forwarding localhost:$P -> ${row.name}:$P (ctrl-c to stop)"; kubectl ${target} port-forward ${row.name} $P:$P`
+    void runInteractive({ renderer, command: "sh", args: ["-c", script] }).catch((error: unknown) => say(error instanceof Error ? error.message : String(error), true))
+  }
+
   // Opens the live object in $KUBE_EDITOR / $VISUAL / $EDITOR (nvim) via
   // `kubectl edit`: :wq applies the change, :q! discards it. kubectl itself
   // validates and re-opens on error, so nothing is applied half-way.
@@ -385,8 +474,10 @@ export function KubeK9s() {
     const editor = process.env.KUBE_EDITOR || process.env.VISUAL || process.env.EDITOR || "nvim"
     void runInteractive({
       renderer,
-      command: "kubectl",
-      args: [...(cluster() ? [`--context=${cluster()}`] : []), "edit", kind, row.name, ...(forNs ? ["-n", forNs] : [])],
+      // kubectl's own "Edit cancelled, no changes made." goes to stderr and would stay in the
+      // terminal after nami exits; the editor only needs stdin and stdout.
+      command: "sh",
+      args: ["-c", 'exec kubectl "$@" 2>/dev/null', "sh", ...(cluster() ? [`--context=${cluster()}`] : []), "edit", kind, row.name, ...(forNs ? ["-n", forNs] : [])],
       env: { KUBE_EDITOR: editor },
     }).then(
       (code) => {
@@ -424,6 +515,7 @@ export function KubeK9s() {
   const useCluster = (name: string) => {
     setCluster(name)
     setNsSignal("all")
+    setPickedNode(undefined)
     say(`Cluster ${name}`)
   }
 
@@ -433,7 +525,7 @@ export function KubeK9s() {
     if (!row) return
     if (v.type === "table" && v.kind === "contexts") {
       useCluster(row.name)
-      return push({ type: "table", kind: "pods", filter: "" })
+      return push({ type: "table", kind: "nodes", filter: "" })
     }
     if (v.type === "resources") return openKind(row.name)
     if (v.type === "containers") return logs(v.ns, v.pod, row.name, false)
@@ -441,9 +533,15 @@ export function KubeK9s() {
     const def = resolveKind(v.kind)
     if (v.kind === "namespaces") {
       useNamespace(row.name)
-      return push({ type: "table", kind: "pods", filter: "" })
+      const node = pickedNode()
+      setPickedNode(undefined)
+      return push(node ? { type: "table", kind: "pods", node, owner: node, filter: "" } : { type: "table", kind: "pods", filter: "" })
     }
-    if (v.kind === "nodes") return push({ type: "table", kind: "pods", node: row.name, ns: "all", owner: row.name, filter: "" })
+    if (v.kind === "nodes") {
+      // The `all` row is every node's pods, not a node called "all".
+      setPickedNode(row.name === "all" ? undefined : row.name)
+      return push({ type: "table", kind: "namespaces", filter: "" })
+    }
     if (v.kind === "pods") {
       const forNs = rowNs(row)
       if (!forNs) return
@@ -615,7 +713,7 @@ export function KubeK9s() {
       if (seq === "A") return toggleSort("AGE")
       if (seq === "S") return toggleSort("STATUS")
       if (seq === "P") return toggleSort("NAMESPACE")
-      if (seq === "c" && row) return copy(row.name, "Name")
+      if (seq === "c" && row && !(v.type === "table" && v.kind === "nodes")) return copy(row.name, "Name")
       if (seq === "n" && row?.ns) return copy(row.ns, "Namespace")
     }
     if (v.type === "table" && v.kind !== "contexts") {
@@ -624,7 +722,27 @@ export function KubeK9s() {
       if (seq === "l" && row && v.kind === "pods") return void podLogs(row, false)
       if (seq === "p" && row && v.kind === "pods") return void podLogs(row, true)
       if (seq === "u" && row && v.kind === "namespaces") return useNamespace(row.name)
-      if (seq === "o" && row && v.kind === "pods") return say("Show node is not available in this build.", true)
+      if (seq === "o" && row && v.kind === "pods") {
+        const at = table()?.columns.indexOf("NODE") ?? -1
+        const nodeName = at >= 0 ? row.cells[at] : undefined
+        return nodeName ? push({ type: "table", kind: "nodes", filter: nodeName }) : say("This pod is not scheduled on a node yet.", true)
+      }
+      if (v.kind === "pods" && row) {
+        if (seq === "s") return podShell(row, "shell")
+        if (seq === "a") return podShell(row, "attach")
+        if (seq === "f") return podShell(row, "forward")
+      }
+      if (v.kind === "nodes" && row) {
+        if (seq === "c") return node(row, "cordon")
+        if (seq === "u") return node(row, "uncordon")
+        if (seq === "r") return node(row, "drain")
+        if (seq === "p") return enter()
+      }
+      if (evt.ctrl && name === "d" && row && !["namespaces", "nodes"].includes(v.kind)) return remove(v.kind, row)
+      if (evt.ctrl && name === "z") {
+        setProblemsOnly((value) => !value)
+        return say(problemsOnly() ? "Problems only" : "All rows")
+      }
     }
     if (v.type === "containers") {
       if (seq === "l" && row) return logs(v.ns, v.pod, row.name, false)
@@ -643,12 +761,16 @@ export function KubeK9s() {
     if (v.type === "text") return [{ key: "esc", desc: "Back" }, { key: "/", desc: "Filter" }, { key: "c", desc: "Copy" }, { key: "w", desc: "Wrap" }, { key: "g", desc: "Top" }, { key: "shift-g", desc: "Bottom" }]
     if (v.type === "resources") return [{ key: "enter", desc: "Open" }, ...common]
     if (v.type === "table" && v.kind === "contexts") return [{ key: "enter", desc: "Use cluster" }, ...common, { key: "c", desc: "Copy" }]
-    const items: Hotkey[] = [...common, { key: "c", desc: "Copy" }, { key: "d", desc: "Describe" }]
+    const items: Hotkey[] = [...common, ...(v.type === "table" && v.kind === "nodes" ? [] : [{ key: "c", desc: "Copy" }]), { key: "d", desc: "Describe" }]
     if (v.type === "containers") items.push({ key: "l", desc: "Logs" }, { key: "p", desc: "Logs Previous" })
     else {
       if (v.kind !== "secrets") items.push({ key: "y", desc: "Edit YAML" })
       if (v.kind === "pods") items.push({ key: "l", desc: "Logs" }, { key: "p", desc: "Logs Previous" })
       if (v.kind === "namespaces") items.push({ key: "u", desc: "Use" })
+      if (v.kind === "pods") items.push({ key: "s", desc: "Shell" }, { key: "a", desc: "Attach" }, { key: "f", desc: "PortForward" }, { key: "o", desc: "Show Node" })
+      if (v.kind === "nodes") items.push({ key: "c", desc: "Cordon" }, { key: "u", desc: "Uncordon" }, { key: "r", desc: "Drain" }, { key: "p", desc: "Pods" })
+      if (!["namespaces", "nodes"].includes(v.kind)) items.push({ key: "ctrl-d", desc: "Delete" })
+      items.push({ key: "ctrl-z", desc: "Problems Only" })
       items.push({ key: "shift-a", desc: "Sort Age" }, { key: "shift-n", desc: "Sort Name" }, { key: "shift-s", desc: "Sort Status" })
     }
     return items.sort((a, b) => a.key.localeCompare(b.key))
@@ -673,6 +795,8 @@ export function KubeK9s() {
         ["User:", i?.user ?? ""],
         ["Nami Rev:", String(InstallationVersion)],
         ["K8s Rev:", i?.version ?? ""],
+        ["CPU:", load()?.cpu ?? ""],
+        ["MEM:", load()?.mem ?? ""],
       ],
     })
   }
@@ -728,6 +852,32 @@ export function KubeK9s() {
     })
     const budget = inner() - 1
     let total = widths.reduce((a, b) => a + b, 0)
+    // Too wide: drop the least useful columns whole (width 0) before squeezing any text.
+    for (const name of DROP_ORDER) {
+      if (total <= budget) break
+      const at = t.columns.indexOf(name)
+      if (at < 0 || widths[at] === 0) continue
+      total -= widths[at]!
+      widths[at] = 0
+    }
+    // NAMESPACE and NAME are what the eye reads first: they are squeezed last. Other wide columns
+    // (node names, IPs, images) are trimmed first, then whole columns are dropped from the right.
+    // A row longer than the frame wraps and shears the lines under it while scrolling.
+    const protectedAt = [t.columns.indexOf("NAME"), t.columns.indexOf("NAMESPACE")]
+    for (const floor of [16, 10]) {
+      while (total > budget) {
+        const candidates = widths.map((w, i) => (protectedAt.includes(i) ? -1 : w))
+        const widest = candidates.indexOf(Math.max(...candidates))
+        if (widest < 0 || widths[widest]! <= floor) break
+        widths[widest]!--
+        total--
+      }
+    }
+    for (let at = t.columns.length - 1; total > budget && at >= 0; at--) {
+      if (widths[at] === 0 || protectedAt.includes(at)) continue
+      total -= widths[at]!
+      widths[at] = 0
+    }
     while (total > budget) {
       const widest = widths.indexOf(Math.max(...widths))
       if (widths[widest]! <= 10) break
@@ -747,6 +897,7 @@ export function KubeK9s() {
         <span style={{ fg: frameColor(), bold: true }}>│</span>
         <span> </span>
         {t.columns.map((column, index) => {
+          if (widths[index] === 0) return ""
           const active = column === s?.column
           const arrow = active ? (s!.desc ? "↓" : "↑") : ""
           const room = widths[index]! - column.length - arrow.length
@@ -779,7 +930,7 @@ export function KubeK9s() {
       <text wrapMode="none">
         <span style={{ fg: frameColor(), bold: true }}>│</span>
         <span style={{ fg: color, bg, bold: active }}>
-          {" " + t.columns.map((column, c) => (isRightAligned(column) ? pad(row.cells[c] ?? "", widths[c]! - 1, true) + " " : pad(row.cells[c] ?? "", widths[c]!))).join("") + " ".repeat(Math.max(0, inner() - 1 - used))}
+          {" " + t.columns.map((column, c) => (widths[c] === 0 ? "" : isRightAligned(column) ? pad(row.cells[c] ?? "", widths[c]! - 1, true) + " " : pad(row.cells[c] ?? "", widths[c]!))).join("").slice(0, Math.max(0, inner() - 1)) + " ".repeat(Math.max(0, inner() - 1 - used))}
         </span>
         <span style={{ fg: frameColor(), bold: true }}>│</span>
       </text>

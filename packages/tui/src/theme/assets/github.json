@@ -54,8 +54,8 @@
       "light": "lightGreen"
     },
     "info": {
-      "dark": "darkOrange",
-      "light": "lightOrange"
+      "dark": "darkCyan",
+      "light": "lightCyan"
     },
     "text": {
       "dark": "darkFg",

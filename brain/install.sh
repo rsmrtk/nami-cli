@@ -8,4 +8,5 @@ cfg="$HOME/.config/rsmrtk"
 if [ -d "$cfg/tool" ] && [ ! -L "$cfg/tool" ]; then mv "$cfg/tool" "$cfg/tool.pre-brain"; fi
 ln -sfn "$here/tool" "$cfg/tool"
 ln -sfn "$here/agent" "$cfg/agent"
-echo "linked $cfg/tool and $cfg/agent -> $here"
+ln -sfn "$here/plugin" "$cfg/plugin"
+echo "linked $cfg/tool, $cfg/agent and $cfg/plugin -> $here"

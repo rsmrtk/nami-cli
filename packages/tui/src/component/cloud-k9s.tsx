@@ -4,7 +4,9 @@ import { InstallationVersion } from "@rsmrtk/core/installation/version"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
 import { runInteractive } from "../editor"
 import { useDialog } from "../ui/dialog"
+import type { RGBA } from "@opentui/core"
 import { useToast } from "../ui/toast"
+import { useTheme } from "../context/theme"
 import { useSDK } from "../context/sdk"
 import { useClipboard } from "../context/clipboard"
 import { useBindings } from "../keymap"
@@ -23,7 +25,7 @@ import {
   type Flash,
   type Hotkey,
 } from "./k9s-chrome"
-import { K9S, defaultSort, filterRows, isRightAligned, sortRows, toTable, type Row, type Sort, type Table } from "./kube-k9s-model"
+import { bindK9sTheme, K9S, defaultSort, filterRows, isRightAligned, sortRows, toTable, type Row, type Sort, type Table } from "./kube-k9s-model"
 
 // The /cloud browser in the same k9s skin as /k8s — AWS names instead of
 // Kubernetes ones: services rather than kinds, a region rather than a
@@ -41,7 +43,7 @@ const PROBLEM = /(failed|error|terminated|deleted|impaired|unhealthy|inactive)/i
 const BUSY = /(pending|creating|updating|modifying|starting|stopping|provisioning|shutting|deleting)/i
 const IDLE = /(stopped|disabled)/i
 
-function rowColor(table: Table, row: Row): string {
+function rowColor(table: Table, row: Row): RGBA {
   const index = table.columns.findIndex((column) => ["STATE", "STATUS"].includes(column))
   const state = index >= 0 ? (row.cells[index] ?? "") : ""
   if (PROBLEM.test(state)) return K9S.orangeRed
@@ -51,6 +53,7 @@ function rowColor(table: Table, row: Row): string {
 }
 
 export function CloudK9s() {
+  bindK9sTheme(useTheme().theme)
   const dialog = useDialog()
   const toast = useToast()
   const sdk = useSDK()

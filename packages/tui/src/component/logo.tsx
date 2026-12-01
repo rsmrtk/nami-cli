@@ -3,9 +3,8 @@ import { For, type JSX } from "solid-js"
 import { tint, useTheme } from "../context/theme"
 import { logo } from "../logo"
 
-// The banner wears the same two colours as the /k8s and /cloud screens: lilac "NA", light-blue "MI".
-const LILAC = "#cba6f7"
-const BLUE = "#89b4fa"
+// Two tones from the active theme, the same ones the /clusters and /cloud pages use:
+// "NA" in the accent colour, "MI" in the primary colour.
 
 export function Logo() {
   const { theme } = useTheme()
@@ -63,8 +62,8 @@ export function Logo() {
       <For each={logo.left}>
         {(line, index) => (
           <box flexDirection="row" gap={1}>
-            <box flexDirection="row">{renderLine(line, RGBA.fromHex(LILAC), true)}</box>
-            <box flexDirection="row">{renderLine(logo.right[index()], RGBA.fromHex(BLUE), true)}</box>
+            <box flexDirection="row">{renderLine(line, theme.accent, true)}</box>
+            <box flexDirection="row">{renderLine(logo.right[index()], theme.primary, true)}</box>
           </box>
         )}
       </For>

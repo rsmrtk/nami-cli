@@ -603,7 +603,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         name: "kube.browse",
         title: "Browse cluster",
         category: "Infrastructure",
-        slashName: "k8s",
+        slashName: "clusters",
         run: () => {
           dialog.replace(() => <KubeK9s />)
         },
@@ -647,7 +647,6 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         title: "Manage workspaces",
         category: "Workspace",
         hidden: !Flag.RSMRTK_EXPERIMENTAL_WORKSPACES,
-        slashName: "workspaces",
         run: () => {
           dialog.replace(() => <DialogWorkspaceList />)
         },
@@ -749,7 +748,6 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         title: "Switch model variant",
         category: "Agent",
         hidden: local.model.variant.list().length === 0,
-        slashName: "variants",
         run: () => {
           if (local.model.variant.list().length === 0) {
             return toast.show({
@@ -786,8 +784,6 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
               name: "console.org.switch",
               title: "Switch org",
               suggested: Boolean(sync.data.console_state.activeOrgName),
-              slashName: "org",
-              slashAliases: ["orgs", "switch-org"],
               run: () => {
                 dialog.replace(() => <DialogConsoleOrg />)
               },
@@ -807,7 +803,6 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
       {
         name: "rsmrtk.debug",
         title: "View debug info",
-        slashName: "debug",
         run: () => {
           dialog.replace(() => <DialogDebug />)
         },

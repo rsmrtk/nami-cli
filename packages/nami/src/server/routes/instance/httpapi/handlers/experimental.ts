@@ -16,6 +16,7 @@ import { execFile } from "node:child_process"
 import * as HttpServerResponse from "effect/unstable/http/HttpServerResponse"
 import { HttpApiBuilder, HttpApiError } from "effect/unstable/httpapi"
 import { InstanceHttpApi } from "../api"
+import { kubeNodesTable, kubePodsTable } from "./kube-hm"
 import {
   CloudApiError,
   CloudResourcesQuery,
@@ -226,9 +227,12 @@ function parseKubectlTable(output: string, maxColumns = 10): { columns: string[]
 }
 
 async function kubeTableFor(query: { kind: string; namespace?: string; allNamespaces?: boolean; node?: string; context?: string }) {
-  if (query.kind === "pods" && query.node) {
-    const out = await kubectl(["get", "pods", "-A", "-o", "wide", "--field-selector", `spec.nodeName=${query.node}`], query.context)
-    return parseKubectlTable(out)
+  // Pods and nodes carry helmsman's metrics columns; kubectl's own table has none of them.
+  if (query.kind === "nodes") return kubeNodesTable(kubectl, query)
+  if (query.kind === "pods") {
+    const table = await kubePodsTable(kubectl, query)
+    if (query.namespace) return { ...table, rows: table.rows.filter((row) => row.cells[0] === query.namespace) }
+    return table
   }
   if (query.kind === "events") {
     const scope = query.namespace ? ["-n", query.namespace] : ["-A"]

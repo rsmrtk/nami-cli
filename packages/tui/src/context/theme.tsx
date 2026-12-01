@@ -118,15 +118,17 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
         if (!lock && pick(kv.get("theme_mode")) !== undefined) kv.set("theme_mode", undefined)
         draft.mode = mode
         draft.lock = lock
-        const active = config.theme ?? kv.get("theme", "rsmrtk")
+        // What you picked in /themes wins over the default written in tui.json, so a choice survives a restart.
+        const active = kv.get("theme") ?? config.theme ?? "rsmrtk"
         draft.active = typeof active === "string" ? active : "rsmrtk"
         draft.ready = false
       }),
     )
 
+    // tui.json is only the default: it applies while nothing has been picked in /themes.
     createEffect(() => {
       const theme = config.theme
-      if (theme) setStore("active", theme)
+      if (theme && kv.get("theme") === undefined) setStore("active", theme)
     })
 
     function syncCustomThemes() {

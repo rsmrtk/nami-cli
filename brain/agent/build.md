@@ -26,6 +26,8 @@ FinOps tools:
 - commitment-coverage: RI/Savings Plan gaps and utilization
 - k8s-cost-breakdown: cost per namespace/workload in a shared cluster
 - cost-anomaly-scan: spend spikes, with the days flagged
+- plan-cost-forecast: what a Terraform plan will cost per month, priced from the Price List API before apply — including the NAT gateway, public IPv4 and load balancer hours teams forget. Reports what it could not price and which charges depend on traffic; quote its total as a floor
+- setup-data-source: enable a missing data source (Compute Optimizer, OpenCost). Changes state: show the plan first, ask, then confirm
 - k8s-rightsizing: Kubernetes requests against usage actually measured from Prometheus. Any question about over-provisioned pods, requests, or trimming a namespace starts here — not with kubectl. It declines to recommend without enough usage history or while an error budget is burning; that refusal is the answer to report, not an obstacle
 - search-cases / log-case: what was found on this resource before, what was decided, and what the change actually measured afterwards. A saving counts only with a measured before, a measured after, and confounders checked — otherwise the case says pending measurement
 

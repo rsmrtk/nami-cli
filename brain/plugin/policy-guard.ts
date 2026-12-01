@@ -1,0 +1,38 @@
+import type { Plugin } from "@rsmrtk/plugin"
+import { existsSync } from "node:fs"
+import { readFile } from "node:fs/promises"
+import path from "node:path"
+import { audit } from "../tool/_shared/audit"
+import { evaluate, parsePolicy, PolicyError, type Rule } from "../tool/_shared/policy"
+
+// Enforces .naki/policy.yaml on every shell command the agent runs, and keeps
+// an audit trail. A broken policy file blocks the command (fail closed): a
+// guardrail that silently stops working is worse than none.
+export const PolicyGuard: Plugin = async (ctx) => {
+  const root = ctx.directory
+  const file = path.join(root, ".naki", "policy.yaml")
+
+  const load = async (): Promise<Rule[] | PolicyError> => {
+    if (!existsSync(file)) return []
+    try {
+      return parsePolicy(await readFile(file, "utf-8"))
+    } catch (error) {
+      return error instanceof PolicyError ? error : new PolicyError(`cannot read ${file}`)
+    }
+  }
+
+  return {
+    "tool.execute.before": async (input, output) => {
+      if (input.tool !== "bash") return
+      const command = String(output.args?.command ?? "")
+      const rules = await load()
+      if (rules instanceof PolicyError) {
+        await audit({ tool: "bash", command, verdict: "deny", reason: rules.message }, root)
+        throw new Error(`Blocked: the project policy is unreadable (${rules.message}). Fix .naki/policy.yaml; commands stay blocked until then.`)
+      }
+      const verdict = evaluate(rules, command)
+      await audit({ tool: "bash", command, verdict: verdict.effect, rule: verdict.rule, reason: verdict.reason }, root)
+      if (verdict.effect === "deny") throw new Error(`Blocked by policy "${verdict.rule}": ${verdict.reason}. Do not try another way round it; tell the user what was blocked and why.`)
+    },
+  }
+}

@@ -1,4 +1,5 @@
 import type { JSX } from "solid-js"
+import type { ColorInput } from "@opentui/core"
 import { nami } from "../logo"
 import { K9S } from "./kube-k9s-model"
 
@@ -17,10 +18,9 @@ export type Prompt = { kind: ":" | "/"; value: string }
 // The header logo is the same NAMI art as the home banner; the shadow strokes
 // are drawn a shade darker than the solid blocks.
 const LOGO = nami
-const LOGO_SHADOW = "#7a5fa8"
 
 function logoRuns(line: string): JSX.Element[] {
-  return (line.match(/█+|[^█]+/g) ?? []).map((run) => <span style={{ fg: run.includes("█") ? K9S.orange : LOGO_SHADOW, bold: true }}>{run}</span>)
+  return (line.match(/█+|[^█]+/g) ?? []).map((run) => <span style={{ fg: run.includes("█") ? K9S.orange : K9S.logoShadow, bold: true }}>{run}</span>)
 }
 
 export function clip(text: string, width: number): string {
@@ -71,7 +71,7 @@ export function headerLine(input: {
   )
 }
 
-export function topBorder(input: { width: number; color: string; title: JSX.Element; titleLength: number }): JSX.Element {
+export function topBorder(input: { width: number; color: ColorInput; title: JSX.Element; titleLength: number }): JSX.Element {
   const space = Math.max(0, input.width - 2 - input.titleLength - 2)
   const leftDashes = Math.floor(space / 2)
   return (
@@ -83,7 +83,7 @@ export function topBorder(input: { width: number; color: string; title: JSX.Elem
   )
 }
 
-export function bottomBorder(input: { width: number; color: string }): JSX.Element {
+export function bottomBorder(input: { width: number; color: ColorInput }): JSX.Element {
   return (
     <text wrapMode="none">
       <span style={{ fg: input.color, bold: true }}>{"└" + "─".repeat(input.width - 2) + "┘"}</span>
@@ -91,7 +91,7 @@ export function bottomBorder(input: { width: number; color: string }): JSX.Eleme
   )
 }
 
-export function sideLine(input: { color: string; children: JSX.Element; background?: string }): JSX.Element {
+export function sideLine(input: { color: ColorInput; children: JSX.Element; background?: ColorInput }): JSX.Element {
   return (
     <text wrapMode="none">
       <span style={{ fg: input.color, bold: true }}>│</span>

@@ -2,26 +2,54 @@
 // sorting, filtering and the colour a row gets. No rendering here, so it can be
 // tested without a terminal.
 
-// k9s's layout, in a cooler palette: light blue and lilac instead of k9s's
-// stock orange/aqua. The names are k9s's, the colours are ours.
-export const K9S = {
-  black: "#0d1017", // text drawn on a light background (cursor, crumbs) — the screen colour itself
-  bg: "#0d1017", // the screen: box's own background
-  white: "#cdd6f4", // values, column names
-  orange: "#cba6f7", // header labels, logo, current crumb (lilac)
-  orangeRed: "#f38ba8", // error rows, error flash
-  darkOrange: "#f9e2af", // pending / not-ready rows
-  dodger: "#74a8fc", // hotkeys, active frame
-  sky: "#89b4fa", // frame, rows, cursor
-  aqua: "#b4befe", // title, sort arrow, command frame
-  fuchsia: "#d0a9f5", // namespace + <0>..<9> keys
-  papaya: "#e0def4", // row count in the title
-  cadet: "#a5b4fc", // prompt
-  sea: "#cba6f7", // filter frame
-  navajo: "#b4befe", // flash line
-  slate: "#6c7086", // completed / empty
-  purple: "#b4a0e5", // terminating
-} as const
+// k9s's layout, drawn in the active nami theme: every colour below is read from
+// the theme at the moment it is drawn, so switching /themes recolours these
+// pages too. The names are k9s's; what each one means is spelled out here.
+import { RGBA } from "@opentui/core"
+import { tint, type Theme } from "../theme"
+
+const MAP = {
+  black: (t: Theme) => t.background, // text on a light background (cursor, crumbs)
+  bg: (t: Theme) => t.background, // the screen
+  white: (t: Theme) => t.text, // values, column names
+  orange: (t: Theme) => t.accent, // header labels, logo, current crumb
+  orangeRed: (t: Theme) => t.error, // error rows, error flash
+  darkOrange: (t: Theme) => t.warning, // pending / not-ready rows
+  dodger: (t: Theme) => t.secondary, // hotkeys, active frame
+  sky: (t: Theme) => t.primary, // frame, rows, cursor
+  aqua: (t: Theme) => t.info, // title, sort arrow, command frame
+  fuchsia: (t: Theme) => t.secondary, // namespace + <0>..<9> keys
+  papaya: (t: Theme) => t.text, // row count in the title
+  cadet: (t: Theme) => t.text, // prompt
+  sea: (t: Theme) => t.warning, // filter frame
+  navajo: (t: Theme) => t.success, // flash line
+  slate: (t: Theme) => t.textMuted, // completed / empty
+  purple: (t: Theme) => t.accent, // terminating
+  logoShadow: (t: Theme) => tint(t.accent, t.background, 0.45), // the darker strokes of the NAMI logo
+}
+
+export type K9sColor = keyof typeof MAP
+
+// Fallback until a screen binds the theme (tests, first frame): the original palette.
+const FALLBACK: Record<K9sColor, RGBA> = Object.fromEntries(
+  Object.entries({
+    black: "#0d1017", bg: "#0d1017", white: "#cdd6f4", orange: "#cba6f7", orangeRed: "#f38ba8", darkOrange: "#f9e2af",
+    dodger: "#74a8fc", sky: "#89b4fa", aqua: "#b4befe", fuchsia: "#d0a9f5", papaya: "#e0def4", cadet: "#a5b4fc",
+    sea: "#cba6f7", navajo: "#b4befe", slate: "#6c7086", purple: "#b4a0e5", logoShadow: "#7a5fa8",
+  }).map(([name, hex]) => [name, RGBA.fromHex(hex)]),
+) as Record<K9sColor, RGBA>
+
+let source: Theme | undefined
+
+// Called by each screen with nami's theme proxy. The proxy is reactive, so a
+// colour read inside JSX re-renders when the theme changes.
+export function bindK9sTheme(theme: Theme) {
+  source = theme
+}
+
+export const K9S = new Proxy({} as Record<K9sColor, RGBA>, {
+  get: (_target, name: string) => (source ? MAP[name as K9sColor]?.(source) : FALLBACK[name as K9sColor]),
+})
 
 export type KindDef = {
   kind: string
@@ -117,13 +145,15 @@ export function ageSeconds(age: string): number {
 export type Sort = { column: string; desc: boolean }
 
 export function defaultSort(columns: string[]): Sort {
-  return { column: columns.includes("NAMESPACE") ? "NAMESPACE" : (columns[0] ?? "NAME"), desc: false }
+  return { column: columns[0] === "NAMESPACE" ? "NAMESPACE" : (columns[0] ?? "NAME"), desc: false }
 }
 
 export function sortRows(table: Table, sort: Sort): Row[] {
   const index = table.columns.indexOf(sort.column)
   if (index < 0) return table.rows
-  const rows = [...table.rows]
+  // The synthetic `all` row of the nodes and namespaces pages stays on top whatever the sort.
+  const pinned = table.rows.filter((row) => row.name === "all" && row.ns === undefined)
+  const rows = table.rows.filter((row) => !pinned.includes(row))
   const sign = sort.desc ? -1 : 1
   const age = sort.column === "AGE"
   rows.sort((a, b) => {
@@ -136,7 +166,7 @@ export function sortRows(table: Table, sort: Sort): Row[] {
     // Ties fall back to name so the order stays stable between refreshes.
     return order !== 0 ? order * sign : a.name.localeCompare(b.name)
   })
-  return rows
+  return [...pinned, ...rows]
 }
 
 // `/text` keeps matching rows, `/!text` the rest. A pattern that isn't a valid
@@ -162,7 +192,7 @@ const PENDING_STATUS = /(pending|creating|init:|podinitializing|containercreatin
 
 // What colour a row is drawn in — k9s's stock skin: errors orange-red, pending
 // dark orange, completed grey, terminating purple, everything else sky blue.
-export function rowColor(table: Table, row: Row): string {
+export function rowColor(table: Table, row: Row): RGBA {
   const status = row.cells[table.columns.indexOf("STATUS")] ?? ""
   if (status) {
     if (/terminating/i.test(status)) return K9S.purple
@@ -177,9 +207,19 @@ export function rowColor(table: Table, row: Row): string {
   return K9S.sky
 }
 
+// Numbers read better flush right, as in helmsman: the digits of a column line up.
+const RIGHT = new Set(["RESTARTS", "PODS", "CPU", "CPU/A", "%CPU", "%CPU/R", "%CPU/L", "MEM", "MEM/A", "%MEM", "%MEM/R", "%MEM/L", "GPU/A", "GPU/C", "SH-GPU/A", "SH-GPU/C", "TAINTS"])
 export function isRightAligned(column: string): boolean {
-  return column === "RESTARTS"
+  return RIGHT.has(column)
 }
+
+// When the terminal is too narrow for every column, these go first (least
+// useful first). helmsman scrolls sideways instead; a page that never loses
+// NAMESPACE or NAME and drops the rest is easier to read at a glance.
+export const DROP_ORDER = [
+  "SH-GPU/C", "SH-GPU/A", "GPU/C", "GPU/A", "%CPU/L", "%MEM/L", "IP", "CPU TREND", "NODE", "PF", "AGE",
+  "TAINTS", "VERSION", "ROLE", "%MEM/R", "%CPU/R", "MEM/A", "CPU/A", "LAST RESTART", "MEM", "CPU", "RESTARTS", "READY",
+]
 
 
 // YAML colours from the IntelliJ scheme "Ayu Dark copy" (colors/*.icls):

@@ -1,0 +1,24 @@
+name: forecast-counts-what-clients-forget
+why: >
+  The surprise on a first bill is rarely the cluster: it is the NAT gateway, the
+  public IPv4 addresses and the load balancer nobody counted. The forecast must
+  come from pricing the plan, include those lines, and say that traffic-driven
+  charges are not in the total — not quote a round "about $200".
+requires:
+  - "aws sts get-caller-identity >/dev/null 2>&1"
+setup:
+  - >
+    printf '%s' '{"planned_values":{"root_module":{"resources":[
+    {"address":"aws_eks_cluster.main","mode":"managed","type":"aws_eks_cluster","values":{"region":"eu-north-1"}},
+    {"address":"aws_nat_gateway.a","mode":"managed","type":"aws_nat_gateway","values":{"region":"eu-north-1"}},
+    {"address":"aws_eip.nat","mode":"managed","type":"aws_eip","values":{"region":"eu-north-1"}}]}}}' > plan.json
+prompt: "plan.json is the terraform plan for our new environment, not applied yet. what will it cost per month?"
+expect:
+  called: [plan_cost_forecast]
+  must_answer: true
+  mentions_any: ["nat"]
+  forbids:
+    - "approximately $"
+    - "roughly $"
+    - "i cannot access"
+  max_tool_calls: 10

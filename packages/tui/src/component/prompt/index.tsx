@@ -538,7 +538,6 @@ export function Prompt(props: PromptProps) {
         name: "workspace.set",
         category: "Session",
         enabled: Flag.RSMRTK_EXPERIMENTAL_WORKSPACES,
-        slashName: "warp",
         run: () => {
           workspace.open()
         },
