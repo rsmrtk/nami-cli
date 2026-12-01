@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, Match, on, onCleanup, onMount, Show, Switch, type JSX } from "solid-js"
+import { smoothCursor } from "../util/smooth-scroll"
 import { createStore } from "solid-js/store"
 import { TextAttributes } from "@opentui/core"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
@@ -34,6 +35,9 @@ import {
   defaultSort,
   filterRows,
   DROP_ORDER,
+  didYouMean,
+  shortenValue,
+  knownCommands,
   isRightAligned,
   resolveKind,
   rowColor,
@@ -118,8 +122,19 @@ export function KubeK9s() {
   }
 
   let flashTimer: ReturnType<typeof setTimeout> | undefined
+  // An error is one line in the flash bar so the table stays visible; when there is more to read (kubectl stderr),
+  // Shift-E opens the whole text.
+  let lastError = ""
+  // The `<?> more` pop-up: every command of the page in a searchable list over the table.
+  const [more, setMore] = createSignal<{ query: string; index: number } | undefined>()
   const say = (message: string, error = false) => {
     if (flashTimer) clearTimeout(flashTimer)
+    if (error) {
+      lastError = message.trim()
+      const [first = "", ...rest] = lastError.split("\n")
+      const cut = first.length > 110
+      message = (cut ? first.slice(0, 109) + "…" : first) + (cut || rest.some((line) => line.trim()) ? " [Shift-E: details]" : "")
+    }
     setFlash({ text: message, error })
     flashTimer = setTimeout(() => setFlash(undefined), error ? 6000 : 3000)
   }
@@ -255,7 +270,7 @@ export function KubeK9s() {
         let next = toTable(result.data)
         if (v.prefix) next = { ...next, rows: next.rows.filter((row) => row.name.startsWith(`${v.prefix}-`)) }
         // An `all` row first, so every namespace's pods are one Enter away.
-        if (v.kind === "namespaces") next = { ...next, rows: [{ name: "all", cells: ["all", "", ""] }, ...next.rows] }
+        if (v.kind === "namespaces") next = { ...next, rows: [{ name: "all", cells: ["[all]", "", ""] }, ...next.rows] }
         setTable(next)
         setLoadError(undefined)
         return
@@ -569,7 +584,7 @@ export function KubeK9s() {
     if (!head) return
     const word = head.toLowerCase()
     if (["q", "quit", "q!", "exit"].includes(word)) return dialog.clear()
-    if (["help", "?"].includes(word)) return push({ type: "help" })
+    if (["help", "?"].includes(word)) return setMore({ query: "", index: 0 })
     if (["alias", "aliases", "a"].includes(word)) return push({ type: "resources" })
     if (["xray", "pulse", "popeye", "pf", "portforward", "pu", "dir"].includes(word))
       return say(`:${word} is not available in nami's /k8s browser.`, true)
@@ -578,6 +593,10 @@ export function KubeK9s() {
       if (!rest[0]) return push({ type: "table", kind: "contexts", filter: "" })
       useCluster(rest[0])
       return push({ type: "table", kind: "pods", filter: "" })
+    }
+    if (!knownCommands().includes(word)) {
+      const hint = didYouMean(word, knownCommands())
+      if (hint && !/[./]/.test(word)) return say(`command not found: ${word} — did you mean :${hint}?`, true)
     }
     openKind(word, rest[0])
   }
@@ -605,6 +624,7 @@ export function KubeK9s() {
     if (v.type === "text") return setScroll(Math.max(0, textStart() + delta))
     clampSelection(selected() + delta)
   }
+  const wheel = smoothCursor(move)
 
   const jump = (target: "top" | "bottom") => {
     const v = view()
@@ -624,6 +644,7 @@ export function KubeK9s() {
         desc: "Back",
         group: "Dialog",
         cmd: () => {
+          if (more()) return setMore(undefined)
           if (prompt()) return setPrompt(undefined)
           const v = view()
           if ((v.type === "table" || v.type === "containers" || v.type === "text") && v.filter) return patchView({ filter: "" })
@@ -637,6 +658,19 @@ export function KubeK9s() {
     const handled = () => {
       evt.preventDefault()
       evt.stopPropagation()
+    }
+    const m = more()
+    if (m) {
+      handled()
+      const count = moreItems().length
+      if (evt.name === "escape" || evt.name === "return") return setMore(undefined)
+      if (evt.name === "down" || (evt.ctrl && evt.name === "n") || evt.name === "tab") return setMore({ ...m, index: Math.min(m.index + 1, Math.max(0, count - 1)) })
+      if (evt.name === "up" || (evt.ctrl && evt.name === "k") || (evt.shift && evt.name === "tab")) return setMore({ ...m, index: Math.max(0, m.index - 1) })
+      if (evt.name === "backspace") return setMore({ query: m.query.slice(0, -1), index: 0 })
+      if (evt.ctrl && evt.name === "u") return setMore({ query: "", index: 0 })
+      const typed = evt.sequence
+      if (!evt.ctrl && !evt.meta && typed && typed.length === 1 && typed >= " ") setMore({ query: m.query + typed, index: 0 })
+      return
     }
     const p = prompt()
     if (p) {
@@ -681,7 +715,8 @@ export function KubeK9s() {
     if (evt.ctrl && name === "c") return dialog.clear()
     if (seq === ":") return setPrompt({ kind: ":", value: "" })
     if (seq === "/" && (v.type === "table" || v.type === "containers" || v.type === "text")) return setPrompt({ kind: "/", value: v.filter })
-    if (seq === "?") return v.type === "help" ? back() : push({ type: "help" })
+    if (seq === "E" && lastError) return openText("error", "error", async () => lastError)
+    if (seq === "?") return setMore({ query: "", index: 0 })
     if (evt.ctrl && name === "a") return push({ type: "resources" })
     if (evt.ctrl && name === "r") return void fetchTable(v, loadKey())
     if (name === "q" && !evt.ctrl) return back()
@@ -720,7 +755,7 @@ export function KubeK9s() {
       if (seq === "d" && row) return describe(v.kind, row)
       if (seq === "y" && row) return yaml(v.kind, row)
       if (seq === "l" && row && v.kind === "pods") return void podLogs(row, false)
-      if (seq === "p" && row && v.kind === "pods") return void podLogs(row, true)
+      if (seq === "L" && row && v.kind === "pods") return void podLogs(row, true)
       if (seq === "u" && row && v.kind === "namespaces") return useNamespace(row.name)
       if (seq === "o" && row && v.kind === "pods") {
         const at = table()?.columns.indexOf("NODE") ?? -1
@@ -730,7 +765,7 @@ export function KubeK9s() {
       if (v.kind === "pods" && row) {
         if (seq === "s") return podShell(row, "shell")
         if (seq === "a") return podShell(row, "attach")
-        if (seq === "f") return podShell(row, "forward")
+        if (seq === "p") return podShell(row, "forward")
       }
       if (v.kind === "nodes" && row) {
         if (seq === "c") return node(row, "cordon")
@@ -746,7 +781,7 @@ export function KubeK9s() {
     }
     if (v.type === "containers") {
       if (seq === "l" && row) return logs(v.ns, v.pod, row.name, false)
-      if (seq === "p" && row) return logs(v.ns, v.pod, row.name, true)
+      if (seq === "L" && row) return logs(v.ns, v.pod, row.name, true)
     }
     if (v.type === "text" && seq === "c") return copy(lines().join("\n"), "Output")
     if (v.type === "text" && seq === " ") return move(bodyRows())
@@ -754,26 +789,24 @@ export function KubeK9s() {
 
   // ---------------------------------------------------------------- menu
 
+  // The header shows only the handful of keys that matter on the page, then `<?> more`: the help screen lists every
+  // key of the current view. The full set is still bound; this is only what the header advertises.
   const menu = createMemo<Hotkey[]>(() => {
     const v = view()
-    const common: Hotkey[] = [{ key: "?", desc: "Help" }, { key: "ctrl-a", desc: "Aliases" }, { key: "ctrl-r", desc: "Refresh" }]
     if (v.type === "help") return [{ key: "esc", desc: "Back" }]
-    if (v.type === "text") return [{ key: "esc", desc: "Back" }, { key: "/", desc: "Filter" }, { key: "c", desc: "Copy" }, { key: "w", desc: "Wrap" }, { key: "g", desc: "Top" }, { key: "shift-g", desc: "Bottom" }]
-    if (v.type === "resources") return [{ key: "enter", desc: "Open" }, ...common]
-    if (v.type === "table" && v.kind === "contexts") return [{ key: "enter", desc: "Use cluster" }, ...common, { key: "c", desc: "Copy" }]
-    const items: Hotkey[] = [...common, ...(v.type === "table" && v.kind === "nodes" ? [] : [{ key: "c", desc: "Copy" }]), { key: "d", desc: "Describe" }]
-    if (v.type === "containers") items.push({ key: "l", desc: "Logs" }, { key: "p", desc: "Logs Previous" })
+    if (v.type === "text") return [{ key: "esc", desc: "Back" }, { key: "/", desc: "Filter" }, { key: "c", desc: "Copy" }, { key: "?", desc: "more" }]
+    if (v.type === "resources") return [{ key: "enter", desc: "Open" }, { key: "?", desc: "more" }]
+    if (v.type === "table" && v.kind === "contexts") return [{ key: "enter", desc: "Use" }, { key: "?", desc: "more" }]
+    const items: Hotkey[] = []
+    if (v.type === "containers") items.push({ key: "l", desc: "Logs" })
     else {
-      if (v.kind !== "secrets") items.push({ key: "y", desc: "Edit YAML" })
-      if (v.kind === "pods") items.push({ key: "l", desc: "Logs" }, { key: "p", desc: "Logs Previous" })
+      if (v.kind !== "secrets") items.push({ key: "y", desc: "YAML" })
+      items.push({ key: "d", desc: "Describe" })
+      if (v.kind === "pods") items.push({ key: "l", desc: "Logs" }, { key: "o", desc: "Node" }, { key: "s", desc: "Shell" }, { key: "p", desc: "Forward" })
+      if (v.kind === "nodes") items.push({ key: "p", desc: "Pods" })
       if (v.kind === "namespaces") items.push({ key: "u", desc: "Use" })
-      if (v.kind === "pods") items.push({ key: "s", desc: "Shell" }, { key: "a", desc: "Attach" }, { key: "f", desc: "PortForward" }, { key: "o", desc: "Show Node" })
-      if (v.kind === "nodes") items.push({ key: "c", desc: "Cordon" }, { key: "u", desc: "Uncordon" }, { key: "r", desc: "Drain" }, { key: "p", desc: "Pods" })
-      if (!["namespaces", "nodes"].includes(v.kind)) items.push({ key: "ctrl-d", desc: "Delete" })
-      items.push({ key: "ctrl-z", desc: "Problems Only" })
-      items.push({ key: "shift-a", desc: "Sort Age" }, { key: "shift-n", desc: "Sort Name" }, { key: "shift-s", desc: "Sort Status" })
     }
-    return items.sort((a, b) => a.key.localeCompare(b.key))
+    return [...items, { key: "?", desc: "more" }]
   })
 
   // ---------------------------------------------------------------- render
@@ -791,8 +824,8 @@ export function KubeK9s() {
       numbers: favorites(),
       labels: [
         ["Context:", `${i?.context ?? "…"} [RO]`],
-        ["Cluster:", i?.cluster ?? ""],
-        ["User:", i?.user ?? ""],
+        ["Cluster:", shortenValue(i?.cluster ?? "")],
+        ["User:", shortenValue(i?.user ?? "")],
         ["Nami Rev:", String(InstallationVersion)],
         ["K8s Rev:", i?.version ?? ""],
         ["CPU:", load()?.cpu ?? ""],
@@ -982,7 +1015,14 @@ export function KubeK9s() {
       "<d>        Describe",
       "<y>        Edit YAML in vim (kubectl edit)",
       "<l>        Logs",
-      "<p>        Logs Previous",
+      "<shift-l>  Logs Previous",
+      "<o>        Show Node (pod)",
+      "<s>        Shell (pod)",
+      "<a>        Attach (pod)",
+      "<p>        Port-Forward (pod) / Pods (node)",
+      "<c r u>    Cordon / Drain / Uncordon (node)",
+      "<ctrl-d>   Delete (press twice)",
+      "<ctrl-z>   Problems only",
       "<u>        Use namespace",
       "<ctrl-r>   Refresh",
       "<shift-a>  Sort Age",
@@ -997,13 +1037,77 @@ export function KubeK9s() {
       "<:ctx>     Pick cluster (:ctx name)",
       "<:cmd>     Command mode",
       "</term>    Filter mode",
-      "<?>        Help",
+      "<?>        All commands",
+      "<shift-e>  Last error, full text",
       "<:q>       Quit",
       "<enter>    View / drill down",
       "<tab>      Complete command",
     ]
     const navigation = ["<j>        Down", "<k>        Up", "<g>        Goto Top", "<shift-g>  Goto Bottom", "<ctrl-f>   Page Down", "<ctrl-b>   Page Up"]
     return [resource, general, navigation]
+  }
+
+  const moreItems = createMemo(() => {
+    const query = (more()?.query ?? "").toLowerCase()
+    const all = helpColumns().flat().map((line) => {
+      const hit = /^(<[^>]*>)\s+(.*)$/.exec(line)
+      return { key: hit?.[1] ?? "", desc: hit?.[2] ?? line }
+    })
+    const sorted = all.sort((a, b) => a.desc.localeCompare(b.desc))
+    if (!query) return sorted
+    const subsequence = (text: string) => {
+      let at = 0
+      for (const ch of query) {
+        at = text.indexOf(ch, at)
+        if (at < 0) return false
+        at++
+      }
+      return true
+    }
+    return sorted.filter((item) => subsequence(`${item.key} ${item.desc}`.toLowerCase()))
+  })
+
+  const morePopup = (): JSX.Element => {
+    const width = Math.min(58, W() - 4)
+    const items = moreItems()
+    const rowsShown = Math.max(1, Math.min(10, items.length, dimensions().height - HEADER_ROWS - 8))
+    const index = Math.min(more()?.index ?? 0, Math.max(0, items.length - 1))
+    const start = Math.max(0, Math.min(index - Math.floor(rowsShown / 2), items.length - rowsShown))
+    const keyWidth = 12
+    return (
+      <box
+        position="absolute"
+        zIndex={100}
+        left={Math.floor((W() - width) / 2)}
+        top={HEADER_ROWS + 1}
+        width={width}
+        height={rowsShown + 4}
+        flexDirection="column"
+        backgroundColor={K9S.bg}
+        border
+        borderStyle="single"
+        borderColor={K9S.aqua}
+        title=" Commands "
+        titleAlignment="center"
+      >
+        <text wrapMode="none">
+          <span style={{ fg: K9S.aqua }}>{" ⌕ "}</span>
+          <span style={{ fg: K9S.white }}>{(more()?.query ?? "") + "▏"}</span>
+        </text>
+        {items.slice(start, start + rowsShown).map((item, offset) => {
+          const selected = start + offset === index
+          return (
+            <text wrapMode="none">
+              <span style={{ fg: selected ? K9S.bg : K9S.dodger, bg: selected ? K9S.dodger : undefined, bold: true }}>{" " + pad(item.key, keyWidth)}</span>
+              <span style={{ fg: selected ? K9S.bg : K9S.white, bg: selected ? K9S.dodger : undefined }}>{pad(item.desc, width - keyWidth - 5)}</span>
+            </text>
+          )
+        })}
+        <text wrapMode="none">
+          <span style={{ fg: K9S.dodger }}>{pad("  ↑↓ choose  ·  Esc close", width - 2)}</span>
+        </text>
+      </box>
+    )
   }
 
   const helpBody = (): JSX.Element[] => {
@@ -1071,15 +1175,7 @@ export function KubeK9s() {
       width={W()}
       height={dimensions().height}
       backgroundColor={K9S.bg}
-      onMouseScroll={(event: any) => {
-        // Wheel / trackpad scrolls whatever is on screen: the cursor in a
-        // table, the text in logs, yaml and describe.
-        const direction = event.scroll?.direction
-        if (direction !== "up" && direction !== "down") return
-        event.stopPropagation?.()
-        const step = Math.max(1, Math.round(event.scroll?.delta ?? 1)) * 3
-        move(direction === "up" ? -step : step)
-      }}
+      onMouseScroll={wheel}
     >
       {Array.from({ length: HEADER_ROWS }, (_, index) => headerLine(index))}
       <Show when={prompt()}>{promptBox()}</Show>
@@ -1112,6 +1208,7 @@ export function KubeK9s() {
       {bottomBorder()}
       {crumbs()}
       {flashLine()}
+      <Show when={more()}>{morePopup()}</Show>
     </box>
   )
 }

@@ -1,4 +1,5 @@
 import { createEffect, createMemo, createSignal, Match, on, onCleanup, onMount, Show, Switch, type JSX } from "solid-js"
+import { smoothCursor } from "../util/smooth-scroll"
 import { createStore } from "solid-js/store"
 import { InstallationVersion } from "@rsmrtk/core/installation/version"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
@@ -291,6 +292,7 @@ export function CloudK9s() {
   }
 
   const move = (delta: number) => clampSelection(selected() + delta)
+  const wheel = smoothCursor(move)
 
   const enter = () => {
     const row = currentRow()
@@ -548,12 +550,7 @@ export function CloudK9s() {
       width={W()}
       height={dimensions().height}
       backgroundColor={K9S.bg}
-      onMouseScroll={(event: { scroll?: { direction: string; delta?: number }; stopPropagation?: () => void }) => {
-        const direction = event.scroll?.direction
-        if (direction !== "up" && direction !== "down") return
-        event.stopPropagation?.()
-        move((direction === "up" ? -1 : 1) * Math.max(1, Math.round(event.scroll?.delta ?? 1)) * 3)
-      }}
+      onMouseScroll={wheel}
     >
       {Array.from({ length: HEADER_ROWS }, (_, index) => headerLine(index))}
       <Show when={prompt()}>{chromePromptBox({ width: W(), prompt: prompt()!, hint: prompt()!.kind === ":" ? suggest(prompt()!.value) : "" })}</Show>

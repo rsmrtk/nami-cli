@@ -265,3 +265,39 @@ export function yamlSegments(line: string): Segment[] {
   if (key[3]) out.push({ text: key[3], fg: YAML_COLORS.plain })
   return [...out, ...yamlValue(key[4] ?? "")]
 }
+
+// The closest known command to what was typed, or undefined when nothing is near enough to be a typo.
+export function didYouMean(typed: string, known: string[]): string | undefined {
+  const word = typed.toLowerCase()
+  const distance = (a: string, b: string) => {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j)
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i]
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
+      prev = cur
+    }
+    return prev[b.length]!
+  }
+  const best = known
+    .filter(Boolean)
+    .map((name) => ({ name, d: distance(word, name.toLowerCase()) }))
+    .sort((a, b) => a.d - b.d || a.name.length - b.name.length)[0]
+  return best && best.d <= 1 + Math.floor(word.length / 4) ? best.name : undefined
+}
+
+export function knownCommands(): string[] {
+  return [...KINDS.flatMap((item) => [item.kind, ...item.aliases]), "quit", "help", "ctx"]
+}
+
+// An ARN is long and says little: keep the name after `cluster/` (or the last path segment) and cut anything still
+// wider than `max` in the middle. The contexts list keeps the full value.
+export function shortenValue(value: string, max = 30): string {
+  let text = value
+  const at = text.lastIndexOf("cluster/")
+  if (at >= 0 && at + 8 < text.length) text = text.slice(at + 8)
+  else if (text.startsWith("arn:") && text.includes("/")) text = text.slice(text.lastIndexOf("/") + 1) || text
+  if (text.length <= max) return text
+  const keep = max - 1
+  const head = Math.floor(keep / 2)
+  return text.slice(0, head) + "…" + text.slice(text.length - (keep - head))
+}

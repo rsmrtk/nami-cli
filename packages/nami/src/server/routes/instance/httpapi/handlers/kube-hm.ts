@@ -166,7 +166,7 @@ export function nodesTable(nodes: any, pods: any, metrics: any, now = Date.now()
     }
   })
   // helmsman puts an `all` row first: every node's pods, one step.
-  const all: KubeRow = { key: "all", cells: ["all", "", "", "", "", String([...perNode.values()].reduce((a, b) => a + b, 0)), "", "", "", "", "", "", "", "", "", "", ""] }
+  const all: KubeRow = { key: "all", cells: ["[all]", "", "", "", "", String([...perNode.values()].reduce((a, b) => a + b, 0)), "", "", "", "", "", "", "", "", "", "", ""] }
   return { columns: ["NAME", "STATUS", "ROLE", "TAINTS", "VERSION", "PODS", "CPU", "CPU/A", "%CPU", "MEM", "MEM/A", "%MEM", "GPU/A", "GPU/C", "SH-GPU/A", "SH-GPU/C", "AGE"], rows: [all, ...rows] }
 }
 

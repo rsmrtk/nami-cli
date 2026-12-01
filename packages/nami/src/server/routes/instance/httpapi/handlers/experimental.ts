@@ -59,7 +59,7 @@ type IntegrationCheckResult = { status: IntegrationCheckStatus; detail: string }
 
 function runCliLine(cmd: string[], timeoutMs = 6_000): Promise<{ code: number; output: string }> {
   return new Promise((resolve) => {
-    execFile(cmd[0]!, cmd.slice(1), { timeout: timeoutMs }, (error, stdout, stderr) => {
+    execFile(cmd[0]!, cmd.slice(1), { timeout: timeoutMs, maxBuffer: 256 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (error && (error as NodeJS.ErrnoException).code === "ENOENT") {
         resolve({ code: 127, output: `${cmd[0]} not installed` })
         return
@@ -177,7 +177,7 @@ async function integrationList() {
 // being read as another flag.
 function kubectl(args: string[], context?: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile("kubectl", context ? [`--context=${context}`, ...args] : args, { timeout: 20_000 }, (error, stdout, stderr) => {
+    execFile("kubectl", context ? [`--context=${context}`, ...args] : args, { timeout: 20_000, maxBuffer: 256 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (error) {
         reject(new Error((stderr || error.message).trim().split("\n")[0] || "kubectl failed"))
         return
@@ -344,7 +344,7 @@ async function cloudContextFor() {
 // calls — a readable one-line error instead of a wall of CLI stderr.
 function awsJson(args: string[]): Promise<any> {
   return new Promise((resolve, reject) => {
-    execFile("aws", [...args, "--output", "json"], { timeout: 30_000 }, (error, stdout, stderr) => {
+    execFile("aws", [...args, "--output", "json"], { timeout: 30_000, maxBuffer: 256 * 1024 * 1024 }, (error, stdout, stderr) => {
       if (error) {
         reject(new Error((stderr || error.message).trim().split("\n")[0] || "aws CLI failed"))
         return
