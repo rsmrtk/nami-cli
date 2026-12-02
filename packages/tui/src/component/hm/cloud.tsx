@@ -1,15 +1,9 @@
 import { createEffect, createMemo, createSignal, Match, on, onCleanup, onMount, Show, Switch, type JSX } from "solid-js"
 import { smoothCursor } from "../../util/smooth-scroll"
-import { createStore } from "solid-js/store"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
-import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
-import { runInteractive } from "../../editor"
-import { useDialog } from "../../ui/dialog"
-import type { RGBA } from "@opentui/core"
-import { useToast } from "../../ui/toast"
-import { useSDK } from "../../context/sdk"
-import { useClipboard } from "../../context/clipboard"
 import { useBindings } from "../../keymap"
+import { createStore } from "solid-js/store"
+import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
+import type { RGBA } from "@opentui/core"
 import {
   HEADER_ROWS,
   bottomBorder as chromeBottomBorder,
@@ -26,17 +20,26 @@ import {
 import { K9S, defaultSort, filterRows, isRightAligned, sortRows, toTable, type Row, type Sort, type Table } from "./model"
 import { Picker, type PickerItem } from "./picker"
 import { themeNames, nextTheme, setTheme, themeName } from "./theme"
-import { useTheme } from "./shims"
+import { VERSION, runInteractive, useClipboard, useDialog, useSDK, useTheme, useToast } from "./shims"
+import { PROVIDERS, cliFor, importCommand, providerOf, runImport, type Provider } from "./cloud-data"
 
 // /cloud: the same page as the cluster browser (hm), with AWS names instead of Kubernetes ones: services rather than
 // kinds, a region rather than a namespace, an account rather than a cluster. Read-only like everything else here: it
 // lists, the agent acts. The header, the `:` and `?` pop-ups, the theme list, the mouse and the colours are hm's.
 
-type Service = { key: string; label: string; noun: string }
+type Service = { key: string; label: string; noun: string; clusters?: boolean }
 type View = { type: "services" } | { type: "table"; service: string; filter: string; sort?: Sort; selKey?: string }
 
 // Regions on the number keys, the way k9s keeps namespaces on 0-9. 0 is whatever the aws CLI is configured for.
 const REGIONS = ["default", "us-east-1", "us-west-2", "eu-west-1", "eu-central-1", "ap-southeast-1"]
+
+// every commercial AWS region, for the list behind key 6 (the number keys hold only the first few favourites)
+export const ALL_REGIONS = [
+  "us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "sa-east-1",
+  "eu-central-1", "eu-central-2", "eu-west-1", "eu-west-2", "eu-west-3", "eu-north-1", "eu-south-1", "eu-south-2",
+  "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3",
+  "ap-south-1", "ap-south-2", "ap-east-1", "me-south-1", "me-central-1", "il-central-1", "af-south-1",
+]
 
 const PROBLEM = /(failed|error|terminated|deleted|impaired|unhealthy|inactive)/i
 const BUSY = /(pending|creating|updating|modifying|starting|stopping|provisioning|shutting|deleting)/i
@@ -57,16 +60,20 @@ const KEYS: PickerItem<string>[] = [
   { title: "Refresh", footer: "ctrl-r", value: "<ctrl-r>", category: "Account" },
   { title: "Default region", footer: "0", value: "<0>", category: "Region" },
   { title: "Favourite region", footer: "1…5", value: "<1>", category: "Region" },
+  { title: "All regions…", footer: "6", value: "<6>", category: "Region" },
   { title: "Filter", footer: "/", value: "/", category: "List" },
   { title: "Copy name", footer: "c", value: "<c>", category: "List" },
   { title: "Sort by name", footer: "shift-n", value: "<shift-n>", category: "List" },
   { title: "Sort by state", footer: "shift-s", value: "<shift-s>", category: "List" },
+  { title: "Import cluster into the kubeconfig (EKS, GKE, AKS)", footer: "i", value: "<i>", category: "List" },
   { title: "Back", footer: "q", value: "<q>", category: "Navigate" },
 ]
 
-export function CloudK9s() {
+export function CloudK9s(props: { onClose?: () => void; initial?: Provider }) {
   useTheme()
   const dialog = useDialog()
+  // inside helmsman the screen is an overlay: leaving it goes back to the page underneath
+  const close = () => (props.onClose ? props.onClose() : dialog.clear())
   const toast = useToast()
   const sdk = useSDK()
   const clipboard = useClipboard()
@@ -75,6 +82,7 @@ export function CloudK9s() {
 
   onMount(() => dialog.setSize("full"))
 
+  const [provider, setProvider] = createSignal<Provider>(props.initial ?? "aws")
   const [region, setRegion] = createSignal("")
   const [info, setInfo] = createSignal<{ profile: string; account: string; identity: string; region: string }>()
   const [services, setServices] = createSignal<Service[]>([])
@@ -82,9 +90,9 @@ export function CloudK9s() {
   const [counts, setCounts] = createSignal<Record<string, number | undefined>>({})
   const [table, setTable] = createSignal<Table>()
   const [loadError, setLoadError] = createSignal<string>()
-  const [flash, setFlash] = createSignal<Flash | undefined>({ text: "Viewing aws services" })
+  const [flash, setFlash] = createSignal<Flash | undefined>({ text: "Viewing aws services — :gcp and :azure switch the cloud" })
   const [prompt, setPrompt] = createSignal<{ kind: "/"; value: string }>()
-  const [picker, setPicker] = createSignal<"commands" | "themes" | "command" | undefined>()
+  const [picker, setPicker] = createSignal<"commands" | "themes" | "command" | "regions" | undefined>()
   const [selected, setSelected] = createSignal(0)
   const [top, setTop] = createSignal(0)
   const [store, setStore] = createStore<{ stack: View[] }>({ stack: [{ type: "services" }] })
@@ -114,7 +122,7 @@ export function CloudK9s() {
     reset()
   }
   const back = () => {
-    if (store.stack.length <= 1) return dialog.clear()
+    if (store.stack.length <= 1) return close()
     setStore("stack", (stack) => stack.slice(0, -1))
     reset()
   }
@@ -123,22 +131,33 @@ export function CloudK9s() {
   // ---------------------------------------------------------------- data
 
   const refreshInfo = () =>
-    sdk.client.experimental.cloud.context().then(
+    sdk.client.experimental.cloud.context({ provider: provider() }).then(
       (result) => result.data && setInfo(result.data),
       () => undefined,
     )
-  void refreshInfo()
 
-  sdk.client.experimental.cloud.services({}).then(
-    (result) => result.data && setServices([...result.data]),
-    () => undefined,
+  // A provider switch starts the screen over: its own services, its own account
+  createEffect(
+    on(provider, () => {
+      setInfo(undefined)
+      setServices([])
+      setCounts({})
+      setRegion("")
+      setStore("stack", [{ type: "services" }])
+      reset()
+      void refreshInfo()
+      sdk.client.experimental.cloud.services({ provider: provider() }).then(
+        (result) => result.data && setServices([...result.data]),
+        () => undefined,
+      )
+    }),
   )
 
-  const listing = (service: string) => sdk.client.experimental.cloud.resources({ service, ...(region() ? { region: region() } : {}) })
+  const listing = (service: string) => sdk.client.experimental.cloud.resources({ provider: provider(), service, ...(region() ? { region: region() } : {}) })
 
   const loadKey = createMemo(() => {
     const v = view()
-    return JSON.stringify([store.stack.length, v.type, region(), v.type === "table" ? v.service : "", services().length])
+    return JSON.stringify([provider(), store.stack.length, v.type, region(), v.type === "table" ? v.service : "", services().length])
   })
 
   const load = async (key: string) => {
@@ -184,7 +203,7 @@ export function CloudK9s() {
   const serviceRows = createMemo<Row[]>(() => services().map((service) => ({ name: service.key, cells: [service.key, service.label, service.noun, String(counts()[service.key] ?? "-")] })))
 
   const signedOut = () => info() !== undefined && !info()!.account
-  const hintLines = () => (signedOut() && view().type === "services" ? 8 : 0)
+  const hintLines = () => (signedOut() && view().type === "services" && provider() === "aws" ? 8 : 0)
   const bodyRows = () => Math.max(1, dimensions().height - 12)
   const listLength = () => (view().type === "services" ? serviceRows().length : rows().length)
   const currentRow = () => (view().type === "services" ? serviceRows()[selected()] : rows()[selected()])
@@ -220,7 +239,7 @@ export function CloudK9s() {
     const service = resolveService(word)
     if (!service) return say(`Unknown AWS service "${word}" — try ${services().map((item) => item.key).join(", ")}.`, true)
     push({ type: "table", service: service.key, filter: "" })
-    say(`Viewing aws ${service.key} in ${regionName()}`)
+    say(`Viewing ${provider()} ${service.key}${provider() === "aws" ? ` in ${regionName()}` : ""}`)
   }
 
   const useRegion = (name: string) => {
@@ -244,17 +263,20 @@ export function CloudK9s() {
 
   // Sign-in hands the terminal to the aws CLI (browser login, SSO or access keys), then re-reads who we are.
   // Credentials stay in ~/.aws: nami stores nothing.
-  const SIGN_IN: Record<string, { args: string[]; label: string }> = {
-    login: { args: ["login"], label: "aws login (browser)" },
-    sso: { args: ["configure", "sso"], label: "aws configure sso" },
-    configure: { args: ["configure"], label: "aws configure (access keys)" },
+  const SIGN_IN: Record<string, { cli: string; args: string[]; label: string }> = {
+    login: { cli: "aws", args: ["login"], label: "aws login (browser)" },
+    sso: { cli: "aws", args: ["configure", "sso"], label: "aws configure sso" },
+    configure: { cli: "aws", args: ["configure"], label: "aws configure (access keys)" },
+    gcloud: { cli: "gcloud", args: ["auth", "login"], label: "gcloud auth login (browser)" },
+    az: { cli: "az", args: ["login"], label: "az login (browser)" },
   }
 
   const signIn = async (kind: keyof typeof SIGN_IN) => {
-    const { args, label } = SIGN_IN[kind]!
+    const pick = provider() === "gcp" ? "gcloud" : provider() === "azure" ? "az" : kind
+    const { cli, args, label } = SIGN_IN[pick]!
     say(`Running ${label}…`)
-    const code = await runInteractive({ renderer, command: "aws", args }).catch((error: unknown) => {
-      say(error instanceof Error && "code" in error && error.code === "ENOENT" ? "aws CLI not installed — brew install awscli" : String(error), true)
+    const code = await runInteractive({ renderer, command: cli, args }).catch((error: unknown) => {
+      say(error instanceof Error && "code" in error && error.code === "ENOENT" ? `${cli} CLI is not installed` : String(error), true)
       return undefined
     })
     if (code === undefined) return
@@ -263,24 +285,48 @@ export function CloudK9s() {
     setCounts({})
     void load(loadKey())
     if (code !== 0) return say(`${label} exited with code ${code}`, true)
-    say(info()?.account ? `Signed in to account ${info()!.account}` : "Not signed in yet — press L to try again", !info()?.account)
+    say(info()?.account ? `Signed in: ${info()!.identity.split("/").at(-1) || info()!.account}` : "Not signed in yet — press L to try again", !info()?.account)
+  }
+
+  // `i` on a cluster row (EKS, GKE, AKS): add it to the kubeconfig, so helmsman and kubectl can open it
+  const importRow = async () => {
+    const v = view()
+    const row = currentRow()
+    if (v.type !== "table" || !row || !services().find((item) => item.key === v.service)?.clusters) return say("Select a cluster row (EKS, GKE or AKS) to import it.", true)
+    try {
+      const project = provider() === "gcp" ? (info()?.region ?? "") : ""
+      const [cli, args] = importCommand(provider(), row, region() || (info()?.region ?? ""), project)
+      say(`Importing ${row.name}…`)
+      await runImport(cli, args)
+      say(`Imported ${row.name} into your kubeconfig: open it from :ctx`)
+    } catch (error) {
+      say(error instanceof Error ? error.message : String(error), true)
+    }
   }
 
   const runCommand = (value: string) => {
     const [head, ...rest] = value.trim().split(/\s+/)
     if (!head) return
     const word = head.toLowerCase()
-    if (["q", "quit", "q!", "exit"].includes(word)) return dialog.clear()
+    if (["q", "quit", "q!", "exit"].includes(word)) return close()
     if (["help", "?"].includes(word)) return setPicker("commands")
     if (["theme", "themes"].includes(word)) {
       if (rest[0] && setTheme(rest[0])) return say(`Theme ${rest[0]}`)
       return setPicker("themes")
     }
+    const asProvider = word === "cloud" ? providerOf(rest[0] ?? "") : providerOf(word)
+    if (asProvider) {
+      if (asProvider !== provider()) setProvider(asProvider)
+      return say(`Viewing ${asProvider}`)
+    }
     if (["alias", "aliases", "services", "svc", "a"].includes(word)) return push({ type: "services" })
     if (["login", "signin", "l"].includes(word)) return void signIn("login")
     if (word === "sso") return void signIn("sso")
     if (["configure", "keys"].includes(word)) return void signIn("configure")
-    if (["region", "rg"].includes(word) && rest[0]) return useRegion(rest[0])
+    if (["region", "regions", "rg"].includes(word)) {
+      if (provider() !== "aws") return say("Regions are an AWS notion: switch with :aws", true)
+      return rest[0] ? useRegion(rest[0]) : setPicker("regions")
+    }
     openService(word)
     if (rest[0]?.startsWith("/")) patchView({ filter: rest[0].slice(1) })
   }
@@ -297,28 +343,22 @@ export function CloudK9s() {
 
   // ---------------------------------------------------------------- keys
 
+  const onEscape = () => {
+    if (picker()) return setPicker(undefined)
+    if (prompt()) return setPrompt(undefined)
+    const v = view()
+    if (v.type === "table" && v.filter) return patchView({ filter: "" })
+    back()
+  }
+
   // nami's dialog owns Escape and would close everything, so Esc goes through its keymap and steps back one level.
-  useBindings(() => ({
-    bindings: [
-      {
-        key: "escape",
-        desc: "Back",
-        group: "Dialog",
-        cmd: () => {
-          if (picker()) return setPicker(undefined)
-          if (prompt()) return setPrompt(undefined)
-          const v = view()
-          if (v.type === "table" && v.filter) return patchView({ filter: "" })
-          back()
-        },
-      },
-    ],
-  }))
+  useBindings(() => ({ bindings: [{ key: "escape", desc: "Back", group: "Dialog", cmd: () => onEscape() }] }))
 
   const handleKey = (evt: { name?: string; sequence?: string; ctrl?: boolean; shift?: boolean; meta?: boolean; preventDefault(): void; stopPropagation(): void }) => {
-    if (picker() || evt.name === "escape") return
+    if (picker()) return
     evt.preventDefault()
     evt.stopPropagation()
+    if (evt.name === "escape") return
     const p = prompt()
     if (p) {
       if (evt.name === "return") return setPrompt(undefined)
@@ -350,7 +390,7 @@ export function CloudK9s() {
     const seq = evt.sequence
     const name = evt.name
 
-    if (evt.ctrl && name === "c") return dialog.clear()
+    if (evt.ctrl && name === "c") return close()
     if (evt.ctrl && name === "t") return say(`Theme ${nextTheme()}`)
     if (seq === ":") return setPicker("command")
     if (seq === "/" && v.type === "table") return setPrompt({ kind: "/", value: v.filter })
@@ -360,8 +400,9 @@ export function CloudK9s() {
     if (evt.ctrl && name === "r") return void load(loadKey())
     if (name === "q" && !evt.ctrl) return back()
 
-    // Region keys: 0 = the CLI's default, 1..5 = favourites.
-    if (seq && /^[0-9]$/.test(seq)) {
+    // Region keys: 0 = the CLI's default, 1..5 = favourites, 6 = the list of every region.
+    if (provider() === "aws" && seq === "6") return setPicker("regions")
+    if (provider() === "aws" && seq && /^[0-9]$/.test(seq)) {
       const chosen = REGIONS[Number(seq)]
       if (chosen) useRegion(chosen)
       return
@@ -376,6 +417,7 @@ export function CloudK9s() {
     if (name === "return") return enter()
 
     if (v.type === "table") {
+      if (seq === "i") return void importRow()
       if (seq === "N") return toggleSort(table()?.columns[0] ?? "NAME")
       if (seq === "S") return toggleSort(table()?.columns.find((column) => ["STATE", "STATUS"].includes(column)) ?? "STATE")
       if (seq === "c" && row) return copy(row.name, "Name")
@@ -421,6 +463,10 @@ export function CloudK9s() {
         { title: "Sign in (aws login)", footer: ":login", value: "login", category: "App" },
         { title: "Sign in with SSO", footer: ":sso", value: "sso", category: "App" },
         { title: "Sign in with access keys", footer: ":keys", value: "keys", category: "App" },
+        { title: "Amazon Web Services", footer: ":aws", value: "aws", category: "Cloud" },
+        { title: "Google Cloud", footer: ":gcp", value: "gcp", category: "Cloud" },
+        { title: "Azure", footer: ":azure", value: "azure", category: "Cloud" },
+        { title: "All regions…", footer: ":region", value: "region", category: "App" },
         { title: "Themes", footer: ":theme", value: "theme", category: "App" },
         { title: "Quit", footer: ":q", value: "q", category: "App" },
       ]}
@@ -435,6 +481,30 @@ export function CloudK9s() {
       }}
     />
   )
+
+  const regionsPicker = (): JSX.Element => {
+    const now = regionName()
+    return (
+      <Picker
+        title="Region"
+        placeholder="Search a region, or type one (eu-west-4)"
+        items={[
+          { title: "default", footer: "the aws CLI's own", value: "default", current: now === "default" },
+          ...ALL_REGIONS.map((name) => ({ title: name, value: name, current: name === now })),
+        ]}
+        onClose={() => setPicker(undefined)}
+        onRaw={(query) => {
+          setPicker(undefined)
+          if (/^[a-z]{2}(-[a-z]+)+-\d$/.test(query.trim())) useRegion(query.trim())
+          else say(`"${query}" is not a region name (like eu-west-4)`, true)
+        }}
+        onSelect={(item) => {
+          setPicker(undefined)
+          useRegion(item.value)
+        }}
+      />
+    )
+  }
 
   const themesPicker = (): JSX.Element => {
     const before = themeName()
@@ -469,14 +539,14 @@ export function CloudK9s() {
     return chromeHeaderLine({
       index,
       width: W(),
-      name: "aws",
+      name: provider() === "aws" ? "aws" : provider() === "gcp" ? "gcp" : "azure",
       context: i?.account || "not signed in",
       readOnly: true,
       version: "",
       detail: `${i?.profile ?? "…"}  ${regionName()}`,
       subline: ((i?.identity ?? "").split(":").at(-1) ?? "") || "",
-      numbers: REGIONS,
-      app: String(InstallationVersion),
+      numbers: provider() === "aws" ? [...REGIONS, "more…"] : [],
+      app: VERSION,
       canGoBack: store.stack.length > 1,
       onBack: () => back(),
       onTheme: () => setPicker("themes"),
@@ -639,6 +709,7 @@ export function CloudK9s() {
       {chromeFlashLine({ width: W(), flash: flash() })}
       <Show when={picker() === "commands"}>{commandsPicker()}</Show>
       <Show when={picker() === "themes"}>{themesPicker()}</Show>
+      <Show when={picker() === "regions"}>{regionsPicker()}</Show>
       <Show when={picker() === "command"}>{commandPalette()}</Show>
     </box>
   )

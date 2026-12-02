@@ -7,13 +7,14 @@ import { useClipboard } from "../../context/clipboard"
 import { useTheme as useNamiTheme } from "../../context/theme"
 import { runInteractive } from "../../editor"
 import { kube } from "./kube"
+import { cloud } from "./cloud-data"
 import { bindTheme, theme } from "./theme"
 
 export { runInteractive, useToast, useClipboard }
 export const VERSION = String(InstallationVersion)
 
 export function useSDK() {
-  return { client: { experimental: { kube } } }
+  return { client: { experimental: { kube, cloud } } }
 }
 
 export function useTheme() {
