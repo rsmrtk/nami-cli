@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import path from "node:path"
-import { baselineRules } from "../plugin/policy-guard"
+import { baselineRules } from "../tool/_shared/baseline"
 import { evaluate } from "../tool/_shared/policy"
 
 test("the Cloud God policy is loaded by default, from the brain folder", () => {

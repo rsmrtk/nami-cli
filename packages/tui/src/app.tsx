@@ -47,6 +47,7 @@ import { DialogDebug } from "./component/dialog-debug"
 import { DialogThemeList } from "./component/dialog-theme-list"
 import { DialogHelp } from "./ui/dialog-help"
 import { DialogAgent } from "./component/dialog-agent"
+import { DialogBrain } from "./component/dialog-brain"
 import { DialogSessionList } from "./component/dialog-session-list"
 import { KubeK9s } from "./component/kube-k9s"
 import { CloudK9s } from "./component/cloud-k9s"
@@ -610,12 +611,11 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
       },
       {
         name: "brain.open",
-        title: "Brain: incident history, last entry, to-do, search",
+        title: "Brain: numbered sessions, incidents, memory",
         category: "Infrastructure",
         slashName: "brain",
         run: () => {
-          // the same memory the agents read and write: the menu is the hm page opened on its :brain list
-          dialog.replace(() => <KubeK9s start="brain" />)
+          dialog.replace(() => <DialogBrain />)
         },
       },
       {

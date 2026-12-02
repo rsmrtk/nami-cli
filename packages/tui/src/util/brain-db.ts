@@ -1,0 +1,52 @@
+import { Database } from "bun:sqlite"
+import { existsSync, readFileSync } from "node:fs"
+import os from "node:os"
+import path from "node:path"
+
+// Read side of nami's own books for the sidebar and /brain. The writer is brain/plugin/session-log.ts; the table is
+// created there (brain/tool/_shared/sessions.ts). Read-only here, and every call is safe: no database is not an error.
+export type SessionRow = { id: string; num: number; title: string; started_at: string; last_at: string; agent: string; steps: number; denied: number; redacted: number; last_denied: string }
+export type IncidentRow = { id: string; num: number; title: string; status: string; severity: string; confirmed: number }
+
+const file = () => process.env.HM_INCIDENTS_DB ?? path.join(process.env.HM_DATA_DIR ?? path.join(os.homedir(), ".local", "share", "hm"), "incidents.db")
+
+function read<T>(run: (db: Database) => T, fallback: T): T {
+  try {
+    if (!existsSync(file())) return fallback
+    const db = new Database(file(), { readonly: true })
+    try {
+      return run(db)
+    } finally {
+      db.close()
+    }
+  } catch {
+    return fallback
+  }
+}
+
+export const sessionId = (n: number) => `S-${String(n).padStart(4, "0")}`
+export const incidentId = (n: number) => `INC-${String(n).padStart(4, "0")}`
+
+export const sessions = (limit = 30) => read((db) => db.query("SELECT * FROM session_log ORDER BY num DESC LIMIT ?").all(limit) as SessionRow[], [])
+export const sessionByRef = (id: string) => read((db) => (db.query("SELECT * FROM session_log WHERE id = ?").get(id) as SessionRow | null) ?? undefined, undefined)
+export const incidents = (limit = 30) => read((db) => db.query("SELECT id,num,title,status,severity,confirmed FROM incident ORDER BY num DESC LIMIT ?").all(limit) as IncidentRow[], [])
+
+export const brainStats = () =>
+  read(
+    (db) => {
+      const n = (sql: string) => (db.query(sql).get() as { n: number }).n
+      const active = db.query("SELECT i.num,i.title,i.severity,i.status FROM meta m JOIN incident i ON i.id = m.value WHERE m.key = 'active_incident' AND i.status != 'resolved'").get() as { num: number; title: string; severity: string; status: string } | null
+      return { active: active ?? undefined, todos: n("SELECT COUNT(*) AS n FROM todo WHERE done = 0"), silver: n("SELECT COUNT(*) AS n FROM knowledge WHERE tier = 'silver'") }
+    },
+    { active: undefined as undefined | { num: number; title: string; severity: string; status: string }, todos: 0, silver: 0 },
+  )
+
+// the kube-context kubectl is using now, read from the kubeconfig (no process is started)
+export function kubeContext(): string {
+  try {
+    const f = process.env.KUBECONFIG?.split(":")[0] ?? path.join(os.homedir(), ".kube", "config")
+    return /^current-context:\s*(\S+)/m.exec(readFileSync(f, "utf8"))?.[1]?.replace(/^["']|["']$/g, "") ?? ""
+  } catch {
+    return ""
+  }
+}
