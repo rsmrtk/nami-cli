@@ -6,7 +6,13 @@ import { TextAttributes } from "@opentui/core"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
 import { execFile } from "node:child_process"
 import { runInteractive } from "./shims"
-import { kubectl, streamLogs } from "./kube"
+import { spawn } from "node:child_process"
+import { explain, kubectl, streamLogs } from "./kube"
+import { buildXray, flatten, initialCollapsed, rollup, XRAY_KINDS, type XLine, type XNode } from "./xray"
+import { pulseLines, summarize, type Pulse, type Tone } from "./pulse"
+import { popeyeReport } from "./popeye"
+import { bookmarkLabel, loadBookmarks, toggleBookmark, type Bookmark } from "./bookmarks"
+import { expandVars, inScope, loadPlugins, parseShortcut, type Plugin } from "./plugins"
 import {
   HEADER_ROWS,
   bottomBorder as chromeBottomBorder,
@@ -76,6 +82,8 @@ type View =
       stream?: { namespace: string; pod: string; container?: string; context?: string }
       filter: string
     }
+  | { type: "xray"; kind: string; ns?: string; filter: string; selKey?: string }
+  | { type: "pulse" }
   | { type: "help" }
 
 export function KubeK9s() {
@@ -109,6 +117,14 @@ export function KubeK9s() {
   const [top, setTop] = createSignal(0)
   const [scroll, setScroll] = createSignal(0)
   const [wrap, setWrap] = createSignal(false)
+  // xray: the tree, which nodes are folded, and whether the next load is the first (it picks the initial folds)
+  const [xrayRoots, setXrayRoots] = createSignal<XNode[]>([])
+  const [folded, setFolded] = createSignal<Set<string>>(new Set())
+  let xrayFresh = true
+  // pulse: the cluster summary, and the CPU / MEM history behind its charts
+  const [pulseData, setPulseData] = createSignal<Pulse>()
+  const [history, setHistory] = createSignal<{ cpu: number[]; mem: number[] }>({ cpu: [], mem: [] })
+  const plugins = loadPlugins()
 
   const view = createMemo(() => store.stack.at(-1)!)
   const tableView = () => {
@@ -117,7 +133,7 @@ export function KubeK9s() {
   }
   const effNs = () => {
     const v = view()
-    return (v.type === "table" || v.type === "resources" || v.type === "containers" ? v.ns : undefined) ?? ns()
+    return (v.type === "table" || v.type === "resources" || v.type === "containers" || v.type === "xray" ? v.ns : undefined) ?? ns()
   }
 
   let flashTimer: ReturnType<typeof setTimeout> | undefined
@@ -125,7 +141,8 @@ export function KubeK9s() {
   // Shift-E opens the whole text.
   let lastError = ""
   // The pop-up pickers: `?` lists every command, `:themes` the colour themes.
-  const [picker, setPicker] = createSignal<"commands" | "themes" | "actions" | "command" | "ports" | undefined>()
+  const [picker, setPicker] = createSignal<"commands" | "themes" | "actions" | "command" | "ports" | "forwards" | "bookmarks" | undefined>()
+  // port-forward: the pod being forwarded and the ports it declares (every container, TCP only)
   const [forwardTo, setForwardTo] = createSignal<{ ns: string; pod: string; ports: PickerItem<string>[] }>()
   const say = (message: string, error = false) => {
     if (flashTimer) clearTimeout(flashTimer)
@@ -140,6 +157,17 @@ export function KubeK9s() {
   }
   onCleanup(() => flashTimer && clearTimeout(flashTimer))
 
+  // A pop-up in the corner for things that happen off-screen (a port-forward came up, text was copied), as in nami:
+  // it fades by itself and never takes the keyboard.
+  const [popup, setPopup] = createSignal<{ text: string; kind: "success" | "error" | "info" }>()
+  let popupTimer: ReturnType<typeof setTimeout> | undefined
+  const notify = (text: string, kind: "success" | "error" | "info" = "info", ms = kind === "error" ? 7000 : 3500) => {
+    if (popupTimer) clearTimeout(popupTimer)
+    setPopup({ text, kind })
+    popupTimer = setTimeout(() => setPopup(undefined), ms)
+  }
+  onCleanup(() => popupTimer && clearTimeout(popupTimer))
+
   const patchView = (patch: Record<string, unknown>) => {
     const index = store.stack.length - 1
     setStore("stack", index, patch as any)
@@ -153,6 +181,10 @@ export function KubeK9s() {
     setTable(undefined)
     setText(undefined)
     setLoadError(undefined)
+    setFolded(new Set<string>())
+    setXrayRoots([])
+    setPulseData(undefined)
+    xrayFresh = true
   }
 
   const back = () => {
@@ -164,6 +196,10 @@ export function KubeK9s() {
     setTable(undefined)
     setText(undefined)
     setLoadError(undefined)
+    setFolded(new Set<string>())
+    setXrayRoots([])
+    setPulseData(undefined)
+    xrayFresh = true
   }
 
   const useNamespace = (name: string) => {
@@ -198,6 +234,11 @@ export function KubeK9s() {
         const total = (index: number) => rows.reduce((sum, row) => sum + (Number(row.cells[index]) || 0), 0)
         const pct = (used: number, of: number) => (of > 0 ? `${Math.round((used / of) * 100)}%` : "-")
         setLoad(result.data ? { cpu: pct(total(6), total(7)), mem: pct(total(9), total(10)) } : undefined)
+        if (result.data && total(7) > 0 && total(10) > 0) {
+          const cpuNow = Math.round((total(6) / total(7)) * 100)
+          const memNow = Math.round((total(9) / total(10)) * 100)
+          setHistory((h) => ({ cpu: [...h.cpu, cpuNow].slice(-120), mem: [...h.mem, memNow].slice(-120) }))
+        }
       },
       () => setLoad(undefined),
     )
@@ -224,6 +265,29 @@ export function KubeK9s() {
         )
         if (key !== loadKey()) return
         setCounts(rows)
+        setLoadError(undefined)
+        return
+      }
+      if (v.type === "xray" || v.type === "pulse") {
+        const ctx = cluster() || undefined
+        if (v.type === "xray") {
+          const forNs = v.ns ?? ns()
+          const raw = await kubectl(["get", "pods,deployments,statefulsets,daemonsets,replicasets,jobs,cronjobs,services", ...(forNs === "all" ? ["-A"] : ["-n", forNs]), "-o", "json"], ctx)
+          if (key !== loadKey()) return
+          const roots = buildXray(v.kind, groupByKind(JSON.parse(raw).items ?? []), forNs)
+          setXrayRoots(roots)
+          if (xrayFresh) {
+            xrayFresh = false
+            setFolded(initialCollapsed(roots))
+          }
+        } else {
+          const [raw, events] = await Promise.all([
+            kubectl(["get", "pods,deployments,statefulsets,daemonsets,jobs,cronjobs,services,nodes", "-A", "-o", "json"], ctx),
+            kubectl(["get", "events", "-A", "--field-selector", "type=Warning", "-o", "json"], ctx).catch(() => '{"items":[]}'),
+          ])
+          if (key !== loadKey()) return
+          setPulseData(summarize(groupByKind(JSON.parse(raw).items ?? []), JSON.parse(events).items ?? []))
+        }
         setLoadError(undefined)
         return
       }
@@ -292,6 +356,22 @@ export function KubeK9s() {
     }
   }
 
+  // kubectl's mixed list, sorted into one list per kind
+  const PLURAL: Record<string, string> = {
+    Pod: "pods", Deployment: "deployments", StatefulSet: "statefulsets", DaemonSet: "daemonsets", ReplicaSet: "replicasets", Job: "jobs", CronJob: "cronjobs",
+    Service: "services", Node: "nodes", ConfigMap: "configmaps", Secret: "secrets", PersistentVolumeClaim: "persistentvolumeclaims", Namespace: "namespaces",
+  }
+  const groupByKind = (list: any[]) => {
+    const out: Record<string, any[]> = {}
+    for (const item of list) {
+      const key = PLURAL[item.kind]
+      if (!key) continue
+      if (item.kind === "Secret") delete item.data // only the names and types matter here: the values are never kept
+      ;(out[key] ??= []).push(item)
+    }
+    return out
+  }
+
   // One key per (view, namespace) so a slow response for the screen we have
   // already left can never paint over the one we are on.
   const loadKey = createMemo(() => {
@@ -299,6 +379,7 @@ export function KubeK9s() {
     const parts: unknown[] = [store.stack.length, v.type, effNs(), cluster()]
     if (v.type === "table") parts.push(v.kind, v.node, v.prefix)
     if (v.type === "containers") parts.push(v.pod)
+    if (v.type === "xray") parts.push(v.kind)
     if (v.type === "text") parts.push(v.name, v.title)
     return JSON.stringify(parts)
   })
@@ -361,8 +442,11 @@ export function KubeK9s() {
   // k9s redraws every couple of seconds; logs follow the same beat.
   // The resource list costs fourteen kubectl calls, so it only reloads on
   // entry, on a namespace change or on ctrl-r.
+  let beat = 0
   const timer = setInterval(() => {
-    if (view().type !== "resources") void fetchTable(view(), loadKey())
+    beat++
+    const heavy = view().type === "xray" || view().type === "pulse"
+    if (view().type !== "resources" && (!heavy || beat % 3 === 0)) void fetchTable(view(), loadKey())
     refreshLoad()
   }, 3000)
   onCleanup(() => clearInterval(timer))
@@ -401,7 +485,7 @@ export function KubeK9s() {
   const bodyRows = () => {
     const v = view().type
     const base = dimensions().height - 12
-    return Math.max(1, v === "text" || v === "help" ? base + 1 : base)
+    return Math.max(1, v === "text" || v === "help" || v === "xray" || v === "pulse" ? base + 1 : base)
   }
 
   const lines = createMemo(() => {
@@ -423,8 +507,20 @@ export function KubeK9s() {
     })
   })
 
+  const xrayLines = createMemo<XLine[]>(() => {
+    const v = view()
+    if (v.type !== "xray") return []
+    const all = flatten(xrayRoots(), v.filter ? new Set<string>() : folded())
+    if (!v.filter) return all
+    const needle = v.filter.toLowerCase()
+    return all.filter((l) => l.node.name.toLowerCase().includes(needle)).map((l) => ({ ...l, guide: "", depth: 0 }))
+  })
+  const xrayNode = () => xrayLines()[selected()]?.node
+
   const listLength = () => {
     const v = view()
+    if (v.type === "xray") return xrayLines().length
+    if (v.type === "pulse") return 0
     if (v.type === "resources") return pickerRows().length
     if (v.type === "text") return lines().length
     return rows().length
@@ -445,6 +541,11 @@ export function KubeK9s() {
     const v = view()
     if (v.type === "resources") return pickerRows()[selected()]
     if (v.type === "table" || v.type === "containers") return rows()[selected()]
+    if (v.type === "xray") {
+      // a tree node answers as a row, so describe, logs and the pod actions work on it like on a table row
+      const n = xrayNode()
+      return n && !n.ref ? { ns: n.ns, name: n.kind === "container" ? (n.owner ?? n.name) : n.name, cells: [] } : undefined
+    }
     return undefined
   }
 
@@ -548,14 +649,72 @@ export function KubeK9s() {
     setPicker("ports")
   }
 
-  const runForward = (forNs: string, pod: string, spec: string) => {
-    if (!/^\d{1,5}(:\d{1,5})?$/.test(spec)) return say(`"${spec}" is not a port: use 8080 or local:remote (8080:80)`, true)
-    const [local, remote = local] = spec.split(":")
-    const ctx = cluster() ? `--context=${cluster()} ` : ""
-    // the screen is handed over, so a failure (a busy local port, a pod that went away) is held on screen to be read
-    const script = `echo "forwarding localhost:${local} -> ${pod}:${remote} (ctrl-c to stop)"; kubectl ${ctx}-n ${forNs} port-forward ${pod} ${local}:${remote}; code=$?; [ $code -eq 0 ] || { echo; echo "port-forward stopped (exit $code)"; sleep 4; }`
-    void runInteractive({ renderer, command: "sh", args: ["-c", script] }).catch((error: unknown) => say(error instanceof Error ? error.message : String(error), true))
+  // Port-forwards run in the background: hm stays on screen, a pop-up says when the tunnel is up (or why it is not),
+  // and `:pf` lists the running ones and stops them. They all end when hm does.
+  type Forward = { id: number; ns: string; pod: string; local: string; remote: string; stop: () => void }
+  const [forwards, setForwards] = createSignal<Forward[]>([])
+  let forwardId = 0
+  const stopAllForwards = () => forwards().forEach((f) => f.stop())
+  onCleanup(stopAllForwards)
+  process.once("exit", stopAllForwards)
+
+  // kubectl's own words for why it stopped: its last `error:` line, else the explained first line
+  const forwardError = (stderr: string) => {
+    const line = stderr.split("\n").map((l) => l.trim()).filter((l) => /^error:/i.test(l)).at(-1)
+    return (line ?? explain(stderr, cluster() || undefined)).replace(/^error:\s*/i, "")
   }
+
+  const runForward = (forNs: string, pod: string, spec: string) => {
+    if (!/^\d{1,5}(:\d{1,5})?$/.test(spec)) return notify(`"${spec}" is not a port: use 8080 or local:remote (8080:80)`, "error")
+    const [local, remote = local] = spec.split(":") as [string, string?]
+    const remotePort = remote ?? local
+    if (forwards().some((f) => f.local === local)) return notify(`localhost:${local} is already forwarded here: stop it with :pf first`, "error")
+    const args = [...(cluster() ? [`--context=${cluster()}`] : []), "-n", forNs, "port-forward", pod, `${local}:${remotePort}`]
+    const child = spawn("kubectl", args, { stdio: ["ignore", "pipe", "pipe"] })
+    let stderr = ""
+    let up = false
+    let stopped = false
+    const entry: Forward = {
+      id: ++forwardId,
+      ns: forNs,
+      pod,
+      local,
+      remote: remotePort,
+      stop: () => {
+        stopped = true
+        child.kill()
+      },
+    }
+    setForwards((list) => [...list, entry])
+    child.stdout.on("data", (chunk) => {
+      if (up || !/Forwarding from/.test(String(chunk))) return
+      up = true
+      notify(`Forwarded  localhost:${local} → ${pod}:${remotePort}`, "success")
+    })
+    child.stderr.on("data", (chunk) => (stderr += String(chunk)))
+    child.on("error", (error) => notify(error.message.includes("ENOENT") ? "kubectl is not installed" : error.message, "error"))
+    child.on("close", () => {
+      setForwards((list) => list.filter((f) => f.id !== entry.id))
+      if (stopped) return
+      notify(up ? `Port-forward localhost:${local} stopped: ${forwardError(stderr)}` : `Port-forward to ${pod}:${remotePort} failed: ${forwardError(stderr)}`, "error")
+    })
+  }
+
+  const forwardsPicker = (): JSX.Element => (
+    <Picker
+      title="Port-forwards"
+      placeholder="Pick one to stop it"
+      items={forwards().map((f) => ({ title: `localhost:${f.local} → ${f.pod}:${f.remote}`, footer: f.ns, value: String(f.id) }))}
+      onClose={() => setPicker(undefined)}
+      onSelect={(item) => {
+        setPicker(undefined)
+        const found = forwards().find((f) => String(f.id) === item.value)
+        if (!found) return
+        found.stop()
+        notify(`Stopped  localhost:${found.local} → ${found.pod}:${found.remote}`, "info")
+      }}
+    />
+  )
 
   const podShell = (row: Row, mode: "shell" | "attach" | "forward") => {
     if (mode === "forward") return void forwardPorts(row)
@@ -627,6 +786,7 @@ export function KubeK9s() {
 
   const enter = () => {
     const v = view()
+    if (v.type === "xray") return xrayEnter()
     const row = currentRow()
     if (!row) return
     if (v.type === "table" && v.kind === "contexts") {
@@ -658,6 +818,139 @@ export function KubeK9s() {
     return yaml(v.kind, row)
   }
 
+  // ---- sanitizer, bookmarks, plugins ------------------------------------------------------------------------------
+
+  const sanitizer = () => {
+    const forNs = effNs()
+    const who = cluster() ?? info()?.context ?? "current cluster"
+    openText("popeye", `popeye(${who})`, async () => {
+      const raw = await kubectl(
+        ["get", "pods,deployments,statefulsets,daemonsets,services,persistentvolumeclaims,configmaps,secrets,nodes,namespaces", ...(forNs === "all" ? ["-A"] : ["-n", forNs]), "-o", "json"],
+        cluster() || undefined,
+      )
+      return popeyeReport(groupByKind(JSON.parse(raw).items ?? []), who)
+    })
+  }
+
+  const currentPlace = (): Bookmark | undefined => {
+    const v = view()
+    const context = cluster() ?? info()?.context
+    if (!context) return undefined
+    if (v.type === "table" && v.kind !== "contexts") return { context, namespace: CLUSTER_SCOPED.has(v.kind) ? "all" : effNs(), view: v.kind }
+    if (v.type === "xray") return { context, namespace: effNs(), view: `xray ${v.kind}` }
+    return undefined
+  }
+  const bookmarkHere = () => {
+    const place = currentPlace()
+    if (!place) return notify("Nothing to bookmark here: open a resource list first.", "info")
+    const { added } = toggleBookmark(place)
+    notify(`${added ? "Bookmarked" : "Bookmark removed"}  ${bookmarkLabel(place).replace("★ ", "")}`, added ? "success" : "info")
+  }
+  const openBookmark = (b: Bookmark) => {
+    if (b.context !== (cluster() ?? info()?.context)) useCluster(b.context)
+    setNsSignal(b.namespace)
+    if (b.view.startsWith("xray ")) return push({ type: "xray", kind: b.view.slice(5), filter: "" })
+    push({ type: "table", kind: b.view, filter: "" })
+  }
+  const bookmarksPicker = (): JSX.Element => {
+    const saved = loadBookmarks()
+    return (
+      <Picker
+        title="Bookmarks"
+        placeholder="Pick a saved place (ctrl-b on a screen saves it)"
+        items={saved.map((b, i) => ({ title: `${b.context} › ${b.namespace} › ${b.view}`, value: String(i) }))}
+        onClose={() => setPicker(undefined)}
+        onSelect={(item) => {
+          setPicker(undefined)
+          const b = saved[Number(item.value)]
+          if (b) queueMicrotask(() => openBookmark(b))
+        }}
+      />
+    )
+  }
+
+  const kindOfScreen = (): string | undefined => {
+    const v = view()
+    if (v.type === "table") return v.kind
+    if (v.type === "containers") return "containers"
+    if (v.type === "xray") return xrayNode()?.kind
+    return undefined
+  }
+  const pluginsFor = (kind: string | undefined) => (kind ? plugins.filter((p) => parseShortcut(p.shortCut) && inScope(p, kind, (t) => resolveKind(t).kind)) : [])
+
+  const runPlugin = (p: Plugin, row: Row, kind: string) => {
+    const v = view()
+    const columns: Record<string, string> = {}
+    const t = table()
+    if (t && v.type !== "xray") t.columns.forEach((name, i) => (columns[name] = row.cells[i] ?? ""))
+    const vars: Record<string, string> = {
+      NAMESPACE: rowNs(row) ?? "",
+      NAME: row.name,
+      CONTEXT: cluster() ?? info()?.context ?? "",
+      CLUSTER: info()?.cluster ?? "",
+      RESOURCE_NAME: kind,
+      RESOURCE_GROUP: "",
+      RESOURCE_VERSION: "v1",
+      FILTER: (v as { filter?: string }).filter ?? "",
+      KUBECONFIG: process.env.KUBECONFIG ?? `${process.env.HOME}/.kube/config`,
+      USER: info()?.user ?? "",
+    }
+    const command = expandVars(p.command, vars, columns)
+    const args = p.args.map((a) => expandVars(a, vars, columns))
+    if ((p.confirm || p.dangerous) && !confirmed(`${p.description} ${row.name}`)) return
+    if (p.background) {
+      const child = spawn(command, args, { stdio: "ignore", detached: true })
+      child.on("error", (error) => notify(`${p.description}: ${error.message}`, "error"))
+      child.unref()
+      return notify(`Started  ${p.description}  ${row.name}`, "success")
+    }
+    void runInteractive({ renderer, command, args }).then(
+      (code) => code && notify(`${p.description} exited with code ${code}`, "error"),
+      (error: unknown) => notify(`${p.description}: ${error instanceof Error ? error.message : String(error)}`, "error"),
+    )
+  }
+  const showPlugins = () => {
+    if (!plugins.length) return notify("No plugins found. Put k9s-style plugin files in ~/.config/hm/plugins.yaml (or ~/.config/k9s).", "info")
+    openText("plugins", "plugins", async () =>
+      [
+        `${"SHORTCUT".padEnd(12)}${"NAME".padEnd(24)}${"SCOPES".padEnd(28)}DESCRIPTION`,
+        ...plugins.map((p) => `${p.shortCut.padEnd(12)}${p.name.padEnd(24)}${p.scopes.join(",").padEnd(28)}${p.description}${p.dangerous ? "  (dangerous)" : ""}`),
+      ].join("\n"),
+    )
+  }
+
+  // ---- xray ---------------------------------------------------------------------------------------------------
+
+  const toggleNode = (n: XNode | undefined) => {
+    if (!n || !n.children.length) return
+    setFolded((set) => {
+      const next = new Set(set)
+      if (next.has(n.id)) next.delete(n.id)
+      else next.add(n.id)
+      return next
+    })
+  }
+  const foldAll = () => {
+    // one key both ways: anything folded opens everything, otherwise everything below the namespaces folds
+    const some = folded().size > 0
+    if (some) return setFolded(new Set<string>())
+    const next = new Set<string>()
+    const walk = (n: XNode, depth: number) => {
+      if (depth >= 1 && n.children.length) next.add(n.id)
+      n.children.forEach((c) => walk(c, depth + 1))
+    }
+    xrayRoots().forEach((r) => walk(r, 0))
+    setFolded(next)
+  }
+  const xrayEnter = () => {
+    const n = xrayNode()
+    if (!n) return
+    if (n.kind === "pods") return rowNs({ ns: n.ns, name: n.name, cells: [] }) ? setPicker("actions") : undefined
+    if (n.children.length) return toggleNode(n)
+    const row = currentRow()
+    if (row && !n.ref && n.kind !== "namespaces") return describe(n.kind, row)
+  }
+
   const openKind = (token: string, argument?: string) => {
     const def = resolveKind(token)
     if (argument?.startsWith("/")) {
@@ -675,12 +968,33 @@ export function KubeK9s() {
     const word = head.toLowerCase()
     if (["q", "quit", "q!", "exit"].includes(word)) return dialog.clear()
     if (["help", "?"].includes(word)) return setPicker("commands")
-    if (["themes", "theme"].includes(word)) {
+    if (["themes", "theme", "skin", "skins"].includes(word)) {
       if (rest[0] && setTheme(rest[0])) return say(`Theme ${rest[0]}`)
       return setPicker("themes")
     }
     if (["alias", "aliases", "a"].includes(word)) return push({ type: "resources" })
-    if (["xray", "pulse", "popeye", "pf", "portforward", "pu", "dir"].includes(word))
+    if (word === "xray") {
+      const kind = XRAY_KINDS[(rest[0] ?? "po").toLowerCase()]
+      if (!kind) return say(`xray shows ${[...new Set(Object.values(XRAY_KINDS))].join(", ")}`, true)
+      if (rest[1]) useNamespace(rest[1])
+      return push({ type: "xray", kind, filter: "" })
+    }
+    if (word === "pulse" || word === "pu") return push({ type: "pulse" })
+    if (word === "popeye") return sanitizer()
+    if (["bookmarks", "bookmark", "bm"].includes(word)) {
+      if (!loadBookmarks().length) return notify("No bookmarks yet. Press ctrl-b on a screen to save it.", "info")
+      return setPicker("bookmarks")
+    }
+    if (word.startsWith("bm:")) {
+      const saved = loadBookmarks()[Number(word.slice(3))]
+      return saved ? openBookmark(saved) : undefined
+    }
+    if (word === "plugins" || word === "plugin") return showPlugins()
+    if (["pf", "portforward", "portforwards", "forwards"].includes(word)) {
+      if (!forwards().length) return notify("No port-forwards are running. Press p on a pod to start one.", "info")
+      return setPicker("forwards")
+    }
+    if (word === "dir")
       return say(`:${word} is not available in nami's /k8s browser.`, true)
     if (resolveKind(word).kind === "contexts") {
       // `:ctx` lists the clusters, `:ctx name` jumps straight into one.
@@ -706,7 +1020,7 @@ export function KubeK9s() {
   const copy = (value: string, label: string) => {
     if (!clipboard.write) return say("Clipboard not available.", true)
     void clipboard.write(value).then(
-      () => say(`${label} copied to clipboard`),
+      () => notify(`${label} copied to clipboard`, "success", 2500),
       (error) => toast.error(error),
     )
   }
@@ -739,7 +1053,7 @@ export function KubeK9s() {
           if (picker()) return setPicker(undefined)
           if (prompt()) return setPrompt(undefined)
           const v = view()
-          if ((v.type === "table" || v.type === "containers" || v.type === "text") && v.filter) return patchView({ filter: "" })
+          if ((v.type === "table" || v.type === "containers" || v.type === "text" || v.type === "xray") && v.filter) return patchView({ filter: "" })
           back()
   }
 
@@ -758,12 +1072,12 @@ export function KubeK9s() {
         setPrompt(undefined)
         // Enter runs exactly what is in the prompt; Tab is what completes it.
         if (p.kind === ":") return runCommand(p.value)
-        if (/^themes?$/.test(p.value.trim())) {
+        if (/^(themes?|skins?)$/.test(p.value.trim())) {
           patchView({ filter: "" })
           return setPicker("themes")
         }
         const v = view()
-        if (v.type === "table" || v.type === "containers" || v.type === "text") patchView({ filter: p.value })
+        if (v.type === "table" || v.type === "containers" || v.type === "text" || v.type === "xray") patchView({ filter: p.value })
         setSelected(0)
         setTop(0)
         return
@@ -781,7 +1095,7 @@ export function KubeK9s() {
         // Filter is live, like k9s: rows narrow as you type.
         if (p.kind === "/") {
           const v = view()
-          if (v.type === "table" || v.type === "containers" || v.type === "text") patchView({ filter: value })
+          if (v.type === "table" || v.type === "containers" || v.type === "text" || v.type === "xray") patchView({ filter: value })
           setSelected(0)
           setTop(0)
         }
@@ -798,12 +1112,50 @@ export function KubeK9s() {
     if (evt.ctrl && name === "c") return dialog.clear()
     if (evt.ctrl && name === "t") return say(`Theme ${nextTheme()}`)
     if (seq === ":") return setPicker("command")
-    if (seq === "/" && (v.type === "table" || v.type === "containers" || v.type === "text")) return setPrompt({ kind: "/", value: v.filter })
+    if (seq === "/" && (v.type === "table" || v.type === "containers" || v.type === "text" || v.type === "xray")) return setPrompt({ kind: "/", value: v.filter })
     if (seq === "E" && lastError) return openText("error", "error", async () => lastError)
     if (seq === "?") return setPicker("commands")
     if (evt.ctrl && name === "a") return push({ type: "resources" })
     if (evt.ctrl && name === "r") return void fetchTable(v, loadKey())
+    if (evt.ctrl && name === "b") return bookmarkHere()
     if (name === "q" && !evt.ctrl) return back()
+
+    // plugin shortcuts come first: a plugin that binds a key means it
+    if (row && (v.type === "table" || v.type === "containers" || v.type === "xray")) {
+      const kind = kindOfScreen()
+      for (const p of pluginsFor(kind)) {
+        const sc = parseShortcut(p.shortCut)!
+        if (sc.ctrl ? evt.ctrl && name === sc.key.toLowerCase() : !evt.ctrl && seq === sc.key) return runPlugin(p, row, kind!)
+      }
+    }
+    if (v.type === "xray") {
+      const n = xrayNode()
+      if (seq === "*") return foldAll()
+      if (name === "right" && n && n.children.length && folded().has(n.id)) return toggleNode(n)
+      if (name === "left" && n) {
+        if (n.children.length && !folded().has(n.id)) return toggleNode(n)
+        // already folded or a leaf: step up to the parent line
+        const lines = xrayLines()
+        for (let i = selected() - 1; i >= 0; i--) if (lines[i]!.depth < lines[selected()]!.depth) return clampSelection(i)
+        return
+      }
+      if (seq === " ") return toggleNode(n)
+      if (n && row) {
+        if (seq === "d") return describe(n.kind, row)
+        if (seq === "y" && n.kind !== "secrets") return yaml(n.kind, row)
+        if (n.kind === "pods" || n.kind === "container") {
+          if (seq === "l") return n.kind === "container" ? logs(row.ns ?? effNs(), row.name, n.name, false) : void podLogs(row, false)
+          if (seq === "L") return n.kind === "container" ? logs(row.ns ?? effNs(), row.name, n.name, true) : void podLogs(row, true)
+        }
+        if (n.kind === "pods") {
+          if (seq === "x") return diagnose(row)
+          if (seq === "s") return podShell(row, "shell")
+          if (seq === "a") return podShell(row, "attach")
+          if (seq === "p") return podShell(row, "forward")
+        }
+        if (seq === "c") return copy(row.name, "Name")
+      }
+    }
 
     // Namespace hotkeys: 0 = all, 1..9 = favourites, as k9s.
     if (seq && /^[0-9]$/.test(seq) && v.type !== "text" && v.type !== "help") {
@@ -815,7 +1167,7 @@ export function KubeK9s() {
 
     if (name === "up" || seq === "k") return move(-1)
     if (name === "down" || seq === "j") return move(1)
-    if (name === "pageup" || (evt.ctrl && name === "b")) return move(-bodyRows())
+    if (name === "pageup") return move(-bodyRows())
     if (name === "pagedown" || (evt.ctrl && name === "f")) return move(bodyRows())
     if (evt.ctrl && name === "d" && v.type === "text") return move(Math.floor(bodyRows() / 2))
     if (evt.ctrl && name === "u" && v.type === "text") return move(-Math.floor(bodyRows() / 2))
@@ -884,6 +1236,8 @@ export function KubeK9s() {
     if (v.type === "help") return [{ key: "esc", desc: "Back" }]
     if (v.type === "text") return [{ key: "esc", desc: "Back" }, { key: "/", desc: "Filter" }, { key: "c", desc: "Copy" }, { key: "?", desc: "more" }]
     if (v.type === "resources") return [{ key: "enter", desc: "Open" }, { key: "?", desc: "more" }]
+    if (v.type === "pulse") return [{ key: "esc", desc: "Back" }, { key: "?", desc: "more" }]
+    if (v.type === "xray") return [{ key: "enter", desc: "Fold" }, { key: "*", desc: "All" }, { key: "d", desc: "Describe" }, { key: "l", desc: "Logs" }, { key: "?", desc: "more" }]
     if (v.type === "table" && v.kind === "contexts") return [{ key: "enter", desc: "Use" }, { key: "?", desc: "more" }]
     const items: Hotkey[] = []
     if (v.type === "containers") items.push({ key: "l", desc: "Logs" })
@@ -932,6 +1286,7 @@ export function KubeK9s() {
     if (v.type === "resources") return { name: "resources", scope: effNs(), count: pickerRows().length }
     if (v.type === "table") return { name: v.kind, scope: CLUSTER_SCOPED.has(v.kind) ? "all" : effNs(), count: rows().length, filter: filterShown(v.filter) }
     if (v.type === "containers") return { name: "containers", scope: `${v.ns}/${v.pod}`, count: rows().length, filter: filterShown(v.filter) }
+    if (v.type === "xray") return { name: `xray ${v.kind}`, scope: v.ns ?? effNs(), count: xrayLines().length, filter: filterShown(v.filter) }
     return undefined
   }
 
@@ -949,6 +1304,7 @@ export function KubeK9s() {
           <span style={{ fg: K9S.aqua }}>{v.filter ? ` </${v.filter}>` : ""}</span>
         </>
       )
+    if (v.type === "pulse") return <span style={{ fg: K9S.aqua, bold: true }}>PULSE</span>
     return <span style={{ fg: K9S.aqua, bold: true }}>Help</span>
   }
 
@@ -957,6 +1313,7 @@ export function KubeK9s() {
     const parts = titleParts()
     if (parts) return frameTitleLength(parts)
     if (v.type === "text") return v.title.length + liveTag().length + (v.filter ? v.filter.length + 4 : 0)
+    if (v.type === "pulse") return 5
     return 4
   }
 
@@ -1132,6 +1489,11 @@ export function KubeK9s() {
 
   const textLine = (line: string): JSX.Element => {
     const v = view()
+    if (v.type === "text" && v.name === "popeye") {
+      const t = line.trimStart()
+      const fg = t.startsWith("✖") ? K9S.orangeRed : t.startsWith("!") ? K9S.darkOrange : t.startsWith("✓") ? K9S.navajo : t.startsWith("·") || /^POP-\d+/.test(t) ? K9S.slate : /^[A-Z][A-Z ]+(\s|$)/.test(line) && !line.startsWith(" ") ? K9S.aqua : line.startsWith("  ") && !line.startsWith("   ") ? K9S.white : K9S.sky
+      return sideLine(<span style={{ fg, bold: !line.startsWith(" ") }}>{pad(" " + line, inner())}</span>)
+    }
     if (v.type !== "text" || v.name !== "yaml") return sideLine(<span style={{ fg: K9S.sky }}>{pad(" " + line, inner())}</span>)
     // Clip across segments so a long line never pushes the frame's edge out.
     let room = inner() - 1
@@ -1183,6 +1545,13 @@ export function KubeK9s() {
       "<esc>      Back/Clear",
       "<:ctx>     Pick cluster (:ctx name)",
       "<:cmd>     Command mode",
+      "<:pf>      Port-forwards running (pick one to stop)",
+      "<:xray>    X-ray tree: dp sts ds rs job cj svc po (:xray dp)",
+      "<:pulse>   Cluster at a glance",
+      "<:popeye>  Sanitizer: what is broken or risky",
+      "<ctrl-b>   Bookmark this view (:bm lists them)",
+      "<:plugins> Plugins loaded",
+      "<*>        Fold / unfold everything (x-ray)",
       "</term>    Filter mode",
       "<?>        All commands",
       "<shift-e>  Last error, full text",
@@ -1238,12 +1607,26 @@ export function KubeK9s() {
       { title: "Clusters (contexts)", footer: ":ctx", value: "ctx", category: "Cluster" },
       ...kinds.filter((k) => k.category === "Cluster"),
     ]
+    const saved: PickerItem<string>[] = loadBookmarks().map((b, i) => ({ title: `${b.context} › ${b.namespace} › ${b.view}`, footer: "★", value: `bm:${i}`, category: "Bookmarks" }))
+    const screens: PickerItem<string>[] = [
+      { title: "Pulse: the cluster at a glance", footer: ":pulse", value: "pulse", category: "Screens" },
+      { title: "X-ray: deployments", footer: ":xray dp", value: "xray dp", category: "Screens" },
+      { title: "X-ray: pods", footer: ":xray po", value: "xray po", category: "Screens" },
+      { title: "X-ray: statefulsets", footer: ":xray sts", value: "xray sts", category: "Screens" },
+      { title: "X-ray: daemonsets", footer: ":xray ds", value: "xray ds", category: "Screens" },
+      { title: "X-ray: services", footer: ":xray svc", value: "xray svc", category: "Screens" },
+      { title: "X-ray: cronjobs", footer: ":xray cj", value: "xray cj", category: "Screens" },
+      { title: "Sanitizer: what is broken or risky", footer: ":popeye", value: "popeye", category: "Screens" },
+      { title: "Port-forwards running", footer: ":pf", value: "pf", category: "Screens" },
+      { title: "Bookmarks", footer: ":bm", value: "bm", category: "Screens" },
+      { title: "Plugins", footer: ":plugins", value: "plugins", category: "Screens" },
+    ]
     const app: PickerItem<string>[] = [
-      { title: "Themes", footer: ":theme", value: "theme", category: "App" },
+      { title: "Themes and k9s skins", footer: ":theme", value: "theme", category: "App" },
       { title: "All keys", footer: "?", value: "help", category: "App" },
       { title: "Quit", footer: ":q", value: "q", category: "App" },
     ]
-    return [...clusterItems, ...kinds.filter((k) => k.category === "Resources"), ...app]
+    return [...saved, ...clusterItems, ...kinds.filter((k) => k.category === "Resources"), ...screens, ...app]
   }
   const commandPalette = (): JSX.Element => (
     <Picker
@@ -1275,6 +1658,7 @@ export function KubeK9s() {
     { title: "Port-forward", footer: "p", value: "<p>" },
     { title: "Show node", footer: "o", value: "<o>" },
     { title: "Delete", footer: "ctrl-d", value: "<ctrl-d>" },
+    ...pluginsFor("pods").map((p) => ({ title: p.description, footer: p.shortCut.toLowerCase(), value: `plugin:${p.name}`, category: "Plugins" })),
   ]
   const actionsPicker = (): JSX.Element => {
     const row = currentRow()
@@ -1286,6 +1670,10 @@ export function KubeK9s() {
         onClose={() => setPicker(undefined)}
         onSelect={(item) => {
           setPicker(undefined)
+          if (item.value.startsWith("plugin:")) {
+            const found = plugins.find((p) => p.name === item.value.slice(7))
+            return found && row ? runPlugin(found, row, "pods") : undefined
+          }
           if (item.value === "containers") {
             const forNs = row && rowNs(row)
             return row && forNs ? push({ type: "containers", ns: forNs, pod: row.name, filter: "" }) : undefined
@@ -1382,11 +1770,79 @@ export function KubeK9s() {
   const crumbs = (): JSX.Element =>
     crumbsLine(
       store.stack.map((item) =>
-        item.type === "table" ? item.kind : item.type === "containers" ? "containers" : item.type === "text" ? item.name : item.type,
+        item.type === "table" ? item.kind : item.type === "xray" ? `xray ${item.kind}` : item.type === "containers" ? "containers" : item.type === "text" ? item.name : item.type,
       ),
     )
 
   const flashLine = (): JSX.Element => chromeFlashLine({ width: W(), flash: flash() })
+
+  // ---- x-ray and pulse drawing ---------------------------------------------------------------------------------
+
+  const KIND_TAG: Record<string, string> = {
+    namespaces: "ns", deployments: "dp", replicasets: "rs", pods: "po", container: "co", configmaps: "cm", secrets: "sec",
+    persistentvolumeclaims: "pvc", serviceaccounts: "sa", services: "svc", statefulsets: "sts", daemonsets: "ds", jobs: "job", cronjobs: "cj",
+  }
+  const xrayColor = (n: XNode) => (n.ref ? K9S.aqua : { ok: K9S.sky, warn: K9S.darkOrange, toast: K9S.orangeRed, completed: K9S.slate, none: K9S.slate }[rollup(n)])
+
+  const xrayLine = (l: XLine, index: number): JSX.Element => {
+    const active = index === selected()
+    const n = l.node
+    let room = inner() - 1
+    const take = (text: string) => {
+      const out = text.length > room ? text.slice(0, Math.max(0, room)) : text
+      room -= out.length
+      return out
+    }
+    const guide = take(" " + l.guide + (l.hasChildren ? (l.open ? "▾" : "▸") : " ") + " ")
+    const tag = take((KIND_TAG[n.kind] ?? n.kind).padEnd(4) + " ")
+    const name = take(n.name)
+    const info = take(n.info ? "  " + n.info : "")
+    const bg = active ? K9S.sky : K9S.panel
+    return (
+      <text
+        wrapMode="none"
+        bg={K9S.panel}
+        onMouseMove={() => selected() !== index && setSelected(index)}
+        onMouseUp={() => {
+          setSelected(index)
+          xrayEnter()
+        }}
+      >
+        <span> </span>
+        <span style={{ fg: active ? K9S.black : K9S.slate, bg }}>{guide}</span>
+        <span style={{ fg: active ? K9S.black : K9S.slate, bg }}>{tag}</span>
+        <span style={{ fg: active ? K9S.black : xrayColor(n), bg, bold: active }}>{name}</span>
+        <span style={{ fg: active ? K9S.black : K9S.slate, bg }}>{info}</span>
+        <span style={{ bg }}>{" ".repeat(Math.max(0, room))}</span>
+        <span style={{ bg: K9S.panel }}> </span>
+      </text>
+    )
+  }
+  const xrayVisible = createMemo(() => xrayLines().slice(top(), top() + bodyRows()))
+
+  const toneColor = (tone?: Tone) =>
+    tone === "ok" ? K9S.navajo : tone === "warn" ? K9S.darkOrange : tone === "error" ? K9S.orangeRed : tone === "muted" ? K9S.slate : tone === "accent" ? K9S.aqua : K9S.white
+  const pulseBody = (): JSX.Element[] => {
+    const p = pulseData()
+    if (!p) return [emptyLine(), sideLine(<span style={{ fg: K9S.slate }}>{pad("  Reading the cluster…", inner())}</span>)]
+    return pulseLines(p, history(), inner()).map((segs) => {
+      let room = inner() - 1
+      const shown = segs.map((seg) => {
+        const text = seg.text.length > room ? seg.text.slice(0, Math.max(0, room)) : seg.text
+        room -= text.length
+        return { ...seg, text }
+      })
+      return sideLine(
+        <>
+          <span> </span>
+          {shown.map((seg) => (
+            <span style={{ fg: toneColor(seg.tone), bold: seg.bold }}>{seg.text}</span>
+          ))}
+          <span>{" ".repeat(Math.max(0, room))}</span>
+        </>,
+      )
+    })
+  }
 
   const padLines = (count: number): JSX.Element[] => Array.from({ length: Math.max(0, count) }, () => emptyLine())
 
@@ -1410,6 +1866,17 @@ export function KubeK9s() {
           {textWindow().map((line) => textLine(line))}
           {padLines(bodyRows() - textWindow().length)}
         </Match>
+        <Match when={(view().type === "xray" || view().type === "pulse") && loadError() && !(view().type === "xray" ? xrayRoots().length : pulseData())}>
+          {errorPanel()}
+        </Match>
+        <Match when={view().type === "xray"}>
+          {xrayVisible().map((line, index) => xrayLine(line, index + top()))}
+          {padLines(bodyRows() - xrayVisible().length)}
+        </Match>
+        <Match when={view().type === "pulse"}>
+          {pulseBody().slice(0, bodyRows())}
+          {padLines(bodyRows() - pulseBody().length)}
+        </Match>
         <Match when={view().type === "resources"}>
           {pickerHeader()}
           {visibleRows().map((row, index) => pickerLine(row, index + top()))}
@@ -1431,6 +1898,28 @@ export function KubeK9s() {
       <Show when={picker() === "commands"}>{commandsPicker()}</Show>
       <Show when={picker() === "themes"}>{themesPicker()}</Show>
       <Show when={picker() === "ports" && forwardTo()}>{portsPicker()}</Show>
+      <Show when={picker() === "forwards"}>{forwardsPicker()}</Show>
+      <Show when={picker() === "bookmarks"}>{bookmarksPicker()}</Show>
+      <Show when={popup()}>
+        <box
+          position="absolute"
+          zIndex={2500}
+          top={1}
+          right={2}
+          maxWidth={Math.max(20, Math.min(64, W() - 4))}
+          backgroundColor={K9S.raised}
+          border={["left"]}
+          borderColor={popup()!.kind === "success" ? K9S.navajo : popup()!.kind === "error" ? K9S.orangeRed : K9S.aqua}
+          paddingLeft={2}
+          paddingRight={2}
+          paddingTop={1}
+          paddingBottom={1}
+        >
+          <text wrapMode="word" fg={K9S.white}>
+            {popup()!.text}
+          </text>
+        </box>
+      </Show>
       <Show when={picker() === "actions"}>{actionsPicker()}</Show>
       <Show when={picker() === "command"}>{commandPalette()}</Show>
     </box>
