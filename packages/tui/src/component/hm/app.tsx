@@ -6,7 +6,7 @@ import { TextAttributes } from "@opentui/core"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/solid"
 import { execFile } from "node:child_process"
 import { runInteractive } from "./shims"
-import { streamLogs } from "./kube"
+import { kubectl, streamLogs } from "./kube"
 import {
   HEADER_ROWS,
   bottomBorder as chromeBottomBorder,
@@ -125,7 +125,8 @@ export function KubeK9s() {
   // Shift-E opens the whole text.
   let lastError = ""
   // The pop-up pickers: `?` lists every command, `:themes` the colour themes.
-  const [picker, setPicker] = createSignal<"commands" | "themes" | "actions" | "command" | undefined>()
+  const [picker, setPicker] = createSignal<"commands" | "themes" | "actions" | "command" | "ports" | undefined>()
+  const [forwardTo, setForwardTo] = createSignal<{ ns: string; pod: string; ports: PickerItem<string>[] }>()
   const say = (message: string, error = false) => {
     if (flashTimer) clearTimeout(flashTimer)
     if (error) {
@@ -521,7 +522,43 @@ export function KubeK9s() {
     openText("diagnose", `diagnose(${forNs}/${row.name})`, () => sdk.client.experimental.kube.diagnose({ namespace: forNs, pod: row.name, ...withCluster() }).then((r) => r.data?.text ?? String((r.error as any)?.message ?? "")))
   }
 
+  // Port-forward needs a port. A pod can declare them on any of its containers (Grafana's are on the third, behind two
+  // sidecars), so all containers are read; one port is forwarded straight away, several (or none) open a list where a
+  // port can also be typed: `8080` or `local:remote`.
+  const forwardPorts = async (row: Row) => {
+    const forNs = rowNs(row)
+    if (!forNs) return say("Select a pod in a namespace first.", true)
+    let ports: PickerItem<string>[] = []
+    try {
+      const raw = await kubectl(["get", "pod", row.name, "-n", forNs, "-o", "json"], cluster() || undefined)
+      const pod = JSON.parse(raw)
+      const seen = new Set<number>()
+      for (const container of pod.spec?.containers ?? [])
+        for (const port of container.ports ?? []) {
+          if ((port.protocol ?? "TCP") !== "TCP" || seen.has(port.containerPort)) continue
+          seen.add(port.containerPort)
+          ports.push({ title: `${port.containerPort}`, footer: `${container.name}${port.name ? " · " + port.name : ""}`, value: String(port.containerPort) })
+        }
+    } catch (error) {
+      return say(error instanceof Error ? error.message : String(error), true)
+    }
+    if (ports.length === 1) return runForward(forNs, row.name, ports[0]!.value)
+    if (!ports.length) say(`${row.name} declares no ports: type one (8080, or local:remote)`)
+    setForwardTo({ ns: forNs, pod: row.name, ports })
+    setPicker("ports")
+  }
+
+  const runForward = (forNs: string, pod: string, spec: string) => {
+    if (!/^\d{1,5}(:\d{1,5})?$/.test(spec)) return say(`"${spec}" is not a port: use 8080 or local:remote (8080:80)`, true)
+    const [local, remote = local] = spec.split(":")
+    const ctx = cluster() ? `--context=${cluster()} ` : ""
+    // the screen is handed over, so a failure (a busy local port, a pod that went away) is held on screen to be read
+    const script = `echo "forwarding localhost:${local} -> ${pod}:${remote} (ctrl-c to stop)"; kubectl ${ctx}-n ${forNs} port-forward ${pod} ${local}:${remote}; code=$?; [ $code -eq 0 ] || { echo; echo "port-forward stopped (exit $code)"; sleep 4; }`
+    void runInteractive({ renderer, command: "sh", args: ["-c", script] }).catch((error: unknown) => say(error instanceof Error ? error.message : String(error), true))
+  }
+
   const podShell = (row: Row, mode: "shell" | "attach" | "forward") => {
+    if (mode === "forward") return void forwardPorts(row)
     const forNs = rowNs(row)
     if (!forNs) return say("Select a pod in a namespace first.", true)
     const ctx = cluster() ? `--context=${cluster()} ` : ""
@@ -529,9 +566,7 @@ export function KubeK9s() {
     const script =
       mode === "shell"
         ? `kubectl ${target} exec -it ${row.name} -- sh -c 'command -v bash >/dev/null && exec bash || exec sh'`
-        : mode === "attach"
-          ? `kubectl ${target} attach -it ${row.name}`
-          : `P=$(kubectl ${target} get pod ${row.name} -o jsonpath='{.spec.containers[0].ports[0].containerPort}'); [ -n "$P" ] || { echo "pod ${row.name} declares no container port"; sleep 2; exit 1; }; echo "forwarding localhost:$P -> ${row.name}:$P (ctrl-c to stop)"; kubectl ${target} port-forward ${row.name} $P:$P`
+        : `kubectl ${target} attach -it ${row.name}`
     void runInteractive({ renderer, command: "sh", args: ["-c", script] }).catch((error: unknown) => say(error instanceof Error ? error.message : String(error), true))
   }
 
@@ -1261,6 +1296,25 @@ export function KubeK9s() {
       />
     )
   }
+  const portsPicker = (): JSX.Element => {
+    const target = forwardTo()!
+    return (
+      <Picker
+        title={`Forward ${target.pod}`}
+        placeholder="Pick a port, or type 8080 / local:remote"
+        items={target.ports}
+        onClose={() => setPicker(undefined)}
+        onRaw={(query) => {
+          setPicker(undefined)
+          runForward(target.ns, target.pod, query)
+        }}
+        onSelect={(item) => {
+          setPicker(undefined)
+          runForward(target.ns, target.pod, item.value)
+        }}
+      />
+    )
+  }
   const themesPicker = (): JSX.Element => {
     const before = themeName()
     return (
@@ -1376,6 +1430,7 @@ export function KubeK9s() {
       {flashLine()}
       <Show when={picker() === "commands"}>{commandsPicker()}</Show>
       <Show when={picker() === "themes"}>{themesPicker()}</Show>
+      <Show when={picker() === "ports" && forwardTo()}>{portsPicker()}</Show>
       <Show when={picker() === "actions"}>{actionsPicker()}</Show>
       <Show when={picker() === "command"}>{commandPalette()}</Show>
     </box>
