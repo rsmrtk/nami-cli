@@ -1,17 +1,17 @@
-import { Binary } from "@rsmrtk/core/util/binary"
-import { retry } from "@rsmrtk/core/util/retry"
-import type { NamiEvent, SessionApi, SessionMessageInfo } from "@rsmrtk/client/promise"
+import { Binary } from "@nami/core/util/binary"
+import { retry } from "@nami/core/util/retry"
+import type { NamiEvent, SessionApi, SessionMessageInfo } from "@nami/client/promise"
 import type {
   Message,
-  RsmrtkClient,
+  NamiClient,
   Part,
   PermissionRequest,
   QuestionRequest,
   Session,
   SessionStatus,
   Todo,
-} from "@rsmrtk/sdk/v2/client"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
+} from "@nami/sdk/v2/client"
+import type { FileDiffInfo } from "@nami/client/promise"
 import { batch } from "solid-js"
 import { createStore, produce, reconcile } from "solid-js/store"
 import { message as cleanMessage } from "@/utils/diffs"
@@ -186,7 +186,7 @@ function reconcileFetched<T extends { id: string }>(
 type ServerSessionOptions = { retry?: typeof retry; protocol?: Promise<"v1" | "v2"> }
 
 export function createServerSession(
-  client: RsmrtkClient,
+  client: NamiClient,
   sessionApiOrOptions?: SessionApi | ServerSessionOptions,
   messageApi?: MessageApi,
   currentOptions?: ServerSessionOptions,

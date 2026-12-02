@@ -1,17 +1,17 @@
-import type { IntegrationMethod, IntegrationOauthConnectOutput } from "@rsmrtk/client/promise"
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { Dialog } from "@rsmrtk/ui/dialog"
-import { Icon } from "@rsmrtk/ui/icon"
-import { IconButton } from "@rsmrtk/ui/icon-button"
-import { List, type ListRef } from "@rsmrtk/ui/list"
-import { ProviderIcon } from "@rsmrtk/ui/provider-icon"
-import { Spinner } from "@rsmrtk/ui/spinner"
-import { Tag } from "@rsmrtk/ui/tag"
-import { TextField } from "@rsmrtk/ui/text-field"
-import { ButtonV2 } from "@rsmrtk/ui/v2/button-v2"
-import { DialogBody, DialogHeader, DialogTitle, DialogV2 } from "@rsmrtk/ui/v2/dialog-v2"
-import { TextInputV2 } from "@rsmrtk/ui/v2/text-input-v2"
+import type { IntegrationMethod, IntegrationOauthConnectOutput } from "@nami/client/promise"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
+import { Dialog } from "@nami/ui/dialog"
+import { Icon } from "@nami/ui/icon"
+import { IconButton } from "@nami/ui/icon-button"
+import { List, type ListRef } from "@nami/ui/list"
+import { ProviderIcon } from "@nami/ui/provider-icon"
+import { Spinner } from "@nami/ui/spinner"
+import { Tag } from "@nami/ui/tag"
+import { TextField } from "@nami/ui/text-field"
+import { ButtonV2 } from "@nami/ui/v2/button-v2"
+import { DialogBody, DialogHeader, DialogTitle, DialogV2 } from "@nami/ui/v2/dialog-v2"
+import { TextInputV2 } from "@nami/ui/v2/text-input-v2"
 import { showToast } from "@/utils/toast"
 import {
   type Accessor,
@@ -167,7 +167,7 @@ function ProviderPicker(props: {
     if (id === "anthropic") return language.t("dialog.provider.anthropic.note")
     if (id === "openai") return language.t("dialog.provider.openai.note")
     if (id.startsWith("github-copilot")) return language.t("dialog.provider.copilot.note")
-    if (id === "rsmrtk-go") return language.t("dialog.provider.rsmrtkGo.tagline")
+    if (id === "nami-go") return language.t("dialog.provider.namiGo.tagline")
     return undefined
   }
 
@@ -206,17 +206,17 @@ function ProviderPicker(props: {
         <div class="px-1.25 w-full flex items-center gap-x-3">
           <ProviderIcon data-slot="list-item-extra-icon" id={i.id} />
           <span>{i.name}</span>
-          <Show when={i.id === "rsmrtk"}>
-            <div class="text-14-regular text-text-weak">{language.t("dialog.provider.rsmrtk.tagline")}</div>
+          <Show when={i.id === "nami"}>
+            <div class="text-14-regular text-text-weak">{language.t("dialog.provider.nami.tagline")}</div>
           </Show>
           <Show when={i.id === CUSTOM_ID}>
             <Tag>{language.t("settings.providers.tag.custom")}</Tag>
           </Show>
-          <Show when={i.id === "rsmrtk"}>
+          <Show when={i.id === "nami"}>
             <Tag>{language.t("dialog.provider.tag.recommended")}</Tag>
           </Show>
           <Show when={note(i.id)}>{(value) => <div class="text-14-regular text-text-weak">{value()}</div>}</Show>
-          <Show when={i.id === "rsmrtk-go"}>
+          <Show when={i.id === "nami-go"}>
             <Tag>{language.t("dialog.provider.tag.recommended")}</Tag>
           </Show>
         </div>
@@ -237,7 +237,7 @@ function ProviderPickerV2(props: {
     active: undefined as string | undefined,
     connecting: undefined as string | undefined,
   })
-  const featured = ["rsmrtk", "rsmrtk-go", "anthropic", "openai", "google", "openrouter", "vercel"]
+  const featured = ["nami", "nami-go", "anthropic", "openai", "google", "openrouter", "vercel"]
   const custom = () => ({ id: CUSTOM_ID, name: language.t("dialog.provider.custom.label") })
   const all = createMemo(() => {
     language.locale()
@@ -334,12 +334,12 @@ function ProviderPickerV2(props: {
                       >
                         <ProviderIcon id={provider.id} class="size-4 shrink-0 text-v2-icon-icon-base" />
                         <span class="min-w-0 truncate font-[530] text-v2-text-text-base">{provider.name}</span>
-                        <Show when={provider.id === "rsmrtk" || provider.id === "rsmrtk-go"}>
+                        <Show when={provider.id === "nami" || provider.id === "nami-go"}>
                           <span class="min-w-0 truncate font-[440] text-v2-text-text-muted">
                             {language.t(
-                              provider.id === "rsmrtk"
-                                ? "dialog.provider.rsmrtk.tagline"
-                                : "dialog.provider.rsmrtkGo.tagline",
+                              provider.id === "nami"
+                                ? "dialog.provider.nami.tagline"
+                                : "dialog.provider.namiGo.tagline",
                             )}
                           </span>
                           <span class="flex h-4 shrink-0 items-center rounded-xs border-[0.5px] border-v2-border-border-base bg-v2-background-bg-layer-03 px-1 text-[11px] font-[530] leading-none tracking-[0.05px] text-v2-text-text-muted">
@@ -562,9 +562,9 @@ function ProviderConnection(props: {
         })
         .then((x) => {
           if (!alive.value) return
-          if (props.provider === "rsmrtk" && platform.platform === "desktop") {
+          if (props.provider === "nami" && platform.platform === "desktop") {
             const url = new URL(x.data.url)
-            url.searchParams.set("client_id", "rsmrtk-desktop")
+            url.searchParams.set("client_id", "nami-desktop")
             x.data.url = url.href
           }
           dispatch({ type: "auth.complete", authorization: x.data })
@@ -840,21 +840,21 @@ function ProviderConnection(props: {
       return (
         <div class="flex flex-col gap-5 px-3 text-[13px] font-[440] leading-5 tracking-[-0.04px] text-v2-text-text-muted">
           <Show
-            when={provider().id === "rsmrtk"}
+            when={provider().id === "nami"}
             fallback={language.t("provider.connect.apiKey.description", { provider: provider().name })}
           >
             <div class="flex flex-col gap-5">
-              <div>{language.t("provider.connect.rsmrtkZen.line1")}</div>
-              <div>{language.t("provider.connect.rsmrtkZen.line2")}</div>
+              <div>{language.t("provider.connect.namiZen.line1")}</div>
+              <div>{language.t("provider.connect.namiZen.line2")}</div>
               <div>
-                {language.t("provider.connect.rsmrtkZen.visit.prefix")}
+                {language.t("provider.connect.namiZen.visit.prefix")}
                 <ExternalLink
                   href="https://nami.ai/zen"
                   class="text-v2-text-text-base focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-v2-border-border-focus"
                 >
-                  {language.t("provider.connect.rsmrtkZen.visit.link")}
+                  {language.t("provider.connect.namiZen.visit.link")}
                 </ExternalLink>
-                {language.t("provider.connect.rsmrtkZen.visit.suffix")}
+                {language.t("provider.connect.namiZen.visit.suffix")}
               </div>
             </div>
           </Show>
@@ -892,16 +892,16 @@ function ProviderConnection(props: {
     return (
       <div class="flex flex-col gap-6">
         <Switch>
-          <Match when={provider().id === "rsmrtk"}>
+          <Match when={provider().id === "nami"}>
             <div class="flex flex-col gap-4">
-              <div class="text-14-regular text-text-base">{language.t("provider.connect.rsmrtkZen.line1")}</div>
-              <div class="text-14-regular text-text-base">{language.t("provider.connect.rsmrtkZen.line2")}</div>
+              <div class="text-14-regular text-text-base">{language.t("provider.connect.namiZen.line1")}</div>
+              <div class="text-14-regular text-text-base">{language.t("provider.connect.namiZen.line2")}</div>
               <div class="text-14-regular text-text-base">
-                {language.t("provider.connect.rsmrtkZen.visit.prefix")}
+                {language.t("provider.connect.namiZen.visit.prefix")}
                 <ExternalLink href="https://nami.ai/zen" tabIndex={-1}>
-                  {language.t("provider.connect.rsmrtkZen.visit.link")}
+                  {language.t("provider.connect.namiZen.visit.link")}
                 </ExternalLink>
-                {language.t("provider.connect.rsmrtkZen.visit.suffix")}
+                {language.t("provider.connect.namiZen.visit.suffix")}
               </div>
             </div>
           </Match>

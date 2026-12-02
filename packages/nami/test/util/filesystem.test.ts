@@ -154,20 +154,20 @@ describe("filesystem", () => {
       const nested = path.join(project, "nested")
       await fs.mkdir(nested, { recursive: true })
 
-      await fs.writeFile(path.join(tmp.path, "rsmrtk.json"), "{}", "utf-8")
-      await fs.writeFile(path.join(tmp.path, "rsmrtk.jsonc"), "{}", "utf-8")
-      await fs.writeFile(path.join(project, "rsmrtk.json"), "{}", "utf-8")
-      await fs.writeFile(path.join(project, "rsmrtk.jsonc"), "{}", "utf-8")
+      await fs.writeFile(path.join(tmp.path, "nami.json"), "{}", "utf-8")
+      await fs.writeFile(path.join(tmp.path, "nami.jsonc"), "{}", "utf-8")
+      await fs.writeFile(path.join(project, "nami.json"), "{}", "utf-8")
+      await fs.writeFile(path.join(project, "nami.jsonc"), "{}", "utf-8")
 
-      const result = await Filesystem.findUp(["rsmrtk.json", "rsmrtk.jsonc"], nested, tmp.path, {
+      const result = await Filesystem.findUp(["nami.json", "nami.jsonc"], nested, tmp.path, {
         rootFirst: true,
       })
 
       expect(result).toEqual([
-        path.join(tmp.path, "rsmrtk.json"),
-        path.join(tmp.path, "rsmrtk.jsonc"),
-        path.join(project, "rsmrtk.json"),
-        path.join(project, "rsmrtk.jsonc"),
+        path.join(tmp.path, "nami.json"),
+        path.join(tmp.path, "nami.jsonc"),
+        path.join(project, "nami.json"),
+        path.join(project, "nami.jsonc"),
       ])
     })
   })

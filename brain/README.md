@@ -14,10 +14,10 @@ Ported from `naki-cli` so nami (the nami fork) works the way naki does.
 
 ## Use
 
-    bun install        # yaml, and links @rsmrtk/plugin from packages/plugin
+    bun install        # yaml, and links @nami/plugin from packages/plugin
     bun test ./test    # fast, no model
     bun run eval       # slow: real model via `nami run`; `bun run eval 01 09` for a subset
-    ./install.sh       # make nami load this folder (~/.config/rsmrtk/{tool,agent})
+    ./install.sh       # make nami load this folder (~/.config/nami/{tool,agent})
 
 ## Not ported (naki has it, nami does not)
 

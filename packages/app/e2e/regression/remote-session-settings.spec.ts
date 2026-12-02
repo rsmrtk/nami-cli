@@ -1,4 +1,4 @@
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { base64Encode } from "@nami/core/util/encode"
 import { expect, test, type Page, type Route } from "@playwright/test"
 import { installSseTransport } from "../utils/sse-transport"
 import { currentSession } from "../utils/mock-server"
@@ -154,8 +154,8 @@ async function configureServers(page: Page, tabs: { type: "session"; server: str
   await page.addInitScript(
     ({ serverB, tabs }) => {
       localStorage.setItem("settings.v3", JSON.stringify({ general: { newLayoutDesigns: true } }))
-      localStorage.setItem("rsmrtk.global.dat:server", JSON.stringify({ list: [serverB] }))
-      localStorage.setItem("rsmrtk.window.browser.dat:tabs", JSON.stringify(tabs))
+      localStorage.setItem("nami.global.dat:server", JSON.stringify({ list: [serverB] }))
+      localStorage.setItem("nami.window.browser.dat:tabs", JSON.stringify(tabs))
     },
     { serverB, tabs },
   )

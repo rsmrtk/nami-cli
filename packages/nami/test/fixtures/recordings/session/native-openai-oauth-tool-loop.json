@@ -6,7 +6,7 @@
     "provider": "openai",
     "protocol": "openai-responses",
     "route": "openai-responses",
-    "tags": ["rsmrtk", "native", "oauth", "tool-loop"]
+    "tags": ["nami", "native", "oauth", "tool-loop"]
   },
   "interactions": [
     {

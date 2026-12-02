@@ -1,11 +1,11 @@
 import { afterEach, expect } from "bun:test"
 import { createServer, type Server } from "node:http"
 import { streamText } from "ai"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { Effect } from "effect"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 import { disposeAllInstances, provideTmpdirInstance } from "../fixture/fixture"
 import { testEffect } from "../lib/effect"
 import { testProviderConfig } from "../lib/test-provider"
@@ -393,15 +393,15 @@ async function delayedBodyServer(delay: number): Promise<{ server: Server; url: 
 function withAuthContent<A, E, R>(self: Effect.Effect<A, E, R>, value: Record<string, unknown> = defaultAuthContent()) {
   return Effect.acquireUseRelease(
     Effect.sync(() => {
-      const previous = process.env.RSMRTK_AUTH_CONTENT
-      process.env.RSMRTK_AUTH_CONTENT = JSON.stringify(value)
+      const previous = process.env.NAMI_AUTH_CONTENT
+      process.env.NAMI_AUTH_CONTENT = JSON.stringify(value)
       return previous
     }),
     () => self,
     (previous) =>
       Effect.sync(() => {
-        if (previous === undefined) delete process.env.RSMRTK_AUTH_CONTENT
-        else process.env.RSMRTK_AUTH_CONTENT = previous
+        if (previous === undefined) delete process.env.NAMI_AUTH_CONTENT
+        else process.env.NAMI_AUTH_CONTENT = previous
       }),
   )
 }

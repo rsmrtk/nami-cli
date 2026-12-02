@@ -1,6 +1,6 @@
 // The services hm asks its host for, answered by nami: its dialog, toast, clipboard and theme. The data side is
 // hm's own kubectl wrapper, so the pages need no server round trip.
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
+import { InstallationVersion } from "@nami/core/installation/version"
 import { useDialog as useNamiDialog } from "../../ui/dialog"
 import { useToast } from "../../ui/toast"
 import { useClipboard } from "../../context/clipboard"

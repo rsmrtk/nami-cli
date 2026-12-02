@@ -1,6 +1,6 @@
-import "@rsmrtk/ui/styles/tailwind"
-import "@rsmrtk/session-ui/styles"
-import "@rsmrtk/ui/v2/styles/tailwind.css"
+import "@nami/ui/styles/tailwind"
+import "@nami/session-ui/styles"
+import "@nami/ui/v2/styles/tailwind.css"
 
 import { createEffect, onCleanup, onMount } from "solid-js"
 import addonA11y from "@storybook/addon-a11y"
@@ -9,10 +9,10 @@ import { MetaProvider } from "@solidjs/meta"
 import { addons } from "storybook/preview-api"
 import { GLOBALS_UPDATED } from "storybook/internal/core-events"
 import { createJSXDecorator, definePreview } from "storybook-solidjs-vite"
-import { DialogProvider } from "@rsmrtk/ui/context/dialog"
-import { MarkedProvider } from "@rsmrtk/ui/context/marked"
-import { ThemeProvider, useTheme, type ColorScheme } from "@rsmrtk/ui/theme"
-import { Font } from "@rsmrtk/ui/font"
+import { DialogProvider } from "@nami/ui/context/dialog"
+import { MarkedProvider } from "@nami/ui/context/marked"
+import { ThemeProvider, useTheme, type ColorScheme } from "@nami/ui/theme"
+import { Font } from "@nami/ui/font"
 
 function resolveScheme(value: unknown): ColorScheme {
   if (value === "light" || value === "dark" || value === "system") return value

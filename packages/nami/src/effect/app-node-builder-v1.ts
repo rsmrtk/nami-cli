@@ -1,5 +1,5 @@
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { InstanceBootstrap } from "@/project/bootstrap"
 import { InstanceStore } from "@/project/instance-store"
 

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import type { AudioPlayOptions, AudioSound } from "@opentui/core"
-import { createTuiAttention } from "@rsmrtk/tui/attention"
-import type { TuiConfig } from "@rsmrtk/tui/config"
+import { createTuiAttention } from "@nami/tui/attention"
+import type { TuiConfig } from "@nami/tui/config"
 
 type FocusEvent = "focus" | "blur"
 
@@ -89,7 +89,7 @@ function config(attention: Partial<AttentionConfig["attention"]> = {}): Attentio
       notifications: true,
       sound: true,
       volume: 0.4,
-      sound_pack: "rsmrtk.default",
+      sound_pack: "nami.default",
       sounds: {},
       ...attention,
     },
@@ -161,7 +161,7 @@ describe("createTuiAttention", () => {
       notification: true,
       sound: false,
     })
-    expect(renderer.notifications).toEqual([{ title: "rsmrtk", message: "focused" }])
+    expect(renderer.notifications).toEqual([{ title: "nami", message: "focused" }])
   })
 
   test("notification can deliver while focused when requested", async () => {
@@ -176,7 +176,7 @@ describe("createTuiAttention", () => {
       sound: true,
     })
     expect(audio.playCalls).toBe(1)
-    expect(renderer.notifications).toEqual([{ title: "rsmrtk", message: "hello" }])
+    expect(renderer.notifications).toEqual([{ title: "nami", message: "hello" }])
   })
 
   test("notifies while blurred", async () => {
@@ -184,12 +184,12 @@ describe("createTuiAttention", () => {
     const attention = createTuiAttention({ renderer, config: config(), audio: new FakeAudioEngine() })
     renderer.emit("blur")
 
-    expect(await attention.notify({ title: "rsmrtk", message: "hello", sound: false })).toEqual({
+    expect(await attention.notify({ title: "nami", message: "hello", sound: false })).toEqual({
       ok: true,
       notification: true,
       sound: false,
     })
-    expect(renderer.notifications).toEqual([{ title: "rsmrtk", message: "hello" }])
+    expect(renderer.notifications).toEqual([{ title: "nami", message: "hello" }])
   })
 
   test("when requested, blurred-only calls do not notify or play sound while focused", async () => {
@@ -238,7 +238,7 @@ describe("createTuiAttention", () => {
       notification: true,
       sound: true,
     })
-    expect(renderer.notifications).toEqual([{ title: "rsmrtk", message: "hello again" }])
+    expect(renderer.notifications).toEqual([{ title: "nami", message: "hello again" }])
   })
 
   test("can disable notification per call while still playing sound", async () => {
@@ -383,7 +383,7 @@ describe("createTuiAttention", () => {
     expect(audio.loadPaths).toEqual(["/tmp/question.mp3"])
 
     dispose()
-    expect(attention.soundboard.current()).toBe("rsmrtk.default")
+    expect(attention.soundboard.current()).toBe("nami.default")
   })
 
   test("uses config sound overrides before active pack sounds and falls back on load failure", async () => {

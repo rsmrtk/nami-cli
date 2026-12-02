@@ -1,6 +1,6 @@
 const providers = [
-  "rsmrtk",
-  "rsmrtk-go",
+  "nami",
+  "nami-go",
   "anthropic",
   "openai",
   "google",

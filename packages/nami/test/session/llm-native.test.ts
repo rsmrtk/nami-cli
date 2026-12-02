@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { LLMEvent, ToolFailure } from "@rsmrtk/llm"
-import { LLMClient, RequestExecutor, WebSocketExecutor, type LLMClientShape } from "@rsmrtk/llm/route"
+import { LLMEvent, ToolFailure } from "@nami/llm"
+import { LLMClient, RequestExecutor, WebSocketExecutor, type LLMClientShape } from "@nami/llm/route"
 import { jsonSchema, tool, type ModelMessage, type Tool } from "ai"
 import { Effect, Fiber, Layer, Stream } from "effect"
 import { FetchHttpClient } from "effect/unstable/http"
@@ -10,8 +10,8 @@ import type { Provider } from "@/provider/provider"
 
 import { OAUTH_DUMMY_KEY } from "@/auth"
 import { testEffect } from "../lib/effect"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 
 const baseModel: Provider.Model = {
   id: ModelV2.ID.make("gpt-5-mini"),
@@ -360,7 +360,7 @@ describe("session.llm-native.request", () => {
     const compatible = LLMNative.model({
       model: {
         ...baseModel,
-        providerID: ProviderV2.ID.make("rsmrtk"),
+        providerID: ProviderV2.ID.make("nami"),
         api: { ...baseModel.api, url: "https://ai.example.test/v1", npm: "@ai-sdk/openai-compatible" },
       },
       apiKey: "test-key",
@@ -394,8 +394,8 @@ describe("session.llm-native.request", () => {
     })
     expect(
       LLMNativeRuntime.status({
-        model: { ...baseModel, providerID: ProviderV2.ID.make("rsmrtk") },
-        provider: { ...providerInfo, id: ProviderV2.ID.make("rsmrtk") },
+        model: { ...baseModel, providerID: ProviderV2.ID.make("nami") },
+        provider: { ...providerInfo, id: ProviderV2.ID.make("nami") },
         auth: undefined,
       }),
     ).toMatchObject({
@@ -406,10 +406,10 @@ describe("session.llm-native.request", () => {
       LLMNativeRuntime.status({
         model: {
           ...baseModel,
-          providerID: ProviderV2.ID.make("rsmrtk"),
+          providerID: ProviderV2.ID.make("nami"),
           api: { ...baseModel.api, npm: "@ai-sdk/openai-compatible" },
         },
-        provider: { ...providerInfo, id: ProviderV2.ID.make("rsmrtk") },
+        provider: { ...providerInfo, id: ProviderV2.ID.make("nami") },
         auth: undefined,
       }),
     ).toMatchObject({
@@ -422,7 +422,7 @@ describe("session.llm-native.request", () => {
         provider: { ...providerInfo, id: ProviderV2.ID.make("google") },
         auth: undefined,
       }),
-    ).toEqual({ type: "unsupported", reason: "provider is not openai, rsmrtk, or anthropic" })
+    ).toEqual({ type: "unsupported", reason: "provider is not openai, nami, or anthropic" })
     expect(
       LLMNativeRuntime.status({
         model: baseModel,
@@ -475,13 +475,13 @@ describe("session.llm-native.request", () => {
     ).toMatchObject({ type: "supported", apiKey: "test-anthropic-key" })
   })
 
-  test("prefers console provider api key over stored rsmrtk auth", () => {
+  test("prefers console provider api key over stored nami auth", () => {
     expect(
       LLMNativeRuntime.status({
-        model: { ...baseModel, providerID: ProviderV2.ID.make("rsmrtk") },
+        model: { ...baseModel, providerID: ProviderV2.ID.make("nami") },
         provider: {
           ...providerInfo,
-          id: ProviderV2.ID.make("rsmrtk"),
+          id: ProviderV2.ID.make("nami"),
           options: { apiKey: "console-token" },
           key: "zen-token",
         },

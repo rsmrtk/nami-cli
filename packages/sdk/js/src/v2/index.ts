@@ -1,18 +1,18 @@
 export * from "./client.js"
 export * from "./server.js"
 
-import { createRsmrtkClient } from "./client.js"
-import { createRsmrtkServer } from "./server.js"
+import { createNamiClient } from "./client.js"
+import { createNamiServer } from "./server.js"
 import type { ServerOptions } from "./server.js"
 
 export * as data from "./data.js"
 
-export async function createRsmrtk(options?: ServerOptions) {
-  const server = await createRsmrtkServer({
+export async function createNami(options?: ServerOptions) {
+  const server = await createNamiServer({
     ...options,
   })
 
-  const client = createRsmrtkClient({
+  const client = createNamiClient({
     baseUrl: server.url,
   })
 

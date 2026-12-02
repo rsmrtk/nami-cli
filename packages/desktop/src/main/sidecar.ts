@@ -54,12 +54,12 @@ async function start(command: StartCommand) {
     ensureLoopbackNoProxy()
     useSystemCertificates()
     useEnvProxy()
-    const { Server } = await import("virtual:rsmrtk-server")
+    const { Server } = await import("virtual:nami-server")
 
     listener = await Server.listen({
       port: command.port,
       hostname: command.hostname,
-      username: "rsmrtk",
+      username: "nami",
       password: command.password,
       cors: ["oc://renderer"],
     })
@@ -82,8 +82,8 @@ async function stop() {
 
 function prepareSidecarEnv(password: string, userDataPath: string) {
   Object.assign(process.env, {
-    RSMRTK_SERVER_USERNAME: "rsmrtk",
-    RSMRTK_SERVER_PASSWORD: password,
+    NAMI_SERVER_USERNAME: "nami",
+    NAMI_SERVER_PASSWORD: password,
     XDG_STATE_HOME: process.env.XDG_STATE_HOME ?? userDataPath,
   })
 }

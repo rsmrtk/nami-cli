@@ -1,4 +1,4 @@
-import type { ReferenceGitSource, ReferenceLocalSource } from "@rsmrtk/sdk/v2/types"
+import type { ReferenceGitSource, ReferenceLocalSource } from "@nami/sdk/v2/types"
 import type { Hooks } from "./registration.js"
 
 export interface ReferenceDraft {

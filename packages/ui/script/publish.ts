@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { Script } from "@rsmrtk/script"
+import { Script } from "@nami/script"
 import { $ } from "bun"
 import { rm } from "node:fs/promises"
 import { fileURLToPath } from "node:url"

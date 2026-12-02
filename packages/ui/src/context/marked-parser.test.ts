@@ -4,8 +4,8 @@ import { createMarkdownParser } from "./marked-parser"
 const parser = createMarkdownParser((code, language) => `<pre data-language="${language}">${code}</pre>`)
 
 test("renders links with application attributes", async () => {
-  expect(await parser.parse("[Rsmrtk](https://nami.ai)")).toBe(
-    '<p><a href="https://nami.ai" class="external-link" target="_blank" rel="noopener noreferrer">Rsmrtk</a></p>\n',
+  expect(await parser.parse("[Nami](https://nami.ai)")).toBe(
+    '<p><a href="https://nami.ai" class="external-link" target="_blank" rel="noopener noreferrer">Nami</a></p>\n',
   )
 })
 

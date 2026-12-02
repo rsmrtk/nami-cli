@@ -11,7 +11,7 @@ const lakeCluster = new sst.aws.Cluster("LakeCluster", { vpc: lakeVpc })
 ////////////////
 
 const cluster = planetscale.getDatabaseOutput({
-  name: "rsmrtk-stats",
+  name: "nami-stats",
   organization: "anomalyco",
 })
 

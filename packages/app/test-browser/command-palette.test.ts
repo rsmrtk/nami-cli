@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import type { Project } from "@rsmrtk/sdk/v2/client"
-import type { SessionInfo } from "@rsmrtk/client/promise"
+import type { Project } from "@nami/sdk/v2/client"
+import type { SessionInfo } from "@nami/client/promise"
 import { createRoot } from "solid-js"
 import { createServerSessionEntries } from "@/components/command-palette"
 import type { LocalProject } from "@/context/layout"

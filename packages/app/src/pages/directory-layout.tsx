@@ -1,6 +1,6 @@
-import { DataProvider } from "@rsmrtk/session-ui/context"
+import { DataProvider } from "@nami/session-ui/context"
 import { showToast } from "@/utils/toast"
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { base64Encode } from "@nami/core/util/encode"
 import { useLocation, useNavigate, useParams } from "@solidjs/router"
 import { type Accessor, createEffect, createMemo, createResource, onCleanup, type ParentProps, Show } from "solid-js"
 import { useLanguage } from "@/context/language"

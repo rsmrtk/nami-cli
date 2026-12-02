@@ -1,7 +1,7 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { PermissionV1 } from "@nami/core/v1/permission"
 import { Config } from "@/config/config"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { Provider } from "@/provider/provider"
 
 import { generateObject, streamObject, type ModelMessage } from "ai"
@@ -16,7 +16,7 @@ import PROMPT_SUMMARY from "./prompt/summary.txt"
 import PROMPT_TITLE from "./prompt/title.txt"
 import { Permission } from "@/permission"
 import { mergeDeep, pipe, sortBy, values } from "remeda"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import path from "path"
 import { Plugin } from "@/plugin"
 import { Skill } from "../skill"
@@ -24,13 +24,13 @@ import { Effect, Context, Layer, Schema } from "effect"
 import { InstanceState } from "@/effect/instance-state"
 import * as Option from "effect/Option"
 import * as OtelTracer from "@effect/opentelemetry/Tracer"
-import { AbsolutePath, type DeepMutable } from "@rsmrtk/core/schema"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { LocationServiceMap, locationServiceMapLayer } from "@rsmrtk/core/location-services"
-import { Reference } from "@rsmrtk/core/reference"
-import { Location } from "@rsmrtk/core/location"
-import { PluginV2 } from "@rsmrtk/core/plugin"
+import { AbsolutePath, type DeepMutable } from "@nami/core/schema"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { LocationServiceMap, locationServiceMapLayer } from "@nami/core/location-services"
+import { Reference } from "@nami/core/reference"
+import { Location } from "@nami/core/location"
+import { PluginV2 } from "@nami/core/plugin"
 
 export const Info = Schema.Struct({
   name: Schema.String,
@@ -81,7 +81,7 @@ export interface Interface {
 
 type State = Omit<Interface, "generate">
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Agent") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Agent") {}
 
 export const use = serviceUse(Service)
 
@@ -170,7 +170,7 @@ const layer = Layer.effect(
                 },
                 edit: {
                   "*": "deny",
-                  [path.join(".rsmrtk", "plans", "*.md")]: "allow",
+                  [path.join(".nami", "plans", "*.md")]: "allow",
                   [path.relative(ctx.worktree, path.join(Global.Path.data, path.join("plans", "*.md")))]: "allow",
                 },
               }),

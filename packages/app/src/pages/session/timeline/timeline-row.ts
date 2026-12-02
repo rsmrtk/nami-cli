@@ -1,5 +1,5 @@
-import type { SnapshotFileDiff } from "@rsmrtk/sdk/v2"
-import type { PartGroup } from "@rsmrtk/session-ui/message-part"
+import type { SnapshotFileDiff } from "@nami/sdk/v2"
+import type { PartGroup } from "@nami/session-ui/message-part"
 import { Data, Equal } from "effect"
 
 export type SummaryDiff = SnapshotFileDiff & { file: string }

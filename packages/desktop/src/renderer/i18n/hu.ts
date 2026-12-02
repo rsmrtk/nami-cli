@@ -9,17 +9,17 @@ export const dict = {
   "desktop.updater.checkFailed.title": "Frissítés ellenőrzése sikertelen",
   "desktop.updater.checkFailed.message": "Nem sikerült ellenőrizni a frissítéseket",
   "desktop.updater.none.title": "Nem érhető el frissítés",
-  "desktop.updater.none.message": "Már az Rsmrtk legújabb verzióját használja",
+  "desktop.updater.none.message": "Már az Nami legújabb verzióját használja",
   "desktop.updater.downloadFailed.title": "Frissítés sikertelen",
   "desktop.updater.downloadFailed.message": "Nem sikerült letölteni a frissítést",
   "desktop.updater.downloaded.title": "Frissítés letöltve",
   "desktop.updater.downloaded.prompt":
-    "Az Rsmrtk {{version}} verziója letöltődött. Szeretné telepíteni és újraindítani az alkalmazást?",
+    "Az Nami {{version}} verziója letöltődött. Szeretné telepíteni és újraindítani az alkalmazást?",
   "desktop.updater.installFailed.title": "Frissítés sikertelen",
   "desktop.updater.installFailed.message": "Nem sikerült telepíteni a frissítést",
   "desktop.cli.installed.title": "CLI telepítve",
   "desktop.cli.installed.message":
-    "A CLI telepítési helye: {{path}}\n\nIndítsa újra a terminált az 'rsmrtk' parancs használatához.",
+    "A CLI telepítési helye: {{path}}\n\nIndítsa újra a terminált az 'nami' parancs használatához.",
   "desktop.cli.failed.title": "A telepítés sikertelen",
   "desktop.cli.failed.message": "A CLI telepítése sikertelen: {{error}}",
 

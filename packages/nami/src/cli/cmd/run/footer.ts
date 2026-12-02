@@ -29,7 +29,7 @@ import type { Keymap } from "@opentui/keymap"
 import { render } from "@opentui/solid"
 import { createComponent, createSignal, type Accessor, type Setter } from "solid-js"
 import { createStore, reconcile } from "solid-js/store"
-import { RsmrtkKeymapProvider } from "@rsmrtk/tui/keymap"
+import { NamiKeymapProvider } from "@nami/tui/keymap"
 import { RUN_COMMAND_PANEL_ROWS, RUN_SUBAGENT_PANEL_ROWS } from "./footer.command"
 import { SUBAGENT_INSPECTOR_ROWS } from "./footer.subagent"
 import { PROMPT_MAX_ROWS, TEXTAREA_MIN_ROWS } from "./footer.prompt"
@@ -300,7 +300,7 @@ export class RunFooter implements FooterApi {
     const footer = this
     void render(
       () =>
-        createComponent(RsmrtkKeymapProvider, {
+        createComponent(NamiKeymapProvider, {
           keymap: options.keymap,
           get children() {
             return createComponent(RunFooterView, {

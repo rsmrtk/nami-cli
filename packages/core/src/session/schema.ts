@@ -1,6 +1,6 @@
 export * as SessionSchema from "./schema"
 
-import { Session } from "@rsmrtk/schema/session"
+import { Session } from "@nami/schema/session"
 
 export const ID = Session.ID
 export type ID = typeof ID.Type

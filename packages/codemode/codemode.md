@@ -1,6 +1,6 @@
 # CodeMode Design and Status
 
-This is the living design and status document for `@rsmrtk/codemode` and its existing V2 Nami adapter.
+This is the living design and status document for `@nami/codemode` and its existing V2 Nami adapter.
 It records current behavior, intentional boundaries, durable rationale, and material remaining work.
 
 Completed implementation history, branch names, test counts, and closed findings belong in git, not here. Remove

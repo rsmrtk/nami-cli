@@ -5,7 +5,7 @@ import { selectWebSearchProvider, webSearchModelName, webSearchProviderLabel } f
 
 import { webSearchEnabled } from "../../src/tool/registry"
 import { it } from "../lib/effect"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { ProviderV2 } from "@nami/core/provider"
 
 const SESSION_ID = "ses_0196aabbccddeeff001122334455"
 
@@ -15,17 +15,17 @@ describe("websearch provider", () => {
   })
 
   test("supports an operational override", () => {
-    const original = process.env.RSMRTK_WEBSEARCH_PROVIDER
+    const original = process.env.NAMI_WEBSEARCH_PROVIDER
 
     try {
-      process.env.RSMRTK_WEBSEARCH_PROVIDER = "parallel"
+      process.env.NAMI_WEBSEARCH_PROVIDER = "parallel"
       expect(selectWebSearchProvider(SESSION_ID)).toBe("parallel")
 
-      process.env.RSMRTK_WEBSEARCH_PROVIDER = "exa"
+      process.env.NAMI_WEBSEARCH_PROVIDER = "exa"
       expect(selectWebSearchProvider(SESSION_ID)).toBe("exa")
     } finally {
-      if (original === undefined) delete process.env.RSMRTK_WEBSEARCH_PROVIDER
-      else process.env.RSMRTK_WEBSEARCH_PROVIDER = original
+      if (original === undefined) delete process.env.NAMI_WEBSEARCH_PROVIDER
+      else process.env.NAMI_WEBSEARCH_PROVIDER = original
     }
   })
 
@@ -37,9 +37,9 @@ describe("websearch provider", () => {
     expect(selectWebSearchProvider(SESSION_ID, { exa: false, parallel: true })).toBe("parallel")
   })
 
-  test("is enabled for Rsmrtk providers or explicit websearch provider flags", () => {
+  test("is enabled for Nami providers or explicit websearch provider flags", () => {
     expect(webSearchEnabled(ProviderV2.ID.nami, { exa: false, parallel: false })).toBe(true)
-    expect(webSearchEnabled(ProviderV2.ID.make("rsmrtk-go"), { exa: false, parallel: false })).toBe(true)
+    expect(webSearchEnabled(ProviderV2.ID.make("nami-go"), { exa: false, parallel: false })).toBe(true)
     expect(webSearchEnabled(ProviderV2.ID.openai, { exa: false, parallel: false })).toBe(false)
     expect(webSearchEnabled(ProviderV2.ID.openai, { exa: true, parallel: false })).toBe(true)
     expect(webSearchEnabled(ProviderV2.ID.openai, { exa: false, parallel: true })).toBe(true)

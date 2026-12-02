@@ -1,7 +1,7 @@
 import { createSignal } from "solid-js"
-import { Dialog } from "@rsmrtk/ui/dialog"
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
+import { Dialog } from "@nami/ui/dialog"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
 import { useLanguage } from "@/context/language"
 import { useSettings } from "@/context/settings"
 

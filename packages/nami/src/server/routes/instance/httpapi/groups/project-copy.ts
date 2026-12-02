@@ -1,4 +1,4 @@
-import { ProjectV2 } from "@rsmrtk/core/project"
+import { ProjectV2 } from "@nami/core/project"
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
 import { Authorization } from "../middleware/authorization"

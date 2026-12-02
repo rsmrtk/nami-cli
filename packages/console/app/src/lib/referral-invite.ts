@@ -1,5 +1,5 @@
-import { Actor } from "@rsmrtk/console-core/actor.js"
-import { Referral } from "@rsmrtk/console-core/referral.js"
+import { Actor } from "@nami/console-core/actor.js"
+import { Referral } from "@nami/console-core/referral.js"
 import { getRequestEvent } from "solid-js/web"
 
 const REFERRAL_COOKIE = "oc_referral"

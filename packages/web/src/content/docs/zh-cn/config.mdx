@@ -44,10 +44,10 @@ Nami 支持 **JSON** 和 **JSONC**（带注释的 JSON）格式。
 
 1. **远程配置**（来自 `.well-known/nami`）- 组织默认值
 2. **全局配置**（`~/.config/nami/nami.json`）- 用户偏好
-3. **自定义配置**（`RSMRTK_CONFIG` 环境变量）- 自定义覆盖
+3. **自定义配置**（`NAMI_CONFIG` 环境变量）- 自定义覆盖
 4. **项目配置**（项目中的 `nami.json`）- 项目特定设置
 5. **`.nami` 目录** - 代理、命令、插件
-6. **内联配置**（`RSMRTK_CONFIG_CONTENT` 环境变量）- 运行时覆盖
+6. **内联配置**（`NAMI_CONFIG_CONTENT` 环境变量）- 运行时覆盖
 
 这意味着项目配置可以覆盖全局默认值，全局配置可以覆盖远程组织默认值。
 
@@ -117,10 +117,10 @@ Nami 支持 **JSON** 和 **JSONC**（带注释的 JSON）格式。
 
 ### 自定义路径
 
-使用 `RSMRTK_CONFIG` 环境变量指定自定义配置文件路径。
+使用 `NAMI_CONFIG` 环境变量指定自定义配置文件路径。
 
 ```bash
-export RSMRTK_CONFIG=/path/to/my/custom-config.json
+export NAMI_CONFIG=/path/to/my/custom-config.json
 nami run "Hello world"
 ```
 
@@ -130,10 +130,10 @@ nami run "Hello world"
 
 ### 自定义目录
 
-使用 `RSMRTK_CONFIG_DIR` 环境变量指定自定义配置目录。该目录会像标准 `.nami` 目录一样被搜索代理、命令、模式和插件，并且应遵循相同的结构。
+使用 `NAMI_CONFIG_DIR` 环境变量指定自定义配置目录。该目录会像标准 `.nami` 目录一样被搜索代理、命令、模式和插件，并且应遵循相同的结构。
 
 ```bash
-export RSMRTK_CONFIG_DIR=/path/to/my/config-directory
+export NAMI_CONFIG_DIR=/path/to/my/config-directory
 nami run "Hello world"
 ```
 
@@ -637,7 +637,7 @@ Nami 启动时会自动下载新版本。您可以使用 `autoupdate` 选项禁�
 ```json title="nami.json"
 {
   "$schema": "https://nami.ai/config.json",
-  "model": "{env:RSMRTK_MODEL}",
+  "model": "{env:NAMI_MODEL}",
   "provider": {
     "anthropic": {
       "models": {},

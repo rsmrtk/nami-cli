@@ -1,5 +1,5 @@
-import type { LspStatus } from "@rsmrtk/sdk/v2/client"
-import type { McpServer } from "@rsmrtk/client/promise"
+import type { LspStatus } from "@nami/sdk/v2/client"
+import type { McpServer } from "@nami/client/promise"
 
 export function hasServiceNeedingAttention(input: { mcp: Array<McpServer["status"]["status"]> }) {
   return input.mcp.some((status) => status === "needs_auth" || status === "needs_client_registration")

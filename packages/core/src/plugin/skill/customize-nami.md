@@ -1,7 +1,7 @@
 <!--
   Built-in skill. Name and description are registered in code at
   packages/core/src/plugin/skill.ts
-  and CUSTOMIZE_RSMRTK_SKILL_DESCRIPTION). The body below becomes the
+  and CUSTOMIZE_NAMI_SKILL_DESCRIPTION). The body below becomes the
   skill's content.
 -->
 
@@ -328,7 +328,7 @@ function, not a plain object literal, and the function returns an object
 (return `{}` if there is nothing to register).
 
 ```ts
-import type { Plugin } from "@rsmrtk/plugin"
+import type { Plugin } from "@nami/plugin"
 
 export default (async ({ client, project, directory, $ }) => {
   return {
@@ -426,16 +426,16 @@ the `plan` agent's permission ruleset (`edit: deny *`).
 
 When a user's config is broken and nami won't start, these env vars help:
 
-- `RSMRTK_DISABLE_PROJECT_CONFIG=1`: skip the project's local `nami.json`
+- `NAMI_DISABLE_PROJECT_CONFIG=1`: skip the project's local `nami.json`
   and start from globals only. Run from the project directory, nami loads,
   the user edits the broken file, then they restart without the flag.
-- `RSMRTK_CONFIG=/path/to/file.json`: load an additional explicit config.
-- `RSMRTK_CONFIG_CONTENT='{"$schema":"https://nami.ai/config.json"}'`:
+- `NAMI_CONFIG=/path/to/file.json`: load an additional explicit config.
+- `NAMI_CONFIG_CONTENT='{"$schema":"https://nami.ai/config.json"}'`:
   inject inline JSON as a final local-scope merge.
-- `RSMRTK_DISABLE_DEFAULT_PLUGINS=1`: skip default plugins.
-- `RSMRTK_PURE=1`: skip external plugins entirely.
-- `RSMRTK_DISABLE_EXTERNAL_SKILLS=1`,
-  `RSMRTK_DISABLE_CLAUDE_CODE_SKILLS=1`: skip the external skill scans under
+- `NAMI_DISABLE_DEFAULT_PLUGINS=1`: skip default plugins.
+- `NAMI_PURE=1`: skip external plugins entirely.
+- `NAMI_DISABLE_EXTERNAL_SKILLS=1`,
+  `NAMI_DISABLE_CLAUDE_CODE_SKILLS=1`: skip the external skill scans under
   `~/.claude/` and `~/.agents/`.
 
 ## When proposing edits

@@ -1,17 +1,17 @@
 import { describe, expect, test } from "bun:test"
 import path from "path"
 import { pathToFileURL } from "url"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Effect } from "effect"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { provideInstance, TestInstance, tmpdirScoped } from "../fixture/fixture"
 import { ProviderAuth } from "@/provider/auth"
 
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { TestConfig } from "../fixture/config"
 import { testEffect } from "../lib/effect"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { ProviderV2 } from "@nami/core/provider"
 import { Config } from "@/config/config"
 
 const it = testEffect(LayerNode.compile(LayerNode.group([CrossSpawnSpawner.node, FSUtil.node])))
@@ -26,7 +26,7 @@ function providerAuthLayer(directory: string, plugins: string[]) {
             plugin: plugins,
             plugin_origins: plugins.map((plugin) => ({
               spec: plugin,
-              source: path.join(directory, "rsmrtk.json"),
+              source: path.join(directory, "nami.json"),
               scope: "local" as const,
             })),
           }),
@@ -44,7 +44,7 @@ describe("plugin.auth-override", () => {
       Effect.gen(function* () {
         const tmp = yield* TestInstance
         const fs = yield* FSUtil.Service
-        const pluginDir = path.join(tmp.directory, ".rsmrtk", "plugin")
+        const pluginDir = path.join(tmp.directory, ".nami", "plugin")
 
         yield* fs.writeWithDirs(
           path.join(pluginDir, "custom-copilot-auth.ts"),

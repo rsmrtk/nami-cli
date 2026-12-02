@@ -1,4 +1,4 @@
-import type { RsmrtkEventEncoded } from "@rsmrtk/protocol/groups/event"
+import type { NamiEventEncoded } from "@nami/protocol/groups/event"
 
 export type JsonValue =
   | null
@@ -2538,7 +2538,7 @@ export type SkillsListOutput = {
   }>
 }
 
-export type EventsSubscribeOutput = RsmrtkEventEncoded
+export type EventsSubscribeOutput = NamiEventEncoded
 
 export type PtysListInput = {
   readonly location?: {

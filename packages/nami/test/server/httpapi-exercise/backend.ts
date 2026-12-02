@@ -60,7 +60,7 @@ function app(modules: Runtime, options: CallOptions) {
     modules.HttpApiApp.routes.pipe(
       Layer.provide(
         ConfigProvider.layer(
-          ConfigProvider.fromUnknown({ RSMRTK_SERVER_PASSWORD: password, RSMRTK_SERVER_USERNAME: username }),
+          ConfigProvider.fromUnknown({ NAMI_SERVER_PASSWORD: password, NAMI_SERVER_USERNAME: username }),
         ),
       ),
     ),
@@ -94,7 +94,7 @@ function toAuthProbeRequest(scenario: ActiveScenario, credentials: "missing" | "
   const headers = {
     ...(spec.body === undefined ? {} : { "content-type": "application/json" }),
     ...spec.headers,
-    ...(credentials === "valid" ? { authorization: basic("rsmrtk", "secret") } : {}),
+    ...(credentials === "valid" ? { authorization: basic("nami", "secret") } : {}),
   }
   return new Request(new URL(spec.path, "http://localhost"), {
     method: scenario.method,

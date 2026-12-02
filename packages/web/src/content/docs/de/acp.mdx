@@ -113,7 +113,7 @@ Wenn Sie Umgebungsvariablen übergeben müssen:
       command = "nami",
       args = { "acp" },
       env = {
-        RSMRTK_API_KEY = os.getenv("RSMRTK_API_KEY")
+        NAMI_API_KEY = os.getenv("NAMI_API_KEY")
       }
     }
   }
@@ -141,7 +141,7 @@ require("codecompanion").setup({
 
 Diese Konfiguration richtet CodeCompanion so ein, dass Nami als ACP-Agent für den Chat verwendet wird.
 
-Wenn Sie Umgebungsvariablen (wie `RSMRTK_API_KEY`) übergeben müssen, finden Sie ausführliche Informationen zu [Configuring Adapters: Environment Variables](https://codecompanion.olimorris.dev/getting-started#setting-an-api-key) in der Dokumentation zu CodeCompanion.nvim.
+Wenn Sie Umgebungsvariablen (wie `NAMI_API_KEY`) übergeben müssen, finden Sie ausführliche Informationen zu [Configuring Adapters: Environment Variables](https://codecompanion.olimorris.dev/getting-started#setting-an-api-key) in der Dokumentation zu CodeCompanion.nvim.
 
 ## Unterstützung
 

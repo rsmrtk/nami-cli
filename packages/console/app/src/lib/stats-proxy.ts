@@ -1,5 +1,5 @@
 import type { APIEvent } from "@solidjs/start/server"
-import { Resource, waitUntil } from "@rsmrtk/console-resource"
+import { Resource, waitUntil } from "@nami/console-resource"
 import { prefersMarkdown } from "~/lib/content-negotiation"
 import { LOCALE_HEADER, cookie, localeFromRequest, route, tag } from "~/lib/language"
 

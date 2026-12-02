@@ -74,8 +74,8 @@ export async function deleteStoreFileIfEmpty(userDataPath: string, name: string)
 }
 
 function storeKind(name: string): StoreKind | undefined {
-  if (/^rsmrtk\.draft\..+\.dat$/.test(name)) return "draft"
-  if (/^rsmrtk\.workspace\..+\.dat$/.test(name)) return "workspace"
+  if (/^nami\.draft\..+\.dat$/.test(name)) return "draft"
+  if (/^nami\.workspace\..+\.dat$/.test(name)) return "workspace"
 }
 
 async function isEmptyStore(file: string, size: number) {

@@ -18,8 +18,8 @@ ORANGE='\033[38;5;214m'
 MUTED='\033[0;2m'
 NC='\033[0m'
 
-RSMRTK_DIR="${RSMRTK_DIR:-$HOME/.nami}"
-RSMRTK_SRC="${RSMRTK_SRC:-$HOME/.nami-src}"
+NAMI_DIR="${NAMI_DIR:-$HOME/.nami}"
+NAMI_SRC="${NAMI_SRC:-$HOME/.nami-src}"
 FORK_REPO="${FORK_REPO:-https://github.com/claudianus/nami.git}"
 FORK_BRANCH="${FORK_BRANCH:-fix-zhipuai-coding-plan-thinking}"
 
@@ -39,18 +39,18 @@ need git
 need bun
 
 # ── 1. Clone or update fork ────────────────────────────────────────────
-if [ -d "$RSMRTK_SRC/.git" ]; then
-  info "Updating existing source at $RSMRTK_SRC ..."
-  git -C "$RSMRTK_SRC" fetch origin "$FORK_BRANCH"
-  git -C "$RSMRTK_SRC" checkout "$FORK_BRANCH"
-  git -C "$RSMRTK_SRC" reset --hard "origin/$FORK_BRANCH"
+if [ -d "$NAMI_SRC/.git" ]; then
+  info "Updating existing source at $NAMI_SRC ..."
+  git -C "$NAMI_SRC" fetch origin "$FORK_BRANCH"
+  git -C "$NAMI_SRC" checkout "$FORK_BRANCH"
+  git -C "$NAMI_SRC" reset --hard "origin/$FORK_BRANCH"
 else
-  info "Cloning fork (shallow) to $RSMRTK_SRC ..."
-  git clone --depth 1 --branch "$FORK_BRANCH" "$FORK_REPO" "$RSMRTK_SRC"
+  info "Cloning fork (shallow) to $NAMI_SRC ..."
+  git clone --depth 1 --branch "$FORK_BRANCH" "$FORK_REPO" "$NAMI_SRC"
 fi
 
 # ── 2. Verify the IME fix is present in source ────────────────────────
-PROMPT_FILE="$RSMRTK_SRC/packages/nami/src/cli/cmd/tui/component/prompt/index.tsx"
+PROMPT_FILE="$NAMI_SRC/packages/nami/src/cli/cmd/tui/component/prompt/index.tsx"
 if [ ! -f "$PROMPT_FILE" ]; then
   err "Prompt file not found: $PROMPT_FILE"
   exit 1
@@ -72,16 +72,16 @@ fi
 
 # ── 3. Install dependencies ────────────────────────────────────────────
 info "Installing dependencies (this may take a minute) ..."
-cd "$RSMRTK_SRC"
+cd "$NAMI_SRC"
 bun install --frozen-lockfile 2>/dev/null || bun install
 
 # ── 4. Build (current platform only) ──────────────────────────────────
 info "Building nami for current platform ..."
-cd "$RSMRTK_SRC/packages/nami"
+cd "$NAMI_SRC/packages/nami"
 bun run build --single
 
 # ── 5. Install binary ──────────────────────────────────────────────────
-mkdir -p "$RSMRTK_DIR/bin"
+mkdir -p "$NAMI_DIR/bin"
 
 PLATFORM=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
@@ -90,23 +90,23 @@ ARCH=$(uname -m)
 [ "$PLATFORM" = "darwin" ] && true
 [ "$PLATFORM" = "linux" ] && true
 
-BUILT_BINARY="$RSMRTK_SRC/packages/nami/dist/nami-${PLATFORM}-${ARCH}/bin/nami"
+BUILT_BINARY="$NAMI_SRC/packages/nami/dist/nami-${PLATFORM}-${ARCH}/bin/nami"
 
 if [ ! -f "$BUILT_BINARY" ]; then
-  BUILT_BINARY=$(find "$RSMRTK_SRC/packages/nami/dist" -name "nami" -type f -executable 2>/dev/null | head -1)
+  BUILT_BINARY=$(find "$NAMI_SRC/packages/nami/dist" -name "nami" -type f -executable 2>/dev/null | head -1)
 fi
 
 if [ -f "$BUILT_BINARY" ]; then
-  if [ -f "$RSMRTK_DIR/bin/nami" ]; then
-    cp "$RSMRTK_DIR/bin/nami" "$RSMRTK_DIR/bin/nami.bak.$(date +%Y%m%d%H%M%S)"
+  if [ -f "$NAMI_DIR/bin/nami" ]; then
+    cp "$NAMI_DIR/bin/nami" "$NAMI_DIR/bin/nami.bak.$(date +%Y%m%d%H%M%S)"
   fi
-  cp "$BUILT_BINARY" "$RSMRTK_DIR/bin/nami"
-  chmod +x "$RSMRTK_DIR/bin/nami"
-  ok "Installed to $RSMRTK_DIR/bin/nami"
+  cp "$BUILT_BINARY" "$NAMI_DIR/bin/nami"
+  chmod +x "$NAMI_DIR/bin/nami"
+  ok "Installed to $NAMI_DIR/bin/nami"
 else
   err "Build failed - binary not found in dist/"
   info "Try running manually:"
-  echo "  cd $RSMRTK_SRC/packages/nami && bun run build --single"
+  echo "  cd $NAMI_SRC/packages/nami && bun run build --single"
   exit 1
 fi
 

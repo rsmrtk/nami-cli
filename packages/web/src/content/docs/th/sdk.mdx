@@ -18,7 +18,7 @@ nami JS/TS SDK จัดเตรียมไคลเอ็นต์ประ�
 ติดตั้ง SDK จาก npm:
 
 ```bash
-npm install @rsmrtk/sdk
+npm install @nami/sdk
 ```
 
 ---
@@ -28,7 +28,7 @@ npm install @rsmrtk/sdk
 สร้างอินสแตนซ์ของ nami:
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const { client } = await createNami()
 ```
@@ -52,7 +52,7 @@ const { client } = await createNami()
 คุณสามารถส่งผ่านออบเจ็กต์การกำหนดค่าเพื่อปรับแต่งลักษณะการทำงานได้ อินสแตนซ์ยังคงรับ `nami.json` ของคุณ แต่คุณสามารถแทนที่หรือเพิ่มการกำหนดค่าแบบอินไลน์ได้:
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const nami = await createNami({
   hostname: "127.0.0.1",
@@ -72,7 +72,7 @@ nami.server.close()
 หากคุณมีอินสแตนซ์ nami ที่ทำงานอยู่แล้ว คุณสามารถสร้างอินสแตนซ์ไคลเอ็นต์เพื่อเชื่อมต่อได้:
 
 ```javascript
-import { createNamiClient } from "@rsmrtk/sdk"
+import { createNamiClient } from "@nami/sdk"
 
 const client = createNamiClient({
   baseUrl: "http://localhost:4096",
@@ -96,7 +96,7 @@ const client = createNamiClient({
 SDK มีคำจำกัดความ TypeScript สำหรับ API ประเภททั้งหมด นำเข้าโดยตรง:
 
 ```typescript
-import type { Session, Message, Part } from "@rsmrtk/sdk"
+import type { Session, Message, Part } from "@nami/sdk"
 ```
 
 ทุกประเภทสร้างขึ้นจากข้อกำหนด OpenAPI ของเซิร์ฟเวอร์และมีอยู่ใน <a href={typesUrl}>ไฟล์ประเภท</a>

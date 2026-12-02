@@ -1,12 +1,12 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { openUrl } from "@rsmrtk/core/open"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { openUrl } from "@nami/core/open"
 import { Context, Effect, Layer } from "effect"
 
 export interface Interface {
   readonly open: (url: string) => Effect.Effect<void, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/McpBrowser") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/McpBrowser") {}
 
 const layer = Layer.succeed(
   Service,

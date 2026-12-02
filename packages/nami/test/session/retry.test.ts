@@ -1,18 +1,18 @@
 import { describe, expect, test } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
-import type { NamedError } from "@rsmrtk/core/util/error"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { SessionV1 } from "@nami/core/v1/session"
+import type { NamedError } from "@nami/core/util/error"
 import { APICallError } from "ai"
 import { setTimeout as sleep } from "node:timers/promises"
 import { Effect, Schedule, Schema } from "effect"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { SessionRetry } from "../../src/session/retry"
 import { MessageV2 } from "../../src/session/message-v2"
 import { ProviderError } from "../../src/provider/error"
 import { SessionID } from "../../src/session/schema"
 import { SessionStatus } from "../../src/session/status"
 import { testEffect } from "../lib/effect"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { ProviderV2 } from "@nami/core/provider"
 
 const providerID = ProviderV2.ID.make("test")
 const retryProvider = "test"
@@ -348,13 +348,13 @@ describe("session.retry.retryable", () => {
       }).toObject(),
     )
 
-    expect(SessionRetry.retryable(error, "rsmrtk")).toEqual({
+    expect(SessionRetry.retryable(error, "nami")).toEqual({
       message: SessionRetry.GO_UPSELL_MESSAGE,
       action: {
         reason: "free_tier_limit",
-        provider: "rsmrtk",
+        provider: "nami",
         title: "Free limit reached",
-        message: "Subscribe to Rsmrtk Go for reliable access to the best open-source models for $10/month.",
+        message: "Subscribe to Nami Go for reliable access to the best open-source models for $10/month.",
         label: "subscribe",
         link: SessionRetry.GO_UPSELL_URL,
       },
@@ -384,12 +384,12 @@ describe("session.retry.retryable", () => {
       }).toObject(),
     )
 
-    expect(SessionRetry.retryable(error, "rsmrtk-go")).toEqual({
+    expect(SessionRetry.retryable(error, "nami-go")).toEqual({
       message:
         "5 hour usage limit reached. It will reset in 5 hours 23 minutes. To continue using this model now, enable usage from your available balance - https://nami.ai/workspace/wrk_01K6XGM22R6FM8JVABE9XDQXGH/go",
       action: {
         reason: "account_rate_limit",
-        provider: "rsmrtk-go",
+        provider: "nami-go",
         title: "Go limit reached",
         message:
           "5 hour usage limit reached. It will reset in 5 hours 23 minutes. To continue using this model now, enable usage from your available balance",
@@ -421,7 +421,7 @@ describe("session.retry.retryable", () => {
       }).toObject(),
     )
 
-    expect(SessionRetry.retryable(error, "rsmrtk-go")?.action?.message).toBe(
+    expect(SessionRetry.retryable(error, "nami-go")?.action?.message).toBe(
       "Usage limit reached. It will reset in 15 minutes. To continue using this model now, enable usage from your available balance",
     )
   })

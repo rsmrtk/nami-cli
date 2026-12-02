@@ -24,8 +24,8 @@ import { createStore, produce } from "solid-js/store"
 import { createSimpleContext } from "./helper"
 import { useKV } from "./kv"
 import { useTuiConfig } from "../config"
-import { Global } from "@rsmrtk/core/global"
-import { Glob } from "@rsmrtk/core/util/glob"
+import { Global } from "@nami/core/global"
+import { Glob } from "@nami/core/util/glob"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 
@@ -38,7 +38,7 @@ const themeSource: ThemeSource = {
   async discover() {
     const directories = [Global.Path.config]
     for (let current = process.cwd(); ; current = path.dirname(current)) {
-      directories.push(path.join(current, ".rsmrtk"))
+      directories.push(path.join(current, ".nami"))
       if (path.dirname(current) === current) break
     }
     return discoverThemes(directories)
@@ -93,7 +93,7 @@ const [store, setStore] = createStore<State>({
   themes: allThemes(),
   mode: "dark",
   lock: undefined,
-  active: "rsmrtk",
+  active: "nami",
   ready: false,
 })
 
@@ -119,8 +119,8 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
         draft.mode = mode
         draft.lock = lock
         // What you picked in /themes wins over the default written in tui.json, so a choice survives a restart.
-        const active = kv.get("theme") ?? config.theme ?? "rsmrtk"
-        draft.active = typeof active === "string" ? active : "rsmrtk"
+        const active = kv.get("theme") ?? config.theme ?? "nami"
+        draft.active = typeof active === "string" ? active : "nami"
         draft.ready = false
       }),
     )
@@ -142,7 +142,7 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
             }, {}),
           )
         })
-        .catch(() => setStore("active", "rsmrtk"))
+        .catch(() => setStore("active", "nami"))
     }
 
     onMount(() => {
@@ -161,7 +161,7 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
           if (!colors.palette[0]) {
             if (hasResolvedSystemTheme) return
             setSystemTheme(undefined)
-            if (store.active === "system") setStore("active", "rsmrtk")
+            if (store.active === "system") setStore("active", "nami")
             return
           }
           const next = store.lock ?? terminalMode(colors) ?? mode
@@ -176,7 +176,7 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
         .catch(() => {
           if (hasResolvedSystemTheme) return
           setSystemTheme(undefined)
-          if (store.active === "system") setStore("active", "rsmrtk")
+          if (store.active === "system") setStore("active", "nami")
         })
     }
 
@@ -265,7 +265,7 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
         if (theme) return resolveTheme(theme, store.mode)
       }
 
-      return resolveTheme(store.themes.rsmrtk, store.mode)
+      return resolveTheme(store.themes.nami, store.mode)
     })
 
     createEffect(() => renderer.setBackgroundColor(values().background))

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { SessionEvent } from "@rsmrtk/core/session/event"
-import { EventManifest as SchemaEventManifest } from "@rsmrtk/schema/event-manifest"
+import { SessionEvent } from "@nami/core/session/event"
+import { EventManifest as SchemaEventManifest } from "@nami/schema/event-manifest"
 import { Todo } from "@/session/todo"
 import { EventManifest } from "@/event-manifest"
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@rsmrtk/client",
+  "name": "@nami/client",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -15,8 +15,8 @@
     "typecheck": "tsgo --noEmit"
   },
   "dependencies": {
-    "@rsmrtk/schema": "workspace:*",
-    "@rsmrtk/protocol": "workspace:*"
+    "@nami/schema": "workspace:*",
+    "@nami/protocol": "workspace:*"
   },
   "peerDependencies": {
     "effect": "4.0.0-beta.83"
@@ -28,9 +28,9 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
-    "@rsmrtk/core": "workspace:*",
-    "@rsmrtk/httpapi-codegen": "workspace:*",
-    "@rsmrtk/server": "workspace:*",
+    "@nami/core": "workspace:*",
+    "@nami/httpapi-codegen": "workspace:*",
+    "@nami/server": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native-preview": "catalog:",

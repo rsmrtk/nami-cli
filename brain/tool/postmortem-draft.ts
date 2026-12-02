@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { writeFile, mkdir } from "node:fs/promises"
 import path from "node:path"
 import { settings } from "./_shared/settings"

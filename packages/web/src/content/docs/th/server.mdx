@@ -36,10 +36,10 @@ nami serve --cors http://localhost:5173 --cors https://app.example.com
 
 ### การรับรองความถูกต้อง
 
-ตั้งค่า `RSMRTK_SERVER_PASSWORD` เพื่อปกป้องเซิร์ฟเวอร์ด้วย HTTP การตรวจสอบสิทธิ์ขั้นพื้นฐาน ชื่อผู้ใช้มีค่าเริ่มต้นเป็น `nami` หรือตั้งค่า `RSMRTK_SERVER_USERNAME` เพื่อแทนที่ชื่อผู้ใช้ สิ่งนี้ใช้ได้กับทั้ง `nami serve` และ `nami web`
+ตั้งค่า `NAMI_SERVER_PASSWORD` เพื่อปกป้องเซิร์ฟเวอร์ด้วย HTTP การตรวจสอบสิทธิ์ขั้นพื้นฐาน ชื่อผู้ใช้มีค่าเริ่มต้นเป็น `nami` หรือตั้งค่า `NAMI_SERVER_USERNAME` เพื่อแทนที่ชื่อผู้ใช้ สิ่งนี้ใช้ได้กับทั้ง `nami serve` และ `nami web`
 
 ```bash
-RSMRTK_SERVER_PASSWORD=your-password nami serve
+NAMI_SERVER_PASSWORD=your-password nami serve
 ```
 
 ---

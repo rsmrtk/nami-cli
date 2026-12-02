@@ -1,9 +1,9 @@
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { base64Encode } from "@nami/core/util/encode"
 import { expect, test, type Page } from "@playwright/test"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectSessionTitle } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/TodoDockNavigation"
+const directory = "C:/Nami/TodoDockNavigation"
 const projectID = "proj_todo_dock_navigation"
 const sourceID = "ses_todo_dock_source"
 const otherID = "ses_todo_dock_other"
@@ -29,7 +29,7 @@ test("animates todo lifecycle without replaying it across session tabs", async (
   const todos: Record<string, typeof activeTodos> = { [sourceID]: [], [otherID]: [] }
   const sessionStatus: Record<string, { type: "busy" | "idle" }> = {}
 
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     directory,
     project: {
       id: projectID,
@@ -42,8 +42,8 @@ test("animates todo lifecycle without replaying it across session tabs", async (
     provider: {
       all: [
         {
-          id: "rsmrtk",
-          name: "Rsmrtk",
+          id: "nami",
+          name: "Nami",
           models: {
             "claude-opus-4-6": {
               id: "claude-opus-4-6",
@@ -53,8 +53,8 @@ test("animates todo lifecycle without replaying it across session tabs", async (
           },
         },
       ],
-      connected: ["rsmrtk"],
-      default: { providerID: "rsmrtk", modelID: "claude-opus-4-6" },
+      connected: ["nami"],
+      default: { providerID: "nami", modelID: "claude-opus-4-6" },
     },
     sessions: [session(sourceID, sourceTitle, 1700000000000), session(otherID, otherTitle, 1700000001000)],
     sessionStatus: { [sourceID]: { type: "busy" } },
@@ -142,14 +142,14 @@ async function configurePage(page: Page) {
     ({ directory, dirBase64, server, sessionIDs }) => {
       localStorage.setItem("settings.v3", JSON.stringify({ general: { newLayoutDesigns: true } }))
       localStorage.setItem(
-        "rsmrtk.global.dat:server",
+        "nami.global.dat:server",
         JSON.stringify({
           projects: { local: [{ worktree: directory, expanded: true }] },
           lastProject: { local: directory },
         }),
       )
       localStorage.setItem(
-        "rsmrtk.window.browser.dat:tabs",
+        "nami.window.browser.dat:tabs",
         JSON.stringify(sessionIDs.map((sessionId) => ({ type: "session", server, dirBase64, sessionId }))),
       )
     },

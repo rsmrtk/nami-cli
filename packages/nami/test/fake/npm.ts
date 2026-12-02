@@ -1,4 +1,4 @@
-import { Npm } from "@rsmrtk/core/npm"
+import { Npm } from "@nami/core/npm"
 import { Effect, Layer } from "effect"
 
 export const noop = Layer.mock(Npm.Service)({

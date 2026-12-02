@@ -1,5 +1,5 @@
 import fs from "fs/promises"
-import { Flock } from "@rsmrtk/core/util/flock"
+import { Flock } from "@nami/core/util/flock"
 
 type Msg = {
   key: string

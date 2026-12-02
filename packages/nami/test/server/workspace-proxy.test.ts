@@ -128,7 +128,7 @@ describe("HttpApi workspace proxy", () => {
     }),
   )
 
-  it.live("strips rsmrtk-internal headers and merges extra headers", () =>
+  it.live("strips nami-internal headers and merges extra headers", () =>
     Effect.gen(function* () {
       let forwarded: Record<string, string> = {}
       const url = yield* listenServer((req) =>
@@ -141,8 +141,8 @@ describe("HttpApi workspace proxy", () => {
       const request = HttpServerRequest.fromWeb(
         new Request("http://localhost/test", {
           headers: {
-            "x-rsmrtk-directory": "/secret/path",
-            "x-rsmrtk-workspace": "ws_123",
+            "x-nami-directory": "/secret/path",
+            "x-nami-workspace": "ws_123",
             "x-custom": "preserved",
           },
         }),
@@ -150,8 +150,8 @@ describe("HttpApi workspace proxy", () => {
       const httpClient = yield* HttpClient.HttpClient
       yield* HttpApiProxy.http(httpClient, `${url}/test`, { "x-injected": "extra" }, request)
 
-      expect(forwarded["x-rsmrtk-directory"]).toBeUndefined()
-      expect(forwarded["x-rsmrtk-workspace"]).toBeUndefined()
+      expect(forwarded["x-nami-directory"]).toBeUndefined()
+      expect(forwarded["x-nami-workspace"]).toBeUndefined()
       expect(forwarded["x-custom"]).toBe("preserved")
       expect(forwarded["x-injected"]).toBe("extra")
     }),

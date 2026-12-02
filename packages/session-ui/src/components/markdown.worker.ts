@@ -1,8 +1,8 @@
 /// <reference lib="webworker" />
 
 import { ShikiStreamTokenizer } from "@shikijs/stream"
-import { createMarkdownParser } from "@rsmrtk/ui/context/marked-parser"
-import { RsmrtkTheme } from "@rsmrtk/ui/context/marked-theme"
+import { createMarkdownParser } from "@nami/ui/context/marked-parser"
+import { NamiTheme } from "@nami/ui/context/marked-theme"
 import {
   bundledLanguages,
   createHighlighter,
@@ -39,7 +39,7 @@ const parser = createMarkdownParser(async (code, language) => {
   const name = language in bundledLanguages ? language : "text"
   if (!instance.getLoadedLanguages().includes(name))
     await instance.loadLanguage(bundledLanguages[name as BundledLanguage])
-  return instance.codeToHtml(code, { lang: name as BundledLanguage, theme: "Rsmrtk", tabindex: false })
+  return instance.codeToHtml(code, { lang: name as BundledLanguage, theme: "Nami", tabindex: false })
 })
 
 self.onmessage = (event: MessageEvent<MarkdownWorkerRequest>) => {
@@ -91,7 +91,7 @@ async function highlight(request: Extract<MarkdownWorkerRequest, { type: "highli
       await instance.loadLanguage(bundledLanguages[language as BundledLanguage])
 
     if (request.complete) {
-      const result = instance.codeToTokens(request.text, { lang: language as BundledLanguage, theme: "Rsmrtk" })
+      const result = instance.codeToTokens(request.text, { lang: language as BundledLanguage, theme: "Nami" })
       streams.delete(request.key)
       post({
         type: "highlight",
@@ -115,7 +115,7 @@ async function highlight(request: Extract<MarkdownWorkerRequest, { type: "highli
       ? {
           language,
           source: "",
-          tokenizer: new ShikiStreamTokenizer({ highlighter: instance, lang: language, theme: "Rsmrtk" }),
+          tokenizer: new ShikiStreamTokenizer({ highlighter: instance, lang: language, theme: "Nami" }),
         }
       : previous
     const result = await stream.tokenizer.enqueue(request.text.slice(stream.source.length))
@@ -141,7 +141,7 @@ async function highlight(request: Extract<MarkdownWorkerRequest, { type: "highli
 }
 
 function getHighlighter() {
-  return (highlighter ??= createHighlighter({ themes: [RsmrtkTheme], langs: [] }))
+  return (highlighter ??= createHighlighter({ themes: [NamiTheme], langs: [] }))
 }
 
 function post(response: MarkdownWorkerResponse) {

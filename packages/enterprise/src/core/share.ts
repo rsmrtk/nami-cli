@@ -1,5 +1,5 @@
-import { Message, Model, Part, Session, SnapshotFileDiff } from "@rsmrtk/sdk/v2"
-import { iife } from "@rsmrtk/core/util/iife"
+import { Message, Model, Part, Session, SnapshotFileDiff } from "@nami/sdk/v2"
+import { iife } from "@nami/core/util/iife"
 import z from "zod"
 import { Storage } from "./storage"
 

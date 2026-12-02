@@ -1,7 +1,7 @@
 import { Schema } from "effect"
-import { NamedError } from "@rsmrtk/core/util/error"
+import { NamedError } from "@nami/core/util/error"
 import { Process } from "@/util/process"
-import { IdeEvent } from "@rsmrtk/schema/ide-event"
+import { IdeEvent } from "@nami/schema/ide-event"
 
 const SUPPORTED_IDES = [
   { name: "Windsurf" as const, cmd: "windsurf" },
@@ -30,14 +30,14 @@ export function ide() {
 }
 
 export function alreadyInstalled() {
-  return process.env["RSMRTK_CALLER"] === "vscode" || process.env["RSMRTK_CALLER"] === "vscode-insiders"
+  return process.env["NAMI_CALLER"] === "vscode" || process.env["NAMI_CALLER"] === "vscode-insiders"
 }
 
 export async function install(ide: (typeof SUPPORTED_IDES)[number]["name"]) {
   const cmd = SUPPORTED_IDES.find((i) => i.name === ide)?.cmd
   if (!cmd) throw new Error(`Unknown IDE: ${ide}`)
 
-  const p = await Process.run([cmd, "--install-extension", "sst-dev.rsmrtk"], {
+  const p = await Process.run([cmd, "--install-extension", "sst-dev.nami"], {
     nothrow: true,
   })
   const stdout = p.stdout.toString()

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { fn } from "./util/fn"
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 import { Subscription } from "./subscription"
 
 export namespace LiteData {

@@ -8,14 +8,14 @@ describe("cli.error", () => {
     const cases = [
       {
         tag: "ConfigJsonError",
-        data: { path: "/tmp/rsmrtk.jsonc", message: "Unexpected token" },
-        expected: "Config file at /tmp/rsmrtk.jsonc is not valid JSON(C): Unexpected token",
+        data: { path: "/tmp/nami.jsonc", message: "Unexpected token" },
+        expected: "Config file at /tmp/nami.jsonc is not valid JSON(C): Unexpected token",
       },
       {
         tag: "ConfigDirectoryTypoError",
-        data: { path: "/tmp/rsmrtk.jsonc", dir: ".rsmrtk", suggestion: "rsmrtk" },
+        data: { path: "/tmp/nami.jsonc", dir: ".nami", suggestion: "nami" },
         expected:
-          'Directory ".rsmrtk" in /tmp/rsmrtk.jsonc is not valid. Rename the directory to "rsmrtk" or remove it. This is a common typo.',
+          'Directory ".nami" in /tmp/nami.jsonc is not valid. Rename the directory to "nami" or remove it. This is a common typo.',
       },
       {
         tag: "ConfigFrontmatterError",
@@ -25,11 +25,11 @@ describe("cli.error", () => {
       {
         tag: "ConfigInvalidError",
         data: {
-          path: "/tmp/rsmrtk.jsonc",
+          path: "/tmp/nami.jsonc",
           message: "schema mismatch",
           issues: [{ message: "Expected string", path: ["provider", "id"] }],
         },
-        expected: "Configuration is invalid at /tmp/rsmrtk.jsonc: schema mismatch\n↳ Expected string provider.id",
+        expected: "Configuration is invalid at /tmp/nami.jsonc: schema mismatch\n↳ Expected string provider.id",
       },
     ]
 
@@ -41,7 +41,7 @@ describe("cli.error", () => {
 
   test("preserves multiline JSONC diagnostics for tagged config errors", () => {
     const data = {
-      path: "/tmp/rsmrtk.jsonc",
+      path: "/tmp/nami.jsonc",
       message:
         '\n--- JSONC Input ---\n{\n  "model": \n}\n--- Errors ---\nValueExpected at line 3, column 1\n   Line 3: }\n          ^\n--- End ---',
     }
@@ -73,8 +73,8 @@ describe("cli.error", () => {
     const expected = [
       "Model not found: anthropic/claude-sonet-4",
       "Did you mean: claude-sonnet-4",
-      "Try: `rsmrtk models` to list available models",
-      "Or check your config (rsmrtk.json) provider/model names",
+      "Try: `nami models` to list available models",
+      "Or check your config (nami.json) provider/model names",
     ].join("\n")
 
     expect(FormatError({ name: "ProviderModelNotFoundError", data })).toBe(expected)

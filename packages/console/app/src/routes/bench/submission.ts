@@ -1,7 +1,7 @@
 import type { APIEvent } from "@solidjs/start/server"
-import { Database } from "@rsmrtk/console-core/drizzle/index.js"
-import { BenchmarkTable } from "@rsmrtk/console-core/schema/benchmark.sql.js"
-import { Identifier } from "@rsmrtk/console-core/identifier.js"
+import { Database } from "@nami/console-core/drizzle/index.js"
+import { BenchmarkTable } from "@nami/console-core/schema/benchmark.sql.js"
+import { Identifier } from "@nami/console-core/identifier.js"
 import { i18n } from "~/i18n"
 import { localeFromRequest } from "~/lib/language"
 

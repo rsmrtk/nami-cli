@@ -1,5 +1,5 @@
-import { FileSystem } from "@rsmrtk/core/filesystem"
-import { RelativePath } from "@rsmrtk/core/schema"
+import { FileSystem } from "@nami/core/filesystem"
+import { RelativePath } from "@nami/core/schema"
 import { Effect } from "effect"
 import { HttpServerResponse } from "effect/unstable/http"
 import { HttpApiBuilder } from "effect/unstable/httpapi"

@@ -3,12 +3,12 @@ import { chmod } from "node:fs/promises"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { tmpdir } from "../fixture/fixture"
-import type { Hooks } from "@rsmrtk/plugin"
-import type { Auth, Provider } from "@rsmrtk/sdk/v2"
+import type { Hooks } from "@nami/plugin"
+import type { Auth, Provider } from "@nami/sdk/v2"
 import { OAUTH_DUMMY_KEY } from "../../src/auth"
 import { AzureAuthPlugin, createAzureAuthHooks } from "../../src/plugin/azure"
 import { Process } from "../../src/util/process"
-import { which } from "@rsmrtk/core/util/which"
+import { which } from "@nami/core/util/which"
 
 const resourceName = process.env.AZURE_RESOURCE_NAME
 const originalPath = process.env.PATH
@@ -275,6 +275,6 @@ describe("plugin.azure", () => {
     expect(requests[0].get("api-key")).toBeNull()
     expect(requests[0].get("x-keep")).toBe("yes")
     expect(requests[2].get("x-api-key")).toBeNull()
-    expect(requests.every((headers) => headers.get("user-agent")?.startsWith("rsmrtk/"))).toBe(true)
+    expect(requests.every((headers) => headers.get("user-agent")?.startsWith("nami/"))).toBe(true)
   })
 })

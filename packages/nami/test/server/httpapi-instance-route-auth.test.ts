@@ -5,7 +5,7 @@ import { EventPaths } from "../../src/server/routes/instance/httpapi/groups/even
 import { PtyPaths } from "../../src/server/routes/instance/httpapi/groups/pty"
 import { HttpApiApp } from "../../src/server/routes/instance/httpapi/server"
 import { ServerAuth } from "../../src/server/auth"
-import { PtyID } from "@rsmrtk/core/pty/schema"
+import { PtyID } from "@nami/core/pty/schema"
 import { resetDatabase } from "../fixture/db"
 import { disposeAllInstances, tmpdir } from "../fixture/fixture"
 
@@ -15,8 +15,8 @@ function app(input: { password?: string; username?: string }) {
       Layer.provide(
         ConfigProvider.layer(
           ConfigProvider.fromUnknown({
-            RSMRTK_SERVER_PASSWORD: input.password,
-            RSMRTK_SERVER_USERNAME: input.username,
+            NAMI_SERVER_PASSWORD: input.password,
+            NAMI_SERVER_USERNAME: input.username,
           }),
         ),
       ),
@@ -49,14 +49,14 @@ describe("HttpApi instance route authorization", () => {
   test("requires configured auth before opening the instance event stream", async () => {
     await using tmp = await tmpdir({ git: true, config: { formatter: false, lsp: false } })
     const server = app({ password: "secret" })
-    const headers = { "x-rsmrtk-directory": tmp.path }
+    const headers = { "x-nami-directory": tmp.path }
 
     const missing = await server.request(EventPaths.event, { headers })
     await cancelBody(missing)
     expect(missing.status).toBe(401)
 
     const authed = await server.request(EventPaths.event, {
-      headers: { ...headers, authorization: basic("rsmrtk", "secret") },
+      headers: { ...headers, authorization: basic("nami", "secret") },
     })
     await cancelBody(authed)
     expect(authed.status).toBe(200)
@@ -66,14 +66,14 @@ describe("HttpApi instance route authorization", () => {
     await using tmp = await tmpdir({ git: true, config: { formatter: false, lsp: false } })
     const server = app({ password: "secret" })
     const route = PtyPaths.connect.replace(":ptyID", PtyID.ascending())
-    const headers = { "x-rsmrtk-directory": tmp.path }
+    const headers = { "x-nami-directory": tmp.path }
 
     const missing = await server.request(route, { headers })
     await cancelBody(missing)
     expect(missing.status).toBe(401)
 
     const authed = await server.request(route, {
-      headers: { ...headers, authorization: basic("rsmrtk", "secret") },
+      headers: { ...headers, authorization: basic("nami", "secret") },
     })
     await cancelBody(authed)
     expect(authed.status).toBe(404)

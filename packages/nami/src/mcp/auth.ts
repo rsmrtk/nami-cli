@@ -1,10 +1,10 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import path from "path"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
-import { Global } from "@rsmrtk/core/global"
+import { serviceUse } from "@nami/core/effect/service-use"
+import { Global } from "@nami/core/global"
 import { Effect, Layer, Context, Option, Schema } from "effect"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { EffectFlock } from "@rsmrtk/core/util/effect-flock"
+import { FSUtil } from "@nami/core/fs-util"
+import { EffectFlock } from "@nami/core/util/effect-flock"
 
 export const Tokens = Schema.Struct({
   accessToken: Schema.mutableKey(Schema.String),
@@ -52,7 +52,7 @@ export interface Interface {
   readonly clearOAuthState: (mcpName: string) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/McpAuth") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/McpAuth") {}
 
 export const use = serviceUse(Service)
 

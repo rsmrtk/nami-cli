@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 import { AwsClient } from "aws4fetch"
 import { fn } from "./util/fn"
 

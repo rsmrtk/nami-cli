@@ -8,8 +8,8 @@
 // diff tells you exactly which command(s) changed.
 //
 // Snapshots are taken at COLUMNS=120 so wrapping is stable across
-// terminal sizes. The default rsmrtk tui command is excluded —
-// `rsmrtk --help` includes an ASCII banner that pulls in the install
+// terminal sizes. The default nami tui command is excluded —
+// `nami --help` includes an ASCII banner that pulls in the install
 // version (changes per release), so we'd snapshot a moving target.
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
@@ -38,10 +38,10 @@ function normalize(text: string): string {
   })
 }
 
-// Top-level commands. Order matches what `rsmrtk --help` prints today;
+// Top-level commands. Order matches what `nami --help` prints today;
 // keep it in that order so the snapshot file reads as a table of contents.
 // `completion` is intentionally excluded — it's a yargs built-in that emits
-// top-level help on `--help` and exits 1; not a real rsmrtk command.
+// top-level help on `--help` and exits 1; not a real nami command.
 const TOP_LEVEL = [
   "acp",
   "mcp",
@@ -90,15 +90,15 @@ const SUBCOMMANDS = [
 // different wraps from a 200-col local terminal.
 const SNAPSHOT_ENV = { COLUMNS: "120" }
 
-describe("rsmrtk CLI help-text snapshots", () => {
+describe("nami CLI help-text snapshots", () => {
   // Single test, parallel spawns. Each command's help fires under
   // `concurrency: 8` — wall-clock stays under ~10s even for ~35 commands,
   // versus ~1 minute if we serialized.
   cliIt.live(
     "every documented command emits stable help text",
-    ({ rsmrtk }) =>
+    ({ nami }) =>
       Effect.gen(function* () {
-        const topLevel = yield* rsmrtk.spawn(["--help"], { env: SNAPSHOT_ENV })
+        const topLevel = yield* nami.spawn(["--help"], { env: SNAPSHOT_ENV })
         expect(topLevel.exitCode).toBe(0)
         expect(topLevel.stderr.endsWith("\n")).toBe(true)
         expect(topLevel.stderr).toContain("--mini")
@@ -116,9 +116,9 @@ describe("rsmrtk CLI help-text snapshots", () => {
           argvs,
           (argv) =>
             Effect.gen(function* () {
-              const result = yield* rsmrtk.spawn([...argv, "--help"], { env: SNAPSHOT_ENV })
+              const result = yield* nami.spawn([...argv, "--help"], { env: SNAPSHOT_ENV })
               if (result.exitCode !== 0) {
-                return yield* Effect.fail(`rsmrtk ${argv.join(" ")}: exit ${result.exitCode}`)
+                return yield* Effect.fail(`nami ${argv.join(" ")}: exit ${result.exitCode}`)
               }
               return { argv, result }
             }),
@@ -129,7 +129,7 @@ describe("rsmrtk CLI help-text snapshots", () => {
           // yargs writes --help to stderr, not stdout. Snapshotting stderr
           // means our test catches the help body; stdout for these commands
           // is expected to be empty.
-          expect(normalize(result.stderr)).toMatchSnapshot(`rsmrtk ${argv.join(" ")} --help`)
+          expect(normalize(result.stderr)).toMatchSnapshot(`nami ${argv.join(" ")} --help`)
         }
         if (failures.length > 0) {
           throw new Error(`Help text failed for:\n  ${failures.join("\n  ")}`)

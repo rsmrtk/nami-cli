@@ -1,5 +1,5 @@
-import { TuiConfig } from "@rsmrtk/tui/config"
-import { isRecord } from "@rsmrtk/tui/util/record"
+import { TuiConfig } from "@nami/tui/config"
+import { isRecord } from "@nami/tui/util/record"
 import { Filesystem } from "@/util/filesystem"
 import { Schema } from "effect"
 

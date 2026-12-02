@@ -1,4 +1,4 @@
-import type { Message, Part } from "@rsmrtk/sdk/v2/client"
+import type { Message, Part } from "@nami/sdk/v2/client"
 
 export type SessionContextBreakdownKey = "system" | "user" | "assistant" | "tool" | "other"
 

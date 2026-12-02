@@ -1,4 +1,4 @@
-import { createSimpleContext } from "@rsmrtk/ui/context"
+import { createSimpleContext } from "@nami/ui/context"
 import { translate, type Key } from "../i18n"
 import { useLanguage } from "./language"
 

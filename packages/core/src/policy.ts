@@ -20,7 +20,7 @@ export interface Interface {
   readonly hasStatements: () => boolean
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/v2/Policy") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/v2/Policy") {}
 
 const layer = Layer.effect(
   Service,

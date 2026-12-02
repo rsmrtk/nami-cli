@@ -35,13 +35,13 @@ function resourceAttributes() {
 
 export function resource(): { serviceName: string; serviceVersion: string; attributes: Record<string, string> } {
   return {
-    serviceName: "rsmrtk",
+    serviceName: "nami",
     serviceVersion: InstallationVersion,
     attributes: {
       ...resourceAttributes(),
       "deployment.environment.name": InstallationChannel,
-      "rsmrtk.client": Flag.RSMRTK_CLIENT,
-      "rsmrtk.run": runID,
+      "nami.client": Flag.NAMI_CLIENT,
+      "nami.run": runID,
       "service.instance.id": runID,
     },
   }

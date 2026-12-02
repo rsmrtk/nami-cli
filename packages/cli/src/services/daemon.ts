@@ -1,7 +1,7 @@
-import { Global } from "@rsmrtk/core/global"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
-import { createRsmrtkClient } from "@rsmrtk/sdk/v2/client"
-import { ServerAuth } from "@rsmrtk/server/auth"
+import { Global } from "@nami/core/global"
+import { InstallationVersion } from "@nami/core/installation/version"
+import { createNamiClient } from "@nami/sdk/v2/client"
+import { ServerAuth } from "@nami/server/auth"
 import { Context, Effect, FileSystem, Layer, Option, Schedule, Schema, Scope } from "effect"
 import { HttpServer } from "effect/unstable/http"
 import { randomBytes, randomUUID } from "crypto"
@@ -9,7 +9,7 @@ import { spawn } from "node:child_process"
 import path from "path"
 
 export interface Interface {
-  readonly client: () => Effect.Effect<ReturnType<typeof createRsmrtkClient>, unknown>
+  readonly client: () => Effect.Effect<ReturnType<typeof createNamiClient>, unknown>
   readonly transport: () => Effect.Effect<{ url: string; headers: RequestInit["headers"] }, unknown>
   readonly start: () => Effect.Effect<string, Error>
   readonly status: () => Effect.Effect<string | undefined>
@@ -18,7 +18,7 @@ export interface Interface {
   readonly register: (address: HttpServer.Address) => Effect.Effect<void, unknown, Scope.Scope>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/cli/Daemon") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/cli/Daemon") {}
 
 const Registration = Schema.Struct({
   id: Schema.optional(Schema.String),
@@ -60,7 +60,7 @@ export const layer = Layer.effect(
     })
 
     const createClient = Effect.fnUntraced(function* (url: string) {
-      return createRsmrtkClient({ baseUrl: url, headers: ServerAuth.headers({ password: yield* password() }) })
+      return createNamiClient({ baseUrl: url, headers: ServerAuth.headers({ password: yield* password() }) })
     })
 
     const healthy = Effect.fnUntraced(function* () {
@@ -140,7 +140,7 @@ export const layer = Layer.effect(
 
     const client = Effect.fn("cli.daemon.client")(function* () {
       const connection = yield* transport()
-      return createRsmrtkClient({ baseUrl: connection.url, headers: connection.headers })
+      return createNamiClient({ baseUrl: connection.url, headers: connection.headers })
     })
 
     const status = Effect.fn("cli.daemon.status")(function* () {

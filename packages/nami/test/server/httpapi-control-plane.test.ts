@@ -3,9 +3,9 @@ import { describe, expect } from "bun:test"
 import { Context, Effect, Layer, Option, Ref } from "effect"
 import { HttpBody, HttpClient, HttpClientRequest, HttpRouter } from "effect/unstable/http"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
-import { MoveSession } from "@rsmrtk/core/control-plane/move-session"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SessionV2 } from "@rsmrtk/core/session"
+import { MoveSession } from "@nami/core/control-plane/move-session"
+import { AbsolutePath } from "@nami/core/schema"
+import { SessionV2 } from "@nami/core/session"
 import { Auth } from "../../src/auth"
 import { Config } from "../../src/config/config"
 import { Installation } from "../../src/installation"
@@ -44,7 +44,7 @@ const apiLayer = HttpRouter.serve(
       moveSession: (value) => Ref.set(called, value),
     }),
   ),
-  Layer.provide(ServerAuth.Config.configLayer({ password: Option.none(), username: "rsmrtk" })),
+  Layer.provide(ServerAuth.Config.configLayer({ password: Option.none(), username: "nami" })),
 )
 const it = testEffect(apiLayer)
 

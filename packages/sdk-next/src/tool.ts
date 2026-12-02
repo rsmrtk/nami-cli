@@ -1,2 +1,2 @@
-export { Failure, RegistrationError, make } from "@rsmrtk/core/tool/tool"
-export type { AnyTool, Content, Context, Definition } from "@rsmrtk/core/tool/tool"
+export { Failure, RegistrationError, make } from "@nami/core/tool/tool"
+export type { AnyTool, Content, Context, Definition } from "@nami/core/tool/tool"

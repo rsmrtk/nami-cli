@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { FSUtil } from "@nami/core/fs-util"
 import { Effect, Layer } from "effect"
 import path from "path"
 import { resetDatabase } from "../fixture/db"
@@ -106,10 +106,10 @@ function requestCallback(input: { providerID: string; method: number; headers: H
 function writeProviderAuthPlugin(dir: string) {
   return Effect.gen(function* () {
     const fs = yield* FSUtil.Service
-    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".rsmrtk")))
+    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".nami")))
 
     yield* fs.writeWithDirs(
-      path.join(dir, ".rsmrtk", "plugin", "provider-oauth-parity.ts"),
+      path.join(dir, ".nami", "plugin", "provider-oauth-parity.ts"),
       [
         "export default {",
         '  id: "test.provider-oauth-parity",',
@@ -141,10 +141,10 @@ function writeProviderAuthPlugin(dir: string) {
 function writeProviderAuthValidationPlugin(dir: string) {
   return Effect.gen(function* () {
     const fs = yield* FSUtil.Service
-    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".rsmrtk")))
+    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".nami")))
 
     yield* fs.writeWithDirs(
-      path.join(dir, ".rsmrtk", "plugin", "provider-oauth-validation.ts"),
+      path.join(dir, ".nami", "plugin", "provider-oauth-validation.ts"),
       [
         "export default {",
         '  id: "test.provider-oauth-validation",',
@@ -183,10 +183,10 @@ function writeProviderAuthValidationPlugin(dir: string) {
 function writeFunctionOptionsPlugin(dir: string) {
   return Effect.gen(function* () {
     const fs = yield* FSUtil.Service
-    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".rsmrtk")))
+    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".nami")))
 
     yield* fs.writeWithDirs(
-      path.join(dir, ".rsmrtk", "plugin", "provider-function-options.ts"),
+      path.join(dir, ".nami", "plugin", "provider-function-options.ts"),
       [
         "export default {",
         '  id: "test.provider-function-options",',
@@ -215,10 +215,10 @@ function writeFunctionOptionsPlugin(dir: string) {
 function writeProviderModelsMutationPlugin(dir: string) {
   return Effect.gen(function* () {
     const fs = yield* FSUtil.Service
-    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".rsmrtk")))
+    yield* Effect.promise(() => markPluginDependenciesReady(path.join(dir, ".nami")))
 
     yield* fs.writeWithDirs(
-      path.join(dir, ".rsmrtk", "plugin", "provider-models-mutation.ts"),
+      path.join(dir, ".nami", "plugin", "provider-models-mutation.ts"),
       [
         "export default {",
         '  id: "test.provider-models-mutation",',
@@ -266,7 +266,7 @@ describe("provider HttpApi", () => {
     Effect.gen(function* () {
       const directory = (yield* TestInstance).directory
       const response = yield* request("/api/provider/missing", {
-        headers: { "x-rsmrtk-directory": directory },
+        headers: { "x-nami-directory": directory },
       })
 
       expect(response.status).toBe(404)
@@ -283,7 +283,7 @@ describe("provider HttpApi", () => {
     "serves OAuth authorize response shapes",
     Effect.gen(function* () {
       const directory = (yield* TestInstance).directory
-      const headers = { "x-rsmrtk-directory": directory, "content-type": "application/json" }
+      const headers = { "x-nami-directory": directory, "content-type": "application/json" }
       const api = yield* requestAuthorize({
         providerID,
         method: 0,
@@ -318,7 +318,7 @@ describe("provider HttpApi", () => {
         providerID: "test-oauth-validation",
         method: 0,
         inputs: { token: "nope" },
-        headers: { "x-rsmrtk-directory": directory, "content-type": "application/json" },
+        headers: { "x-nami-directory": directory, "content-type": "application/json" },
       })
 
       expect(response.status).toBe(400)
@@ -338,7 +338,7 @@ describe("provider HttpApi", () => {
       const response = yield* requestCallback({
         providerID,
         method: 0,
-        headers: { "x-rsmrtk-directory": directory, "content-type": "application/json" },
+        headers: { "x-nami-directory": directory, "content-type": "application/json" },
       })
 
       expect(response.status).toBe(400)
@@ -356,12 +356,12 @@ describe("provider HttpApi", () => {
     Effect.gen(function* () {
       const directory = (yield* TestInstance).directory
       yield* setEnvScoped(
-        "RSMRTK_AUTH_CONTENT",
+        "NAMI_AUTH_CONTENT",
         JSON.stringify({
           google: { type: "oauth", refresh: "dummy", access: "dummy", expires: 9999999999999 },
         }),
       )
-      const headers = { "x-rsmrtk-directory": directory }
+      const headers = { "x-nami-directory": directory }
       const providerResponse = yield* request("/provider", { headers })
       const configResponse = yield* request("/config/providers", { headers })
 
@@ -383,7 +383,7 @@ describe("provider HttpApi", () => {
     Effect.gen(function* () {
       const directory = (yield* TestInstance).directory
 
-      const headers = { "x-rsmrtk-directory": directory }
+      const headers = { "x-nami-directory": directory }
       const providerResponse = yield* request("/provider", { headers })
       const configResponse = yield* request("/config/providers", { headers })
 

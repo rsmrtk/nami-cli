@@ -1,4 +1,4 @@
-import { Binary } from "@rsmrtk/core/util/binary"
+import { Binary } from "@nami/core/util/binary"
 import { produce, reconcile, type SetStoreFunction, type Store } from "solid-js/store"
 import type {
   Message,
@@ -9,8 +9,8 @@ import type {
   Session,
   SessionStatus,
   Todo,
-} from "@rsmrtk/sdk/v2/client"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
+} from "@nami/sdk/v2/client"
+import type { FileDiffInfo } from "@nami/client/promise"
 import type { State, VcsCache } from "./types"
 import { trimSessions } from "./session-trim"
 import { dropSessionCaches } from "./session-cache"

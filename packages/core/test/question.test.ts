@@ -1,10 +1,10 @@
 import { describe, expect } from "bun:test"
 import { Context, Deferred, Effect, Exit, Fiber, Layer, Scope } from "effect"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { EventV2 } from "@rsmrtk/core/event"
-import { QuestionV2 } from "@rsmrtk/core/question"
-import { SessionV2 } from "@rsmrtk/core/session"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { EventV2 } from "@nami/core/event"
+import { QuestionV2 } from "@nami/core/question"
+import { SessionV2 } from "@nami/core/session"
 import { testEffect } from "./lib/effect"
 
 const questions = AppNodeBuilder.build(LayerNode.group([EventV2.node, QuestionV2.node]))

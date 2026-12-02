@@ -1,19 +1,19 @@
 interface ImportMetaEnv {
-  readonly RSMRTK_CHANNEL: string
+  readonly NAMI_CHANNEL: string
 }
 
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
 
-declare module "virtual:rsmrtk-server" {
+declare module "virtual:nami-server" {
   export namespace Server {
-    export const listen: typeof import("../../../rsmrtk/dist/types/src/node").Server.listen
-    export type Listener = import("../../../rsmrtk/dist/types/src/node").Server.Listener
+    export const listen: typeof import("../../../nami/dist/types/src/node").Server.listen
+    export type Listener = import("../../../nami/dist/types/src/node").Server.Listener
   }
   export namespace Config {
-    export const get: typeof import("../../../rsmrtk/dist/types/src/node").Config.get
-    export type Info = import("../../../rsmrtk/dist/types/src/node").Config.Info
+    export const get: typeof import("../../../nami/dist/types/src/node").Config.get
+    export type Info = import("../../../nami/dist/types/src/node").Config.Info
   }
-  export const bootstrap: typeof import("../../../rsmrtk/dist/types/src/node").bootstrap
+  export const bootstrap: typeof import("../../../nami/dist/types/src/node").bootstrap
 }

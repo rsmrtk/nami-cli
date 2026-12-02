@@ -9,17 +9,17 @@ import type {
   TuiAttentionSoundName,
   TuiAttentionSoundPack,
   TuiAttentionSoundPackInfo,
-} from "@rsmrtk/plugin/tui"
+} from "@nami/plugin/tui"
 import { AttentionSoundName, type TuiConfig } from "./config"
 import { Schema } from "effect"
 import stripAnsi from "strip-ansi"
 import * as TuiAudio from "./audio"
-import defaultSoundPath from "@rsmrtk/ui/audio/bip-bop-01.mp3" with { type: "file" }
-import questionSoundPath from "@rsmrtk/ui/audio/bip-bop-03.mp3" with { type: "file" }
-import permissionSoundPath from "@rsmrtk/ui/audio/staplebops-06.mp3" with { type: "file" }
-import errorSoundPath from "@rsmrtk/ui/audio/nope-03.mp3" with { type: "file" }
-import doneSoundPath from "@rsmrtk/ui/audio/bip-bop-01.mp3" with { type: "file" }
-import subagentDoneSoundPath from "@rsmrtk/ui/audio/yup-01.mp3" with { type: "file" }
+import defaultSoundPath from "@nami/ui/audio/bip-bop-01.mp3" with { type: "file" }
+import questionSoundPath from "@nami/ui/audio/bip-bop-03.mp3" with { type: "file" }
+import permissionSoundPath from "@nami/ui/audio/staplebops-06.mp3" with { type: "file" }
+import errorSoundPath from "@nami/ui/audio/nope-03.mp3" with { type: "file" }
+import doneSoundPath from "@nami/ui/audio/bip-bop-01.mp3" with { type: "file" }
+import subagentDoneSoundPath from "@nami/ui/audio/yup-01.mp3" with { type: "file" }
 
 type FocusState = "unknown" | "focused" | "blurred"
 
@@ -38,14 +38,14 @@ type TuiAttentionHost = TuiAttention & {
   dispose(): void
 }
 
-const DEFAULT_TITLE = "rsmrtk"
-const DEFAULT_PACK_ID = "rsmrtk.default"
+const DEFAULT_TITLE = "nami"
+const DEFAULT_PACK_ID = "nami.default"
 const KV_SOUND_PACK = "attention_sound_pack"
 const TITLE_LIMIT = 80
 const MESSAGE_LIMIT = 240
 const BUILTIN_PACK: RegisteredSoundPack = {
   id: DEFAULT_PACK_ID,
-  name: "Rsmrtk Default",
+  name: "Nami Default",
   builtin: true,
   sounds: {
     default: defaultSoundPath,

@@ -1,5 +1,5 @@
-import { useI18n } from "@rsmrtk/ui/context/i18n"
-import { Icon } from "@rsmrtk/ui/v2/icon"
+import { useI18n } from "@nami/ui/context/i18n"
+import { Icon } from "@nami/ui/v2/icon"
 import "./session-review-v2.css"
 
 export function SessionReviewEmptyChangesV2() {

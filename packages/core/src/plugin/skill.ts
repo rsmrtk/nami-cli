@@ -6,9 +6,9 @@ import { define } from "./internal"
 import { Effect } from "effect"
 import { AbsolutePath } from "../schema"
 import { SkillV2 } from "../skill"
-import customizeRsmrtkContent from "./skill/customize-rsmrtk.md" with { type: "text" }
+import customizeNamiContent from "./skill/customize-nami.md" with { type: "text" }
 
-export const CustomizeRsmrtkContent = customizeRsmrtkContent
+export const CustomizeNamiContent = customizeNamiContent
 
 export const Plugin = define({
   id: "skill",
@@ -18,11 +18,11 @@ export const Plugin = define({
         SkillV2.EmbeddedSource.make({
           type: "embedded",
           skill: SkillV2.Info.make({
-            name: "customize-rsmrtk",
+            name: "customize-nami",
             description:
-              "Use ONLY when the user is editing or creating rsmrtk's own configuration: rsmrtk.json, rsmrtk.jsonc, files under .rsmrtk/, or files under ~/.config/rsmrtk/. Also use when creating or fixing rsmrtk agents, subagents, commands, skills, plugins, MCP servers, or permission rules. Do not use for the user's own application code, or for any project that is not configuring rsmrtk itself.",
-            location: AbsolutePath.make("/builtin/customize-rsmrtk.md"),
-            content: CustomizeRsmrtkContent,
+              "Use ONLY when the user is editing or creating nami's own configuration: nami.json, nami.jsonc, files under .nami/, or files under ~/.config/nami/. Also use when creating or fixing nami agents, subagents, commands, skills, plugins, MCP servers, or permission rules. Do not use for the user's own application code, or for any project that is not configuring nami itself.",
+            location: AbsolutePath.make("/builtin/customize-nami.md"),
+            content: CustomizeNamiContent,
           }),
         }),
       )

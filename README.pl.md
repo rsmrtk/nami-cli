@@ -84,14 +84,14 @@ scoop bucket add extras; scoop install extras/nami-desktop
 
 Skrypt instalacyjny stosuje następujący priorytet wyboru ścieżki instalacji:
 
-1. `$RSMRTK_INSTALL_DIR` - Własny katalog instalacji
+1. `$NAMI_INSTALL_DIR` - Własny katalog instalacji
 2. `$XDG_BIN_DIR` - Ścieżka zgodna ze specyfikacją XDG Base Directory
 3. `$HOME/bin` - Standardowy katalog binarny użytkownika (jeśli istnieje lub można go utworzyć)
 4. `$HOME/.nami/bin` - Domyślny fallback
 
 ```bash
 # Przykłady
-RSMRTK_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
+NAMI_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
 XDG_BIN_DIR=$HOME/.local/bin curl -fsSL https://nami.ai/install | bash
 ```
 

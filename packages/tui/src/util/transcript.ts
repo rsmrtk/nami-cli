@@ -1,4 +1,4 @@
-import type { AssistantMessage, Part, Provider, UserMessage } from "@rsmrtk/sdk/v2"
+import type { AssistantMessage, Part, Provider, UserMessage } from "@nami/sdk/v2"
 import { Locale } from "./locale"
 import * as Model from "./model"
 

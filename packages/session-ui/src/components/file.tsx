@@ -1,4 +1,4 @@
-import { sampledChecksum } from "@rsmrtk/core/util/encode"
+import { sampledChecksum } from "@nami/core/util/encode"
 import {
   areFilesEqual,
   areOptionsEqual,

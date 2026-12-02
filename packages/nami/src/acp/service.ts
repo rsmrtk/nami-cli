@@ -29,9 +29,9 @@ import {
   type SetSessionModeRequest,
   type SetSessionModeResponse,
 } from "@agentclientprotocol/sdk"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import type { AssistantMessage, Message, RsmrtkClient, Session, SessionMessageResponse } from "@rsmrtk/sdk/v2"
+import { InstallationVersion } from "@nami/core/installation/version"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import type { AssistantMessage, Message, NamiClient, Session, SessionMessageResponse } from "@nami/sdk/v2"
 import { Context, Effect, Layer, ManagedRuntime } from "effect"
 import * as ACPError from "./error"
 import { buildConfigOptions, DEFAULT_VARIANT_VALUE, parseModelSelection } from "./config-option"
@@ -41,12 +41,12 @@ import { ACPEvent } from "./event"
 import { ACPSession } from "./session"
 import { UsageService } from "./usage"
 import { ACPProfile } from "./profile"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 import { Provider } from "@/provider/provider"
 import type { Command } from "@/command"
 
-export const AuthMethodID = "rsmrtk-login"
+export const AuthMethodID = "nami-login"
 
 export type Error = ACPError.Error
 type ServiceConnection = Pick<AgentSideConnection, "sessionUpdate"> &
@@ -70,10 +70,10 @@ export type Interface = {
   readonly cancel: (input: CancelNotification) => Effect.Effect<void, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ACP/Service") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ACP/Service") {}
 
 export function make(input: {
-  sdk: RsmrtkClient
+  sdk: NamiClient
   connection?: ServiceConnection
   directory?: Directory.Interface
   session?: ACPSession.Interface
@@ -94,17 +94,17 @@ export function make(input: {
   const initialize = Effect.fn("ACP.initialize")(function* (params: InitializeRequest) {
     const started = performance.now()
     const authMethod: AuthMethod = {
-      description: "Run `rsmrtk auth login` in the terminal",
-      name: "Login with rsmrtk",
+      description: "Run `nami auth login` in the terminal",
+      name: "Login with nami",
       id: AuthMethodID,
     }
 
     if (params.clientCapabilities?._meta?.["terminal-auth"] === true) {
       authMethod._meta = {
         "terminal-auth": {
-          command: "rsmrtk",
+          command: "nami",
           args: ["auth", "login"],
-          label: "Rsmrtk Login",
+          label: "Nami Login",
         },
       }
     }
@@ -130,7 +130,7 @@ export function make(input: {
       },
       authMethods: [authMethod],
       agentInfo: {
-        name: "Rsmrtk",
+        name: "Nami",
         version: InstallationVersion,
       },
     }
@@ -598,7 +598,7 @@ function makeSessionService() {
   )
 }
 
-function makeDirectoryService(sdk: RsmrtkClient) {
+function makeDirectoryService(sdk: NamiClient) {
   return ManagedRuntime.make(
     AppNodeBuilder.build(Directory.node, [
       [
@@ -614,7 +614,7 @@ function makeDirectoryService(sdk: RsmrtkClient) {
   ).runSync(Directory.Service.use((service) => Effect.succeed(service)))
 }
 
-function makeUsageService(sdk: RsmrtkClient) {
+function makeUsageService(sdk: NamiClient) {
   const limits = new Map<string, Promise<number | undefined>>()
   const contextLimit: UsageService.Interface["contextLimit"] = Effect.fn("ACP.promptUsage.contextLimit")(
     function* (params) {
@@ -740,7 +740,7 @@ function profiledRequest<T>(name: string, fn: () => Promise<T | SdkResponse<T>>,
   return request(() => ACPProfile.measure(name, fn), service)
 }
 
-async function loadDirectorySnapshot(sdk: RsmrtkClient, directory: string) {
+async function loadDirectorySnapshot(sdk: NamiClient, directory: string) {
   return ACPProfile.measure("acp.directory.load", async () => {
     const [providersResponse, agentsResponse, commandsResponse, skillsResponse, configResponse] = await Promise.all([
       ACPProfile.measure("acp.directory.provider.list", () =>
@@ -805,11 +805,11 @@ function defaultModelFromConfig(
   if (configured && providers[configured.providerID]?.models[configured.modelID]) return configured
 
   // First-session ACP startup must not scan historical sessions just to infer
-  // a default. Configured model, rsmrtk provider, then sorted best model keep
+  // a default. Configured model, nami provider, then sorted best model keep
   // the protocol response deterministic without extra session/message reads.
-  const rsmrtkProvider = providers[ProviderV2.ID.make("rsmrtk")]
-  const rsmrtkModel = rsmrtkProvider ? Provider.sort(Object.values(rsmrtkProvider.models))[0] : undefined
-  if (rsmrtkProvider && rsmrtkModel) return { providerID: rsmrtkProvider.id, modelID: rsmrtkModel.id }
+  const namiProvider = providers[ProviderV2.ID.make("nami")]
+  const namiModel = namiProvider ? Provider.sort(Object.values(namiProvider.models))[0] : undefined
+  if (namiProvider && namiModel) return { providerID: namiProvider.id, modelID: namiModel.id }
 
   const best = Provider.sort(Object.values(providers).flatMap((provider) => Object.values(provider.models)))[0]
   if (best) return { providerID: best.providerID, modelID: best.id }
@@ -889,12 +889,12 @@ const promptResponse = Effect.fn("ACP.promptResponse")(function* (
 
 function promptErrorMessage(error: AssistantError) {
   if ("message" in error.data && typeof error.data.message === "string") return error.data.message
-  return "Rsmrtk prompt failed"
+  return "Nami prompt failed"
 }
 
 function sendUsageUpdate(
   usage: UsageService.Interface | undefined,
-  sdk: RsmrtkClient,
+  sdk: NamiClient,
   connection: ServiceConnection | undefined,
   sessionID: string,
   directory: string,
@@ -1008,7 +1008,7 @@ function sendAvailableCommands(
 }
 
 function registerMcpServers(
-  sdk: RsmrtkClient,
+  sdk: NamiClient,
   registered: Map<string, Set<string>>,
   directory: string,
   sessionId: string,
@@ -1188,7 +1188,7 @@ function fromUnknownError(error: unknown, service?: string): Error {
   if (isAuthRequired(error)) {
     return new ACPError.AuthRequiredError({ providerId: findProviderID(error) })
   }
-  return new ACPError.ServiceFailureError({ safeMessage: "Rsmrtk service failure", service })
+  return new ACPError.ServiceFailureError({ safeMessage: "Nami service failure", service })
 }
 
 function isACPError(error: unknown): error is Error {

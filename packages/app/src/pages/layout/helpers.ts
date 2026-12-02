@@ -1,5 +1,5 @@
-import { getFilename } from "@rsmrtk/core/util/path"
-import { type Session } from "@rsmrtk/sdk/v2/client"
+import { getFilename } from "@nami/core/util/path"
+import { type Session } from "@nami/sdk/v2/client"
 import { pathKey } from "@/utils/path-key"
 import type { ServerConnection } from "@/context/server"
 import type { HomeProjectSelection } from "@/context/layout"
@@ -84,10 +84,10 @@ export function homeSessionServerStatus(active: boolean, status: () => { working
   return status()
 }
 
-const RSMRTK_PROJECT_ID = "4b0ea68d7af9a6031a7ffda7ad66e0cb83315750"
+const NAMI_PROJECT_ID = "4b0ea68d7af9a6031a7ffda7ad66e0cb83315750"
 
 export function getProjectAvatarSource(id?: string, icon?: { color?: string; url?: string; override?: string }) {
-  if (id === RSMRTK_PROJECT_ID) return "https://nami.ai/favicon.svg"
+  if (id === NAMI_PROJECT_ID) return "https://nami.ai/favicon.svg"
   if (icon?.override) return icon.override
   if (icon?.color) return undefined
   return icon?.url

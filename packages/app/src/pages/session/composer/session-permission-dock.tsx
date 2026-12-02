@@ -1,8 +1,8 @@
 import { For, Show } from "solid-js"
-import type { PermissionRequest } from "@rsmrtk/sdk/v2"
-import { Button } from "@rsmrtk/ui/button"
-import { DockPrompt } from "@rsmrtk/session-ui/dock-prompt"
-import { Icon } from "@rsmrtk/ui/icon"
+import type { PermissionRequest } from "@nami/sdk/v2"
+import { Button } from "@nami/ui/button"
+import { DockPrompt } from "@nami/session-ui/dock-prompt"
+import { Icon } from "@nami/ui/icon"
 import { useLanguage } from "@/context/language"
 
 export function SessionPermissionDock(props: {

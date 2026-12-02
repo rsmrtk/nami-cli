@@ -1,21 +1,21 @@
-import { Database } from "@rsmrtk/core/database/database"
-import { LocationServiceMap } from "@rsmrtk/core/location-services"
-import { Location } from "@rsmrtk/core/location"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { SessionTable } from "@rsmrtk/core/session/sql"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { Database } from "@nami/core/database/database"
+import { LocationServiceMap } from "@nami/core/location-services"
+import { Location } from "@nami/core/location"
+import { AbsolutePath } from "@nami/core/schema"
+import { SessionV2 } from "@nami/core/session"
+import { SessionTable } from "@nami/core/session/sql"
+import { WorkspaceV2 } from "@nami/core/workspace"
 import { eq } from "drizzle-orm"
 import { Effect, Layer, Schema } from "effect"
 import { HttpRouter } from "effect/unstable/http"
 import { HttpApiMiddleware } from "effect/unstable/httpapi"
-import { InvalidRequestError, SessionNotFoundError } from "@rsmrtk/protocol/errors"
+import { InvalidRequestError, SessionNotFoundError } from "@nami/protocol/errors"
 import type { LocationServices } from "../location"
 
 export class SessionLocationMiddleware extends HttpApiMiddleware.Service<
   SessionLocationMiddleware,
   { provides: LocationServices }
->()("@rsmrtk/HttpApiSessionLocation", {
+>()("@nami/HttpApiSessionLocation", {
   error: [InvalidRequestError, SessionNotFoundError],
 }) {}
 

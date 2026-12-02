@@ -1,6 +1,6 @@
 import { Filesystem } from "@/util/filesystem"
-import { FrontmatterError } from "@rsmrtk/core/v1/config/error"
-import { ConfigMarkdown as ConfigMarkdownCore } from "@rsmrtk/core/config/markdown"
+import { FrontmatterError } from "@nami/core/v1/config/error"
+import { ConfigMarkdown as ConfigMarkdownCore } from "@nami/core/config/markdown"
 
 export const FILE_REGEX = /(?<![\w`])@(\.?[^\s`,.]*(?:\.[^\s`,.]+)*)/g
 export const SHELL_REGEX = /!`([^`]+)`/g

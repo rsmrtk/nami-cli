@@ -16,8 +16,8 @@ export const LLMGatewayPlugin = define({
           if (!(yield* integrations.get(Integration.ID.make(item.provider.id)))) continue
           evt.provider.update(item.provider.id, (provider) => {
             provider.request.headers["HTTP-Referer"] = "https://nami.ai/"
-            provider.request.headers["X-Title"] = "rsmrtk"
-            provider.request.headers["X-Source"] = "rsmrtk"
+            provider.request.headers["X-Title"] = "nami"
+            provider.request.headers["X-Source"] = "nami"
           })
         }
       }),

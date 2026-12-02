@@ -1,5 +1,5 @@
 /// <reference path="../env.d.ts" />
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 
 const TEAM = {
   tui: ["kommander", "simonklee"],

@@ -18,7 +18,7 @@ nami web
 `127.0.0.1`의 로컬 서버를 랜덤 사용 가능한 포트로 시작하고 기본 브라우저에서 nami를 자동으로 엽니다.
 
 :::caution
-`RSMRTK_SERVER_PASSWORD`가 설정되지 않은 경우 서버가 중단되지 않습니다. 이것은 로컬 사용을위한 괜찮지만 네트워크 액세스를 설정해야합니다.
+`NAMI_SERVER_PASSWORD`가 설정되지 않은 경우 서버가 중단되지 않습니다. 이것은 로컬 사용을위한 괜찮지만 네트워크 액세스를 설정해야합니다.
 :::
 
 :::tip[Windows 사용자]
@@ -80,13 +80,13 @@ nami web --cors https://example.com
 
 ### 인증
 
-액세스를 보호하려면 `RSMRTK_SERVER_PASSWORD` 환경 변수를 사용하여 암호를 설정하십시오.
+액세스를 보호하려면 `NAMI_SERVER_PASSWORD` 환경 변수를 사용하여 암호를 설정하십시오.
 
 ```bash
-RSMRTK_SERVER_PASSWORD=secret nami web
+NAMI_SERVER_PASSWORD=secret nami web
 ```
 
-`nami`에 대한 사용자의 기본값은 `RSMRTK_SERVER_USERNAME`로 변경할 수 있습니다.
+`nami`에 대한 사용자의 기본값은 `NAMI_SERVER_USERNAME`로 변경할 수 있습니다.
 
 ---
 

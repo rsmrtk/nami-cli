@@ -18,21 +18,21 @@ if (!semver.satisfies(process.versions.bun, expectedBunVersionRange)) {
 }
 
 const env = {
-  RSMRTK_CHANNEL: process.env["RSMRTK_CHANNEL"],
-  RSMRTK_BUMP: process.env["RSMRTK_BUMP"],
-  RSMRTK_VERSION: process.env["RSMRTK_VERSION"],
-  RSMRTK_RELEASE: process.env["RSMRTK_RELEASE"],
+  NAMI_CHANNEL: process.env["NAMI_CHANNEL"],
+  NAMI_BUMP: process.env["NAMI_BUMP"],
+  NAMI_VERSION: process.env["NAMI_VERSION"],
+  NAMI_RELEASE: process.env["NAMI_RELEASE"],
 }
 const CHANNEL = await (async () => {
-  if (env.RSMRTK_CHANNEL) return env.RSMRTK_CHANNEL
-  if (env.RSMRTK_BUMP) return "latest"
-  if (env.RSMRTK_VERSION && !env.RSMRTK_VERSION.startsWith("0.0.0-")) return "latest"
+  if (env.NAMI_CHANNEL) return env.NAMI_CHANNEL
+  if (env.NAMI_BUMP) return "latest"
+  if (env.NAMI_VERSION && !env.NAMI_VERSION.startsWith("0.0.0-")) return "latest"
   return await $`git branch --show-current`.text().then((x) => x.trim())
 })()
 const IS_PREVIEW = CHANNEL !== "latest"
 
 const VERSION = await (async () => {
-  if (env.RSMRTK_VERSION) return env.RSMRTK_VERSION
+  if (env.NAMI_VERSION) return env.NAMI_VERSION
   if (IS_PREVIEW) return `0.0.0-${CHANNEL}-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")}`
   const version = await fetch("https://registry.npmjs.org/nami-ai/latest")
     .then((res) => {
@@ -41,13 +41,13 @@ const VERSION = await (async () => {
     })
     .then((data: any) => data.version)
   const [major, minor, patch] = version.split(".").map((x: string) => Number(x) || 0)
-  const t = env.RSMRTK_BUMP?.toLowerCase()
+  const t = env.NAMI_BUMP?.toLowerCase()
   if (t === "major") return `${major + 1}.0.0`
   if (t === "minor") return `${major}.${minor + 1}.0`
   return `${major}.${minor}.${patch + 1}`
 })()
 
-const bot = ["actions-user", "rsmrtk", "rsmrtk-agent[bot]"]
+const bot = ["actions-user", "nami", "nami-agent[bot]"]
 const teamPath = path.resolve(import.meta.dir, "../../../.github/TEAM_MEMBERS")
 const team = [
   ...(await Bun.file(teamPath)
@@ -68,10 +68,10 @@ export const Script = {
     return IS_PREVIEW
   },
   get release(): boolean {
-    return !!env.RSMRTK_RELEASE
+    return !!env.NAMI_RELEASE
   },
   get team() {
     return team
   },
 }
-console.log(`rsmrtk script`, JSON.stringify(Script, null, 2))
+console.log(`nami script`, JSON.stringify(Script, null, 2))

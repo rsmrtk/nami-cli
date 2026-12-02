@@ -275,7 +275,7 @@ describe("tool parameters", () => {
 
   describe("websearch", () => {
     test("accepts query", () => {
-      expect(parse(WebSearch, { query: "rsmrtk" }).query).toBe("rsmrtk")
+      expect(parse(WebSearch, { query: "nami" }).query).toBe("nami")
     })
   })
 

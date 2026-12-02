@@ -11,9 +11,9 @@ import {
   type AcpClient,
 } from "./acp-test-client"
 
-export function createAcpClient(input: Pick<CliFixture, "rsmrtk">, env?: Record<string, string>) {
+export function createAcpClient(input: Pick<CliFixture, "nami">, env?: Record<string, string>) {
   return Effect.gen(function* () {
-    return createJsonRpcAcpClient(yield* input.rsmrtk.acp(env ? { env } : undefined))
+    return createJsonRpcAcpClient(yield* input.nami.acp(env ? { env } : undefined))
   })
 }
 
@@ -23,7 +23,7 @@ export function initialize(acp: AcpClient) {
       yield* acp.request<InitializeResponse>("initialize", {
         protocolVersion: 1,
         clientCapabilities: { _meta: { "terminal-auth": true } },
-        clientInfo: { name: "rsmrtk-local-acp", version: "0.1.0" },
+        clientInfo: { name: "nami-local-acp", version: "0.1.0" },
       }),
     )
   })

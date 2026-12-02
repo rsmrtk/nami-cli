@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import type { retry } from "@rsmrtk/core/util/retry"
-import type { NamiEvent, SessionApi } from "@rsmrtk/client/promise"
-import type { Message, RsmrtkClient, Part, Session } from "@rsmrtk/sdk/v2/client"
+import type { retry } from "@nami/core/util/retry"
+import type { NamiEvent, SessionApi } from "@nami/client/promise"
+import type { Message, NamiClient, Part, Session } from "@nami/sdk/v2/client"
 import { createServerSession } from "./server-session"
 import type { ServerApi } from "@/utils/server"
 
@@ -85,7 +85,7 @@ function messageClient(...responses: Array<MessageResponse | Promise<MessageResp
         return responses[index++]
       },
     },
-  } as unknown as RsmrtkClient
+  } as unknown as NamiClient
   return Object.assign(client, {
     requests,
     requested(count: number) {
@@ -118,7 +118,7 @@ function rootMessageClient(
         return roots[rootIndex++]
       },
     },
-  } as unknown as RsmrtkClient
+  } as unknown as NamiClient
   return Object.assign(client, {
     requests,
     rootRequests,
@@ -157,7 +157,7 @@ function setup(sessions: Record<string, Session>) {
       diff: async () => ({ data: [] }),
       todo: async () => ({ data: [] }),
     },
-  } as unknown as RsmrtkClient
+  } as unknown as NamiClient
   return { get, messages, store: createServerSession(client) }
 }
 
@@ -250,7 +250,7 @@ describe("server session", () => {
           throw new Error("legacy message endpoint called")
         },
       },
-    } as unknown as RsmrtkClient
+    } as unknown as NamiClient
     const messageApi = {
       list: async (input: unknown) => {
         requests.push(input)
@@ -293,7 +293,7 @@ describe("server session", () => {
         return pages.shift()!
       },
     } as unknown as MessageApi
-    const store = createServerSession({} as RsmrtkClient, {} as SessionApi, messageApi)
+    const store = createServerSession({} as NamiClient, {} as SessionApi, messageApi)
     store.remember(session("root"))
 
     await store.sync("root")

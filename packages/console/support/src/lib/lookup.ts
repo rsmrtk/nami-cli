@@ -1,8 +1,8 @@
 "use server"
 
-import { Database, and, eq, isNull, sql } from "@rsmrtk/console-core/drizzle/index.js"
-import { AuthTable } from "@rsmrtk/console-core/schema/auth.sql.js"
-import { UserTable } from "@rsmrtk/console-core/schema/user.sql.js"
+import { Database, and, eq, isNull, sql } from "@nami/console-core/drizzle/index.js"
+import { AuthTable } from "@nami/console-core/schema/auth.sql.js"
+import { UserTable } from "@nami/console-core/schema/user.sql.js"
 import {
   BillingTable,
   PaymentTable,
@@ -10,15 +10,15 @@ import {
   BlackPlans,
   UsageTable,
   LiteTable,
-} from "@rsmrtk/console-core/schema/billing.sql.js"
-import { WorkspaceTable } from "@rsmrtk/console-core/schema/workspace.sql.js"
-import { KeyTable } from "@rsmrtk/console-core/schema/key.sql.js"
-import { ModelTable } from "@rsmrtk/console-core/schema/model.sql.js"
-import { BlackData } from "@rsmrtk/console-core/black.js"
-import { LiteData } from "@rsmrtk/console-core/lite.js"
-import { Subscription } from "@rsmrtk/console-core/subscription.js"
-import { centsToMicroCents } from "@rsmrtk/console-core/util/price.js"
-import { getWeekBounds } from "@rsmrtk/console-core/util/date.js"
+} from "@nami/console-core/schema/billing.sql.js"
+import { WorkspaceTable } from "@nami/console-core/schema/workspace.sql.js"
+import { KeyTable } from "@nami/console-core/schema/key.sql.js"
+import { ModelTable } from "@nami/console-core/schema/model.sql.js"
+import { BlackData } from "@nami/console-core/black.js"
+import { LiteData } from "@nami/console-core/lite.js"
+import { Subscription } from "@nami/console-core/subscription.js"
+import { centsToMicroCents } from "@nami/console-core/util/price.js"
+import { getWeekBounds } from "@nami/console-core/util/date.js"
 
 export type LookupResult = {
   identifier: string

@@ -1,12 +1,12 @@
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { Integration } from "@rsmrtk/core/integration"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { PluginHost } from "@rsmrtk/core/plugin/host"
-import { ProviderPlugins } from "@rsmrtk/core/plugin/provider"
-import { LLMGatewayPlugin } from "@rsmrtk/core/plugin/provider/llmgateway"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { Catalog } from "@nami/core/catalog"
+import { Integration } from "@nami/core/integration"
+import { PluginV2 } from "@nami/core/plugin"
+import { PluginHost } from "@nami/core/plugin/host"
+import { ProviderPlugins } from "@nami/core/plugin/provider"
+import { LLMGatewayPlugin } from "@nami/core/plugin/provider/llmgateway"
+import { ProviderV2 } from "@nami/core/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
 
@@ -47,8 +47,8 @@ describe("LLMGatewayPlugin", () => {
       expect((yield* catalog.provider.get(ProviderV2.ID.make("llmgateway")))?.request.headers).toEqual({
         Existing: "value",
         "HTTP-Referer": "https://nami.ai/",
-        "X-Title": "rsmrtk",
-        "X-Source": "rsmrtk",
+        "X-Title": "nami",
+        "X-Source": "nami",
       })
       expect((yield* catalog.provider.get(ProviderV2.ID.openrouter))?.request.headers).toEqual({})
     }),

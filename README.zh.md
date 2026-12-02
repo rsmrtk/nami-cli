@@ -84,14 +84,14 @@ scoop bucket add extras; scoop install extras/nami-desktop
 
 安装脚本按照以下优先级决定安装路径：
 
-1. `$RSMRTK_INSTALL_DIR` - 自定义安装目录
+1. `$NAMI_INSTALL_DIR` - 自定义安装目录
 2. `$XDG_BIN_DIR` - 符合 XDG 基础目录规范的路径
 3. `$HOME/bin` - 如果存在或可创建的用户二进制目录
 4. `$HOME/.nami/bin` - 默认备用路径
 
 ```bash
 # 示例
-RSMRTK_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
+NAMI_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
 XDG_BIN_DIR=$HOME/.local/bin curl -fsSL https://nami.ai/install | bash
 ```
 

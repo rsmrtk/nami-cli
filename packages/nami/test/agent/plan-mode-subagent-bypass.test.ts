@@ -1,5 +1,5 @@
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { PermissionV1 } from "@nami/core/v1/permission"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { expect } from "bun:test"
 import { Effect } from "effect"
 import { Agent } from "../../src/agent/agent"

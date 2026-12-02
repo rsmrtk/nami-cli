@@ -1,7 +1,7 @@
 import type { APIEvent } from "@solidjs/start/server"
-import { Quota } from "@rsmrtk/console-core/quota.js"
-import { safeEqual } from "@rsmrtk/console-core/util/crypto.js"
-import { Resource } from "@rsmrtk/console-resource"
+import { Quota } from "@nami/console-core/quota.js"
+import { safeEqual } from "@nami/console-core/util/crypto.js"
+import { Resource } from "@nami/console-resource"
 import z from "zod"
 
 const Body = z.object({

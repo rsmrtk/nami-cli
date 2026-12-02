@@ -1,9 +1,9 @@
 import { Component, For, Match, Show, Switch } from "solid-js"
-import { FileIcon } from "@rsmrtk/ui/file-icon"
-import { Icon } from "@rsmrtk/ui/icon"
-import { Tag } from "@rsmrtk/ui/v2/badge-v2"
-import { KeybindV2 } from "@rsmrtk/ui/v2/keybind-v2"
-import { getDirectory, getFilename } from "@rsmrtk/core/util/path"
+import { FileIcon } from "@nami/ui/file-icon"
+import { Icon } from "@nami/ui/icon"
+import { Tag } from "@nami/ui/v2/badge-v2"
+import { KeybindV2 } from "@nami/ui/v2/keybind-v2"
+import { getDirectory, getFilename } from "@nami/core/util/path"
 
 export type AtOption =
   | { type: "agent"; name: string; display: string }

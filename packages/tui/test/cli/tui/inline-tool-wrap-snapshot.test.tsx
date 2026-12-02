@@ -30,25 +30,25 @@ const tools: readonly ToolFixture[] = [
   {
     icon: "✱",
     label:
-      'Grep "RSMRTK.*DB|database|sqlite|drizzle|dev.*db|data.*dir|xdg|APPDATA" in packages/rsmrtk/src (151 matches)',
+      'Grep "NAMI.*DB|database|sqlite|drizzle|dev.*db|data.*dir|xdg|APPDATA" in packages/nami/src (151 matches)',
   },
   {
     icon: "✱",
-    label: 'Glob "**/*db*" in packages/rsmrtk (6 matches)',
+    label: 'Glob "**/*db*" in packages/nami (6 matches)',
   },
   {
     icon: "→",
-    label: "Read packages/rsmrtk/src/storage/db.ts [offset=1, limit=130]",
+    label: "Read packages/nami/src/storage/db.ts [offset=1, limit=130]",
   },
   {
     icon: "→",
-    label: "Read packages/rsmrtk/src/index.ts [offset=1, limit=100]",
+    label: "Read packages/nami/src/index.ts [offset=1, limit=100]",
     error: "No LSP server available for this file type.",
   },
   {
     icon: "✱",
     label:
-      'Grep "export const RSMRTK_DB|RSMRTK_DB|RSMRTK_DEV|Global\\.Path\\.data|data =" in packages/rsmrtk/src (115 matches)',
+      'Grep "export const NAMI_DB|NAMI_DB|NAMI_DEV|Global\\.Path\\.data|data =" in packages/nami/src (115 matches)',
   },
 ] as const
 

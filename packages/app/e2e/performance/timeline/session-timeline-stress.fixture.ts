@@ -24,9 +24,9 @@ const words = [
 const sourceID = "ses_smoke_source"
 const targetID = "ses_smoke_target"
 const childID = "ses_smoke_child"
-const directory = "C:/Rsmrtk/SmokeProject"
+const directory = "C:/Nami/SmokeProject"
 const projectID = "proj_smoke_timeline"
-const model = { providerID: "rsmrtk", modelID: "claude-opus-4-6", variant: "max" }
+const model = { providerID: "nami", modelID: "claude-opus-4-6", variant: "max" }
 
 type MessageInfo = Record<string, unknown> & { id: string; role: "user" | "assistant" }
 type MessagePart = Record<string, unknown> & { id: string; type: string; text?: string; tool?: string }
@@ -292,13 +292,13 @@ export const fixture = {
   provider: {
     all: [
       {
-        id: "rsmrtk",
-        name: "Rsmrtk",
+        id: "nami",
+        name: "Nami",
         models: { "claude-opus-4-6": { id: "claude-opus-4-6", name: "Claude Opus 4.6", limit: { context: 200_000 } } },
       },
     ],
-    connected: ["rsmrtk"],
-    default: { providerID: "rsmrtk", modelID: "claude-opus-4-6" },
+    connected: ["nami"],
+    default: { providerID: "nami", modelID: "claude-opus-4-6" },
   },
   sessions: [
     {

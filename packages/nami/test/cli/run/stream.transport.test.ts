@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
-import { RsmrtkClient, type GlobalEvent } from "@rsmrtk/sdk/v2"
+import { NamiClient, type GlobalEvent } from "@nami/sdk/v2"
 import { createSessionTransport } from "@/cli/cmd/run/stream.transport"
 import type { FooterApi, FooterEvent, LocalReplayRow, RunFilePart, StreamCommit } from "@/cli/cmd/run/types"
 
-type EventStream = Awaited<ReturnType<RsmrtkClient["event"]["subscribe"]>>["stream"]
-type GlobalEventStream = Awaited<ReturnType<RsmrtkClient["global"]["event"]>>["stream"]
+type EventStream = Awaited<ReturnType<NamiClient["event"]["subscribe"]>>["stream"]
+type GlobalEventStream = Awaited<ReturnType<NamiClient["global"]["event"]>>["stream"]
 type SdkEvent = EventStream extends AsyncGenerator<infer T, unknown, unknown> ? T : never
-type SessionMessage = NonNullable<Awaited<ReturnType<RsmrtkClient["session"]["messages"]>>["data"]>[number]
-type SessionChild = NonNullable<Awaited<ReturnType<RsmrtkClient["session"]["children"]>>["data"]>[number]
+type SessionMessage = NonNullable<Awaited<ReturnType<NamiClient["session"]["messages"]>>["data"]>[number]
+type SessionChild = NonNullable<Awaited<ReturnType<NamiClient["session"]["children"]>>["data"]>[number]
 type SessionToolPart = Extract<SessionMessage["parts"][number], { type: "tool" }>
-type SessionStatusMap = NonNullable<Awaited<ReturnType<RsmrtkClient["session"]["status"]>>["data"]>
+type SessionStatusMap = NonNullable<Awaited<ReturnType<NamiClient["session"]["status"]>>["data"]>
 type TextPart = Extract<SessionMessage["parts"][number], { type: "text" }>
 type ReasoningPart = Extract<SessionMessage["parts"][number], { type: "reasoning" }>
 
@@ -156,7 +156,7 @@ function ok<T>(data: T) {
   return Promise.resolve({
     data,
     error: undefined,
-    request: new Request("https://rsmrtk.test"),
+    request: new Request("https://nami.test"),
     response: new Response(),
   })
 }
@@ -417,27 +417,27 @@ function sdk(
   input: {
     stream?: EventStream
     globalStream?: GlobalEventStream
-    subscribe?: RsmrtkClient["event"]["subscribe"]
-    globalEvent?: RsmrtkClient["global"]["event"]
-    promptAsync?: RsmrtkClient["session"]["promptAsync"]
-    status?: RsmrtkClient["session"]["status"]
-    messages?: RsmrtkClient["session"]["messages"]
-    children?: RsmrtkClient["session"]["children"]
-    permissions?: RsmrtkClient["permission"]["list"]
-    questions?: RsmrtkClient["question"]["list"]
+    subscribe?: NamiClient["event"]["subscribe"]
+    globalEvent?: NamiClient["global"]["event"]
+    promptAsync?: NamiClient["session"]["promptAsync"]
+    status?: NamiClient["session"]["status"]
+    messages?: NamiClient["session"]["messages"]
+    children?: NamiClient["session"]["children"]
+    permissions?: NamiClient["permission"]["list"]
+    questions?: NamiClient["question"]["list"]
   } = {},
 ) {
-  const client = new RsmrtkClient()
+  const client = new NamiClient()
 
-  const subscribe: RsmrtkClient["event"]["subscribe"] = input.subscribe ?? (() => sse(input.stream ?? emptyStream()))
-  const globalEvent: RsmrtkClient["global"]["event"] =
+  const subscribe: NamiClient["event"]["subscribe"] = input.subscribe ?? (() => sse(input.stream ?? emptyStream()))
+  const globalEvent: NamiClient["global"]["event"] =
     input.globalEvent ?? (() => globalSse(input.globalStream ?? wrapGlobalStream(input.stream ?? emptyStream())))
-  const promptAsync: RsmrtkClient["session"]["promptAsync"] = input.promptAsync ?? (() => ok(undefined))
-  const status: RsmrtkClient["session"]["status"] = input.status ?? (() => ok({}))
-  const messages: RsmrtkClient["session"]["messages"] = input.messages ?? (() => ok([]))
-  const children: RsmrtkClient["session"]["children"] = input.children ?? (() => ok([]))
-  const permissions: RsmrtkClient["permission"]["list"] = input.permissions ?? (() => ok([]))
-  const questions: RsmrtkClient["question"]["list"] = input.questions ?? (() => ok([]))
+  const promptAsync: NamiClient["session"]["promptAsync"] = input.promptAsync ?? (() => ok(undefined))
+  const status: NamiClient["session"]["status"] = input.status ?? (() => ok({}))
+  const messages: NamiClient["session"]["messages"] = input.messages ?? (() => ok([]))
+  const children: NamiClient["session"]["children"] = input.children ?? (() => ok([]))
+  const permissions: NamiClient["permission"]["list"] = input.permissions ?? (() => ok([]))
+  const questions: NamiClient["question"]["list"] = input.questions ?? (() => ok([]))
 
   spyOn(client.event, "subscribe").mockImplementation(subscribe)
   spyOn(client.global, "event").mockImplementation(globalEvent)

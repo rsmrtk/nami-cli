@@ -4,7 +4,7 @@ import { useTerminalDimensions } from "@opentui/solid"
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js"
 import { useBindings, useKeymapSelector } from "../../keymap"
 import type { ActiveKey } from "@opentui/keymap"
-import type { TuiPlugin, TuiPluginApi } from "@rsmrtk/plugin/tui"
+import type { TuiPlugin, TuiPluginApi } from "@nami/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
 
 const command = {

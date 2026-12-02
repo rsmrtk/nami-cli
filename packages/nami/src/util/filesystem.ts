@@ -4,8 +4,8 @@ import { realpathSync } from "fs"
 import { dirname, isAbsolute, join, resolve as pathResolve, win32 } from "path"
 import { Readable } from "stream"
 import { pipeline } from "stream/promises"
-import { Glob } from "@rsmrtk/core/util/glob"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { Glob } from "@nami/core/util/glob"
+import { FSUtil } from "@nami/core/fs-util"
 import { fileURLToPath } from "url"
 
 // Fast sync version for metadata checks

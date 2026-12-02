@@ -1,30 +1,30 @@
 import { describe, expect, beforeAll, beforeEach, afterAll } from "bun:test"
 import { Effect, Layer, Ref } from "effect"
 import { HttpClient, HttpClientResponse } from "effect/unstable/http"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNodePlatform } from "@rsmrtk/core/effect/app-node-platform"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { Flag } from "@rsmrtk/core/flag/flag"
-import { Global } from "@rsmrtk/core/global"
-import { ModelsDev } from "@rsmrtk/core/models-dev"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNodePlatform } from "@nami/core/effect/app-node-platform"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { Flag } from "@nami/core/flag/flag"
+import { Global } from "@nami/core/global"
+import { ModelsDev } from "@nami/core/models-dev"
 import { it } from "./lib/effect"
 import { readFile, rm, writeFile, utimes, mkdir } from "fs/promises"
 import path from "path"
 
-// test/preload.ts pins RSMRTK_MODELS_PATH to a fixture so other tests can
+// test/preload.ts pins NAMI_MODELS_PATH to a fixture so other tests can
 // resolve providers without network. These tests need to drive the on-disk
 // cache themselves and silence the eager refresh fork. Save/restore around
 // the suite — never leak the mutation to subsequent test files in the same
 // bun process.
-const ORIGINAL_MODELS_PATH = Flag.RSMRTK_MODELS_PATH
-const ORIGINAL_DISABLE_FETCH = Flag.RSMRTK_DISABLE_MODELS_FETCH
+const ORIGINAL_MODELS_PATH = Flag.NAMI_MODELS_PATH
+const ORIGINAL_DISABLE_FETCH = Flag.NAMI_DISABLE_MODELS_FETCH
 beforeAll(() => {
-  Flag.RSMRTK_MODELS_PATH = undefined
-  Flag.RSMRTK_DISABLE_MODELS_FETCH = true
+  Flag.NAMI_MODELS_PATH = undefined
+  Flag.NAMI_DISABLE_MODELS_FETCH = true
 })
 afterAll(() => {
-  Flag.RSMRTK_MODELS_PATH = ORIGINAL_MODELS_PATH
-  Flag.RSMRTK_DISABLE_MODELS_FETCH = ORIGINAL_DISABLE_FETCH
+  Flag.NAMI_MODELS_PATH = ORIGINAL_MODELS_PATH
+  Flag.NAMI_DISABLE_MODELS_FETCH = ORIGINAL_DISABLE_FETCH
 })
 
 const cacheFile = path.join(Global.Path.cache, "models.json")
@@ -161,12 +161,12 @@ describe("ModelsDev Service", () => {
       const context = yield* Layer.build(buildLayer(state))
       const result = yield* Effect.acquireUseRelease(
         Effect.sync(() => {
-          Flag.RSMRTK_DISABLE_MODELS_FETCH = false
+          Flag.NAMI_DISABLE_MODELS_FETCH = false
         }),
         () => ModelsDev.Service.use((s) => s.get()).pipe(Effect.provide(context)),
         () =>
           Effect.sync(() => {
-            Flag.RSMRTK_DISABLE_MODELS_FETCH = true
+            Flag.NAMI_DISABLE_MODELS_FETCH = true
           }),
       )
       expect(result).toEqual(fixture2)

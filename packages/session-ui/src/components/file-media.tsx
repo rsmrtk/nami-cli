@@ -1,7 +1,7 @@
-import type { FileContent } from "@rsmrtk/sdk/v2"
+import type { FileContent } from "@nami/sdk/v2"
 import { createEffect, createMemo, Match, on, onCleanup, Show, Switch, untrack, type JSX } from "solid-js"
 import { createStore } from "solid-js/store"
-import { useI18n } from "@rsmrtk/ui/context/i18n"
+import { useI18n } from "@nami/ui/context/i18n"
 import {
   dataUrlFromMediaValue,
   hasMediaValue,

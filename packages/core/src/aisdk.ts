@@ -144,7 +144,7 @@ export interface Interface {
   readonly language: (model: ModelV2.Info) => Effect.Effect<LanguageModelV3, InitError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/v2/AISDK") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/v2/AISDK") {}
 
 export const locationLayer = Layer.effect(
   Service,

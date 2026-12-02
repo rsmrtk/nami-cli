@@ -1,11 +1,11 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import type { AuthOAuthResult, Hooks } from "@rsmrtk/plugin"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import type { AuthOAuthResult, Hooks } from "@nami/plugin"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { Auth } from "@/auth"
 import { InstanceState } from "@/effect/instance-state"
-import { optional } from "@rsmrtk/core/schema"
+import { optional } from "@nami/core/schema"
 import { Plugin } from "../plugin"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { ProviderV2 } from "@nami/core/provider"
 import { Array as Arr, Effect, Layer, Record, Result, Context, Schema } from "effect"
 
 const When = Schema.Struct({
@@ -102,7 +102,7 @@ interface State {
   pending: Map<ProviderV2.ID, AuthOAuthResult>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ProviderAuth") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ProviderAuth") {}
 
 export const use = serviceUse(Service)
 

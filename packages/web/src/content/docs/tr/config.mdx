@@ -44,10 +44,10 @@ Yapılandırma kaynakları bu sırayla yüklenir (sonraki kaynaklar öncekileri 
 
 1. **Uzak yapılandırma** (`.well-known/nami`'dan) - kurumsal varsayılanlar
 2. **Genel yapılandırma** (`~/.config/nami/nami.json`) - kullanıcı tercihleri
-3. **Özel yapılandırma** (`RSMRTK_CONFIG` env var) - özel geçersiz kılmalar
+3. **Özel yapılandırma** (`NAMI_CONFIG` env var) - özel geçersiz kılmalar
 4. **Proje yapılandırması** (projedeki `nami.json`) - projeye özgü ayarlar
 5. **`.nami` dizinleri** - agent'lar, komutlar, eklentiler
-6. **Satır içi yapılandırma** (`RSMRTK_CONFIG_CONTENT` env var) - çalışma zamanı geçersiz kılmaları
+6. **Satır içi yapılandırma** (`NAMI_CONFIG_CONTENT` env var) - çalışma zamanı geçersiz kılmaları
 
 Bu, proje yapılandırmalarının genel varsayılanları geçersiz kılabileceği ve genel yapılandırmaların uzak organizasyonel varsayılanları geçersiz kılabileceği anlamına gelir.
 
@@ -117,10 +117,10 @@ Bunun Git'te kontrol edilmesi de güvenlidir ve global olanla aynı şemayı kul
 
 ### Özel yol
 
-`RSMRTK_CONFIG` ortam değişkenini kullanarak özel bir yapılandırma dosyası yolu belirtin.
+`NAMI_CONFIG` ortam değişkenini kullanarak özel bir yapılandırma dosyası yolu belirtin.
 
 ```bash
-export RSMRTK_CONFIG=/path/to/my/custom-config.json
+export NAMI_CONFIG=/path/to/my/custom-config.json
 nami run "Hello world"
 ```
 
@@ -130,13 +130,13 @@ nami run "Hello world"
 
 ### Özel dizin
 
-`RSMRTK_CONFIG_DIR` kullanarak özel bir yapılandırma dizini belirtin
+`NAMI_CONFIG_DIR` kullanarak özel bir yapılandırma dizini belirtin
 ortam değişkeni. Bu dizin agent'lar, komutlar için aranacaktır.
 modlar ve eklentiler tıpkı standart `.nami` dizini gibi olmalıdır ve
 aynı yapıyı takip edin.
 
 ```bash
-export RSMRTK_CONFIG_DIR=/path/to/my/config-directory
+export NAMI_CONFIG_DIR=/path/to/my/config-directory
 nami run "Hello world"
 ```
 
@@ -641,7 +641,7 @@ Ortam değişkenlerini değiştirmek için `{env:VARIABLE_NAME}` kullanın:
 ```json title="nami.json"
 {
   "$schema": "https://nami.ai/config.json",
-  "model": "{env:RSMRTK_MODEL}",
+  "model": "{env:NAMI_MODEL}",
   "provider": {
     "anthropic": {
       "models": {},

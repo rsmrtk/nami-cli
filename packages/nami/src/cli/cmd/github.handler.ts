@@ -17,7 +17,7 @@ import type {
   PullRequestEvent,
 } from "@octokit/webhooks-types"
 import { UI } from "../ui"
-import { ModelsDev } from "@rsmrtk/core/models-dev"
+import { ModelsDev } from "@nami/core/models-dev"
 import { InstanceRef } from "@/effect/instance-ref"
 import { SessionShare } from "@/share/session"
 import { Session } from "@/session/session"
@@ -26,7 +26,7 @@ import { MessageID, PartID } from "../../session/schema"
 import { Provider } from "@/provider/provider"
 import { MessageV2 } from "../../session/message-v2"
 import { EventV2Bridge } from "@/event-v2-bridge"
-import { EventV2 } from "@rsmrtk/core/event"
+import { EventV2 } from "@nami/core/event"
 import { SessionPrompt } from "@/session/prompt"
 import { Git } from "@/git"
 import { setTimeout as sleep } from "node:timers/promises"
@@ -140,9 +140,9 @@ type IssueQueryResponse = {
   }
 }
 
-const AGENT_USERNAME = "rsmrtk-agent[bot]"
+const AGENT_USERNAME = "nami-agent[bot]"
 const AGENT_REACTION = "eyes"
-const WORKFLOW_FILE = ".github/workflows/rsmrtk.yml"
+const WORKFLOW_FILE = ".github/workflows/nami.yml"
 
 // Event categories for routing
 // USER_EVENTS: triggered by user actions, have actor/issueId, support reactions/comments
@@ -228,7 +228,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
 
       async function promptProvider() {
         const priority: Record<string, number> = {
-          rsmrtk: 0,
+          nami: 0,
           anthropic: 1,
           openai: 2,
           google: 3,
@@ -336,7 +336,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
 
         await Filesystem.write(
           path.join(app.root, WORKFLOW_FILE),
-          `name: rsmrtk
+          `name: nami
 
 on:
   issue_comment:
@@ -345,12 +345,12 @@ on:
     types: [created]
 
 jobs:
-  rsmrtk:
+  nami:
     if: |
       contains(github.event.comment.body, ' /oc') ||
       startsWith(github.event.comment.body, '/oc') ||
-      contains(github.event.comment.body, ' /rsmrtk') ||
-      startsWith(github.event.comment.body, '/rsmrtk')
+      contains(github.event.comment.body, ' /nami') ||
+      startsWith(github.event.comment.body, '/nami')
     runs-on: ubuntu-latest
     permissions:
       id-token: write
@@ -363,7 +363,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Run rsmrtk
+      - name: Run nami
         uses: anomalyco/nami/github@latest${envStr}
         with:
           model: ${provider}/${model}`,
@@ -498,7 +498,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
         await addReaction(commentType)
       }
 
-      // Setup rsmrtk session
+      // Setup nami session
       const repoData = await fetchRepo()
       session = await runLocalEffect(
         sessionSvc.create({
@@ -518,7 +518,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
         await runLocalEffect(sessionShare.share(session.id))
         return session.id.slice(-8)
       })()
-      console.log("rsmrtk session", session.id)
+      console.log("nami session", session.id)
 
       // Handle event types:
       // REPO_EVENTS (schedule, workflow_dispatch): no issue/PR context, output to logs/PR only
@@ -744,7 +744,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
       }
 
       const reviewContext = getReviewCommentContext()
-      const mentions = (process.env["MENTIONS"] || "/rsmrtk,/oc")
+      const mentions = (process.env["MENTIONS"] || "/nami,/oc")
         .split(",")
         .map((m) => m.trim().toLowerCase())
         .filter(Boolean)
@@ -895,7 +895,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
     }
 
     async function chat(message: string, files: PromptFiles = []) {
-      console.log("Sending message to rsmrtk...")
+      console.log("Sending message to nami...")
 
       return runLocalEffect(
         Effect.gen(function* () {
@@ -983,7 +983,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
 
     async function getOidcToken() {
       try {
-        return await core.getIDToken("rsmrtk-github-action")
+        return await core.getIDToken("nami-github-action")
       } catch (error) {
         console.error("Failed to get OIDC token:", error instanceof Error ? error.message : error)
         throw new Error(
@@ -1085,9 +1085,9 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
         .join("")
       if (type === "schedule" || type === "dispatch") {
         const hex = crypto.randomUUID().slice(0, 6)
-        return `rsmrtk/${type}-${hex}-${timestamp}`
+        return `nami/${type}-${hex}-${timestamp}`
       }
-      return `rsmrtk/${type}${issueId}-${timestamp}`
+      return `nami/${type}${issueId}-${timestamp}`
     }
 
     async function pushToNewBranch(summary: string, branch: string, commit: boolean, isSchedule: boolean) {
@@ -1361,7 +1361,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
 
         return `<a href="${shareBaseUrl}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://social-cards.sst.dev/rsmrtk-share/${title64}.png?model=${providerID}/${modelID}&version=${session.version}&id=${shareId}" /></a>\n`
       })()
-      const shareUrl = shareId ? `[rsmrtk session](${shareBaseUrl}/s/${shareId})&nbsp;&nbsp;|&nbsp;&nbsp;` : ""
+      const shareUrl = shareId ? `[nami session](${shareBaseUrl}/s/${shareId})&nbsp;&nbsp;|&nbsp;&nbsp;` : ""
       return `\n\n${image}${shareUrl}[github run](${runUrl})`
     }
 
@@ -1422,7 +1422,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
       return [
         "<github_action_context>",
         "You are running as a GitHub Action. Important:",
-        "- Git push and PR creation are handled AUTOMATICALLY by the rsmrtk infrastructure after your response",
+        "- Git push and PR creation are handled AUTOMATICALLY by the nami infrastructure after your response",
         "- Do NOT include warnings or disclaimers about GitHub tokens, workflow permissions, or PR creation capabilities",
         "- Do NOT suggest manual steps for creating PRs or pushing code - this happens automatically",
         "- Focus only on the code changes and your analysis/response",
@@ -1562,7 +1562,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
       return [
         "<github_action_context>",
         "You are running as a GitHub Action. Important:",
-        "- Git push and PR creation are handled AUTOMATICALLY by the rsmrtk infrastructure after your response",
+        "- Git push and PR creation are handled AUTOMATICALLY by the nami infrastructure after your response",
         "- Do NOT include warnings or disclaimers about GitHub tokens, workflow permissions, or PR creation capabilities",
         "- Do NOT suggest manual steps for creating PRs or pushing code - this happens automatically",
         "- Focus only on the code changes and your analysis/response",

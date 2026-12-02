@@ -10,10 +10,10 @@ const packageDir = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(packageDir, "../..")
 const signScript = path.join(rootDir, "script", "sign-windows.ps1")
 // The Electron 42 packaging update briefly installed Linux launchers/icons under
-// "rsmrtk-desktop". Keep that hidden desktop entry around so existing GNOME/KDE
-// pins still resolve after the canonical app id changes back to ai.rsmrtk.desktop.
-const legacyDesktopEntry = path.join(packageDir, "resources", "linux", "rsmrtk-desktop.desktop")
-const legacyDesktopEntryFpm = `${legacyDesktopEntry}=/usr/share/applications/rsmrtk-desktop.desktop`
+// "nami-desktop". Keep that hidden desktop entry around so existing GNOME/KDE
+// pins still resolve after the canonical app id changes back to ai.nami.desktop.
+const legacyDesktopEntry = path.join(packageDir, "resources", "linux", "nami-desktop.desktop")
+const legacyDesktopEntryFpm = `${legacyDesktopEntry}=/usr/share/applications/nami-desktop.desktop`
 
 const metainfoFpm = (appId: string) =>
   `${path.join(packageDir, "resources", `${appId}.metainfo.xml`)}=/usr/share/metainfo/${appId}.metainfo.xml`
@@ -30,39 +30,39 @@ async function signWindows(configuration: { path: string }) {
 }
 
 const channel = (() => {
-  const raw = process.env.RSMRTK_CHANNEL
+  const raw = process.env.NAMI_CHANNEL
   if (raw === "dev" || raw === "beta" || raw === "prod") return raw
   return "dev"
 })()
 
 const APP_IDS = {
-  dev: "ai.rsmrtk.desktop.dev",
-  beta: "ai.rsmrtk.desktop.beta",
-  prod: "ai.rsmrtk.desktop",
+  dev: "ai.nami.desktop.dev",
+  beta: "ai.nami.desktop.beta",
+  prod: "ai.nami.desktop",
 } as const
 
 const getBase = (appId: string): Configuration => ({
-  artifactName: "rsmrtk-desktop-${os}-${arch}.${ext}",
+  artifactName: "nami-desktop-${os}-${arch}.${ext}",
   directories: {
     output: "dist",
     buildResources: "resources",
   },
   // Linux launchers are .desktop files, so this is the desktop file name,
-  // not just the app id. For prod, app id "ai.rsmrtk.desktop" becomes
-  // "ai.rsmrtk.desktop.desktop".
+  // not just the app id. For prod, app id "ai.nami.desktop" becomes
+  // "ai.nami.desktop.desktop".
   // https://developer.gnome.org/documentation/guidelines/maintainer/integrating.html
   // https://www.electron.build/docs/linux/
   extraMetadata: {
     desktopName: `${appId}.desktop`,
   },
-  files: ["out/**/*", "resources/**/*", "!resources/rsmrtk-cli*"],
+  files: ["out/**/*", "resources/**/*", "!resources/nami-cli*"],
   extraResources: [
     ...(channel === "dev"
       ? [
           {
             from: "resources/",
             to: "",
-            filter: ["rsmrtk-cli*"],
+            filter: ["nami-cli*"],
           },
         ]
       : []),
@@ -86,8 +86,8 @@ const getBase = (appId: string): Configuration => ({
     sign: true,
   },
   protocols: {
-    name: "Rsmrtk",
-    schemes: ["rsmrtk"],
+    name: "Nami",
+    schemes: ["nami"],
   },
   win: {
     icon: `resources/icons/icon.ico`,
@@ -127,31 +127,31 @@ function getConfig() {
       return {
         ...base,
         appId,
-        productName: "Rsmrtk Dev",
+        productName: "Nami Dev",
         deb: { fpm: [metainfoFpm(appId)] },
-        rpm: { packageName: "rsmrtk-dev", fpm: [metainfoFpm(appId)] },
+        rpm: { packageName: "nami-dev", fpm: [metainfoFpm(appId)] },
       }
     }
     case "beta": {
       return {
         ...base,
         appId,
-        productName: "Rsmrtk Beta",
-        protocols: { name: "Rsmrtk Beta", schemes: ["rsmrtk"] },
-        publish: { provider: "github", owner: "anomalyco", repo: "rsmrtk-beta", channel: "latest" },
+        productName: "Nami Beta",
+        protocols: { name: "Nami Beta", schemes: ["nami"] },
+        publish: { provider: "github", owner: "anomalyco", repo: "nami-beta", channel: "latest" },
         deb: { fpm: [metainfoFpm(appId)] },
-        rpm: { packageName: "rsmrtk-beta", fpm: [metainfoFpm(appId)] },
+        rpm: { packageName: "nami-beta", fpm: [metainfoFpm(appId)] },
       }
     }
     case "prod": {
       return {
         ...base,
         appId,
-        productName: "Rsmrtk",
-        protocols: { name: "Rsmrtk", schemes: ["rsmrtk"] },
-        publish: { provider: "github", owner: "anomalyco", repo: "rsmrtk", channel: "latest" },
+        productName: "Nami",
+        protocols: { name: "Nami", schemes: ["nami"] },
+        publish: { provider: "github", owner: "anomalyco", repo: "nami", channel: "latest" },
         deb: { fpm: [metainfoFpm(appId), legacyDesktopEntryFpm] },
-        rpm: { packageName: "rsmrtk", fpm: [metainfoFpm(appId), legacyDesktopEntryFpm] },
+        rpm: { packageName: "nami", fpm: [metainfoFpm(appId), legacyDesktopEntryFpm] },
       }
     }
   }

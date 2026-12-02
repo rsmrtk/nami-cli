@@ -1,12 +1,12 @@
 import path from "path"
 import { describe, expect } from "bun:test"
 import { Effect, Layer, Schema } from "effect"
-import { Config } from "@rsmrtk/core/config"
-import { ConfigSkillPlugin } from "@rsmrtk/core/config/plugin/skill"
-import { Global } from "@rsmrtk/core/global"
-import { Location } from "@rsmrtk/core/location"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SkillV2 } from "@rsmrtk/core/skill"
+import { Config } from "@nami/core/config"
+import { ConfigSkillPlugin } from "@nami/core/config/plugin/skill"
+import { Global } from "@nami/core/global"
+import { Location } from "@nami/core/location"
+import { AbsolutePath } from "@nami/core/schema"
+import { SkillV2 } from "@nami/core/skill"
 import { location } from "../fixture/location"
 import { testEffect } from "../lib/effect"
 import { host } from "../plugin/host"
@@ -46,7 +46,7 @@ describe("ConfigSkillPlugin.Plugin", () => {
           Config.Service.of({
             entries: () =>
               Effect.succeed([
-                new Config.Directory({ type: "directory", path: AbsolutePath.make("/repo/.rsmrtk") }),
+                new Config.Directory({ type: "directory", path: AbsolutePath.make("/repo/.nami") }),
                 new Config.Document({
                   type: "document",
                   info: decode({
@@ -61,11 +61,11 @@ describe("ConfigSkillPlugin.Plugin", () => {
       expect(sources).toEqual([
         SkillV2.DirectorySource.make({
           type: "directory",
-          path: AbsolutePath.make(path.join("/repo/.rsmrtk", "skill")),
+          path: AbsolutePath.make(path.join("/repo/.nami", "skill")),
         }),
         SkillV2.DirectorySource.make({
           type: "directory",
-          path: AbsolutePath.make(path.join("/repo/.rsmrtk", "skills")),
+          path: AbsolutePath.make(path.join("/repo/.nami", "skills")),
         }),
         SkillV2.DirectorySource.make({ type: "directory", path: AbsolutePath.make(path.join(directory, "skills")) }),
         SkillV2.DirectorySource.make({

@@ -1,4 +1,4 @@
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { base64Encode } from "@nami/core/util/encode"
 import { expect, test, type Page } from "@playwright/test"
 import {
   assistantMessage,
@@ -13,7 +13,7 @@ import {
   userID,
   userMessage,
 } from "../performance/timeline-stability/fixture"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { installSseTransport } from "../utils/sse-transport"
 import { expectSessionTitle } from "../utils/waits"
 
@@ -58,14 +58,14 @@ for (const scenario of scenarios) {
       server: `http://${process.env.PLAYWRIGHT_SERVER_HOST ?? "127.0.0.1"}:${process.env.PLAYWRIGHT_SERVER_PORT ?? "4096"}`,
       retry: 20,
     })
-    await mockRsmrtkServer(page, {
+    await mockNamiServer(page, {
       directory,
       project: project(),
       provider: {
         all: [
           {
-            id: "rsmrtk",
-            name: "Rsmrtk",
+            id: "nami",
+            name: "Nami",
             models: {
               "claude-opus-4-6": {
                 id: "claude-opus-4-6",
@@ -75,8 +75,8 @@ for (const scenario of scenarios) {
             },
           },
         ],
-        connected: ["rsmrtk"],
-        default: { providerID: "rsmrtk", modelID: "claude-opus-4-6" },
+        connected: ["nami"],
+        default: { providerID: "nami", modelID: "claude-opus-4-6" },
       },
       sessions: [session()],
       sessionStatus: { [sessionID]: { type: "busy" } },

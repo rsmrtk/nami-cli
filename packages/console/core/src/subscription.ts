@@ -2,7 +2,7 @@ import { z } from "zod"
 import { fn } from "./util/fn"
 import { centsToMicroCents } from "./util/price"
 import { getWeekBounds, getMonthlyBounds } from "./util/date"
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 
 export namespace Subscription {
   const LimitsSchema = z.object({

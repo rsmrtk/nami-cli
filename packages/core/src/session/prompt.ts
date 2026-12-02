@@ -1,1 +1,1 @@
-export { AgentAttachment, FileAttachment, Prompt, Source } from "@rsmrtk/schema/prompt"
+export { AgentAttachment, FileAttachment, Prompt, Source } from "@nami/schema/prompt"

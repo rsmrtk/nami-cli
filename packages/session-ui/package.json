@@ -1,5 +1,5 @@
 {
-  "name": "@rsmrtk/session-ui",
+  "name": "@nami/session-ui",
   "version": "1.18.34",
   "private": true,
   "type": "module",
@@ -38,10 +38,10 @@
   },
   "dependencies": {
     "@kobalte/core": "catalog:",
-    "@rsmrtk/client": "file:../app/vendor/nami-ai-client-1.17.13-v2.tgz",
-    "@rsmrtk/core": "workspace:*",
-    "@rsmrtk/sdk": "workspace:*",
-    "@rsmrtk/ui": "workspace:*",
+    "@nami/client": "file:../app/vendor/nami-ai-client-1.17.13-v2.tgz",
+    "@nami/core": "workspace:*",
+    "@nami/sdk": "workspace:*",
+    "@nami/ui": "workspace:*",
     "@pierre/diffs": "catalog:",
     "@shikijs/stream": "catalog:",
     "@shikijs/transformers": "3.9.2",

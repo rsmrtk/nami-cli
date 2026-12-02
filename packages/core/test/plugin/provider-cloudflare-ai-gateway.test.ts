@@ -1,11 +1,11 @@
-import { AISDK } from "@rsmrtk/core/aisdk"
+import { AISDK } from "@nami/core/aisdk"
 import { describe, expect, mock } from "bun:test"
 import { Effect } from "effect"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { PluginHost } from "@rsmrtk/core/plugin/host"
-import { CloudflareAIGatewayPlugin } from "@rsmrtk/core/plugin/provider/cloudflare-ai-gateway"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { PluginV2 } from "@nami/core/plugin"
+import { PluginHost } from "@nami/core/plugin/host"
+import { CloudflareAIGatewayPlugin } from "@nami/core/plugin/provider/cloudflare-ai-gateway"
+import { ProviderV2 } from "@nami/core/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
 
@@ -144,7 +144,7 @@ describe("CloudflareAIGatewayPlugin", () => {
           package: "ai-gateway-provider",
           options: {
             name: "cloudflare-ai-gateway",
-            metadata: { invoked_by: "test", project: "rsmrtk" },
+            metadata: { invoked_by: "test", project: "nami" },
             cacheTtl: 300,
             cacheKey: "cache-key",
             skipCache: true,
@@ -158,13 +158,13 @@ describe("CloudflareAIGatewayPlugin", () => {
           gateway: "env-gateway",
           apiKey: "env-token",
           options: {
-            metadata: { invoked_by: "test", project: "rsmrtk" },
+            metadata: { invoked_by: "test", project: "nami" },
             cacheTtl: 300,
             cacheKey: "cache-key",
             skipCache: true,
             collectLog: false,
             headers: {
-              "User-Agent": expect.stringContaining("rsmrtk/"),
+              "User-Agent": expect.stringContaining("nami/"),
             },
           },
         })
@@ -189,13 +189,13 @@ describe("CloudflareAIGatewayPlugin", () => {
           options: {
             name: "cloudflare-ai-gateway",
             headers: {
-              "cf-aig-metadata": JSON.stringify({ invoked_by: "header", project: "rsmrtk" }),
+              "cf-aig-metadata": JSON.stringify({ invoked_by: "header", project: "nami" }),
             },
           },
         })
 
         expect(aiGatewayCalls[0]?.options).toMatchObject({
-          metadata: { invoked_by: "header", project: "rsmrtk" },
+          metadata: { invoked_by: "header", project: "nami" },
         })
       }),
     ),

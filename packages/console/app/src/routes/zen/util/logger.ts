@@ -1,4 +1,4 @@
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 
 export const logger = {
   metric: (values: Record<string, any>) => {

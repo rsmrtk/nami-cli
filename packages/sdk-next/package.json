@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@rsmrtk/sdk-next",
+  "name": "@nami/sdk-next",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -12,9 +12,9 @@
     "typecheck": "tsgo --noEmit"
   },
   "dependencies": {
-    "@rsmrtk/client": "workspace:*",
-    "@rsmrtk/core": "workspace:*",
-    "@rsmrtk/server": "workspace:*",
+    "@nami/client": "workspace:*",
+    "@nami/core": "workspace:*",
+    "@nami/server": "workspace:*",
     "effect": "catalog:"
   },
   "devDependencies": {

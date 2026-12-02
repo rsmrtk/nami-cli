@@ -1,8 +1,8 @@
 import type { McpServer } from "@agentclientprotocol/sdk"
-import type { Message, Part } from "@rsmrtk/sdk/v2"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import type { Message, Part } from "@nami/sdk/v2"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 import { Context, Effect, Layer, Ref } from "effect"
 import * as ACPError from "./error"
 
@@ -90,7 +90,7 @@ export type Interface = {
   readonly tryGetPartMetadata: (input: PartMetadataLookupInput) => Effect.Effect<KnownMessagePartMetadata | undefined>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ACP/Session") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ACP/Session") {}
 
 type State = Map<string, Info>
 

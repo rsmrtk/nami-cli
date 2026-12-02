@@ -1,13 +1,13 @@
-import { makeDefaultApi } from "@rsmrtk/protocol/api"
-import { InvalidRequestError, SessionNotFoundError } from "@rsmrtk/protocol/errors"
+import { makeDefaultApi } from "@nami/protocol/api"
+import { InvalidRequestError, SessionNotFoundError } from "@nami/protocol/errors"
 import { HttpApiMiddleware } from "effect/unstable/httpapi"
 
 class LocationMiddleware extends HttpApiMiddleware.Service<LocationMiddleware>()(
-  "@rsmrtk/client/LocationMiddleware",
+  "@nami/client/LocationMiddleware",
 ) {}
 
 class SessionLocationMiddleware extends HttpApiMiddleware.Service<SessionLocationMiddleware>()(
-  "@rsmrtk/client/SessionLocationMiddleware",
+  "@nami/client/SessionLocationMiddleware",
   { error: [InvalidRequestError, SessionNotFoundError] },
 ) {}
 

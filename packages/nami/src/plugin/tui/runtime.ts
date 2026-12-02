@@ -10,13 +10,13 @@ import {
   type TuiPluginStatus,
   type TuiSlotPlugin,
   type TuiTheme,
-} from "@rsmrtk/plugin/tui"
+} from "@nami/plugin/tui"
 import path from "path"
 import { fileURLToPath } from "url"
 import { TuiConfig } from "@/config/tui"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { errorData, errorMessage } from "@rsmrtk/tui/util/error"
-import { isRecord } from "@rsmrtk/tui/util/record"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { errorData, errorMessage } from "@nami/tui/util/error"
+import { isRecord } from "@nami/tui/util/record"
 import { resolveHostAttentionSoundPaths } from "@/config/tui-host-attention"
 import {
   readPackageThemes,
@@ -29,20 +29,20 @@ import {
 import { PluginLoader } from "@/plugin/loader"
 import { PluginMeta } from "@/plugin/meta"
 import { installPlugin as installModulePlugin, patchPluginConfig, readPluginManifest } from "@/plugin/install"
-import { hasTheme, upsertTheme } from "@rsmrtk/tui/context/theme"
-import { Global } from "@rsmrtk/core/global"
+import { hasTheme, upsertTheme } from "@nami/tui/context/theme"
+import { Global } from "@nami/core/global"
 import { Filesystem } from "@/util/filesystem"
 import { Process } from "@/util/process"
-import { Flock } from "@rsmrtk/core/util/flock"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flock } from "@nami/core/util/flock"
+import { Flag } from "@nami/core/flag/flag"
 import { internalTuiPlugins, type InternalTuiPlugin } from "./internal"
-import type { HostPluginApi, HostSlots } from "@rsmrtk/tui/plugin/slots"
+import type { HostPluginApi, HostSlots } from "@nami/tui/plugin/slots"
 import { ConfigPlugin } from "@/config/plugin"
-import { ConfigPluginV1 } from "@rsmrtk/core/v1/config/plugin"
-import { createCommandShim } from "@rsmrtk/tui/plugin/command-shim"
+import { ConfigPluginV1 } from "@nami/core/v1/config/plugin"
+import { createCommandShim } from "@nami/tui/plugin/command-shim"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { Effect } from "effect"
-import { createPluginRuntime, type PluginRuntime, type TuiPluginHost } from "@rsmrtk/tui/plugin/runtime"
+import { createPluginRuntime, type PluginRuntime, type TuiPluginHost } from "@nami/tui/plugin/runtime"
 
 ensureRuntimePluginSupport({ additional: keymapRuntimeModules })
 
@@ -253,9 +253,9 @@ function createThemeInstaller(
     const name = path.basename(src, path.extname(src))
     const source_dir = path.dirname(meta.source)
     const local_dir =
-      path.basename(source_dir) === ".rsmrtk"
+      path.basename(source_dir) === ".nami"
         ? path.join(source_dir, "themes")
-        : path.join(source_dir, ".rsmrtk", "themes")
+        : path.join(source_dir, ".nami", "themes")
     const dest_dir = meta.scope === "local" ? local_dir : path.join(Global.Path.config, "themes")
     const dest = path.join(dest_dir, `${name}.json`)
     const stat = await Filesystem.statAsync(src)
@@ -814,7 +814,7 @@ function defaultPluginOrigin(state: RuntimeState, spec: string): ConfigPlugin.Or
   return {
     spec,
     scope: "local",
-    source: state.api.state.path.config || path.join(state.directory, ".rsmrtk", "tui.json"),
+    source: state.api.state.path.config || path.join(state.directory, ".nami", "tui.json"),
   }
 }
 
@@ -1086,8 +1086,8 @@ async function load(input: {
       }).pipe(Effect.provide(AppNodeBuilder.build(RuntimeFlags.node))),
     )
     const pluginOrigins = config.plugin_origins ?? (await TuiConfig.pluginOrigins())
-    const records = Flag.RSMRTK_PURE ? [] : pluginOrigins
-    if (Flag.RSMRTK_PURE && pluginOrigins.length) {
+    const records = Flag.NAMI_PURE ? [] : pluginOrigins
+    if (Flag.NAMI_PURE && pluginOrigins.length) {
     }
 
     for (const item of internalTuiPlugins(flags)) {

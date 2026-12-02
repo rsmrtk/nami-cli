@@ -1,4 +1,4 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Session } from "@/session/session"
 import { SessionID } from "@/session/schema"
 import { Effect, Layer, Scope, Context } from "effect"
@@ -12,7 +12,7 @@ export interface Interface {
   readonly unshare: (sessionID: SessionID) => Effect.Effect<void, unknown>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/SessionShare") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/SessionShare") {}
 
 const layer = Layer.effect(
   Service,

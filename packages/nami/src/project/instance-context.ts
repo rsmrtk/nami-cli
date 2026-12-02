@@ -1,5 +1,5 @@
 import { LocalContext } from "@/util/local-context"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import type * as Project from "./project"
 
 export interface InstanceContext {

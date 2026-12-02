@@ -6,7 +6,7 @@ import * as core from "@actions/core"
 import * as github from "@actions/github"
 import type { Context as GitHubContext } from "@actions/github/lib/context"
 import type { IssueCommentEvent, PullRequestReviewCommentEvent } from "@octokit/webhooks-types"
-import { createRsmrtkClient } from "@rsmrtk/sdk"
+import { createNamiClient } from "@nami/sdk"
 import { spawn } from "node:child_process"
 import { setTimeout as sleep } from "node:timers/promises"
 
@@ -113,7 +113,7 @@ type IssueQueryResponse = {
   }
 }
 
-const { client, server } = createRsmrtk()
+const { client, server } = createNami()
 let accessToken: string
 let octoRest: Octokit
 let octoGraph: typeof graphql
@@ -127,7 +127,7 @@ type PromptFiles = Awaited<ReturnType<typeof getUserPrompt>>["promptFiles"]
 try {
   assertContextEvent("issue_comment", "pull_request_review_comment")
   assertPayloadKeyword()
-  await assertRsmrtkConnected()
+  await assertNamiConnected()
 
   accessToken = await getAccessToken()
   octoRest = new Octokit({ auth: accessToken })
@@ -142,7 +142,7 @@ try {
   const comment = await createComment()
   commentId = comment.data.id
 
-  // Setup rsmrtk session
+  // Setup nami session
   const repoData = await fetchRepo()
   session = await client.session.create<true>().then((r) => r.data)
   await subscribeSessionEvents()
@@ -152,7 +152,7 @@ try {
     await client.session.share<true>({ path: session })
     return session.id.slice(-8)
   })()
-  console.log("rsmrtk session", session.id)
+  console.log("nami session", session.id)
   if (shareId) {
     console.log("Share link:", `${useShareUrl()}/s/${shareId}`)
   }
@@ -228,12 +228,12 @@ try {
 }
 process.exit(exitCode)
 
-function createRsmrtk() {
+function createNami() {
   const host = "127.0.0.1"
   const port = 4096
   const url = `http://${host}:${port}`
-  const proc = spawn(`rsmrtk`, [`serve`, `--hostname=${host}`, `--port=${port}`])
-  const client = createRsmrtkClient({ baseUrl: url })
+  const proc = spawn(`nami`, [`serve`, `--hostname=${host}`, `--port=${port}`])
+  const client = createNamiClient({ baseUrl: url })
 
   return {
     server: { url, close: () => proc.kill() },
@@ -244,8 +244,8 @@ function createRsmrtk() {
 function assertPayloadKeyword() {
   const payload = useContext().payload as IssueCommentEvent | PullRequestReviewCommentEvent
   const body = payload.comment.body.trim()
-  if (!body.match(/(?:^|\s)(?:\/rsmrtk|\/oc)(?=$|\s)/)) {
-    throw new Error("Comments must mention `/rsmrtk` or `/oc`")
+  if (!body.match(/(?:^|\s)(?:\/nami|\/oc)(?=$|\s)/)) {
+    throw new Error("Comments must mention `/nami` or `/oc`")
   }
 }
 
@@ -267,7 +267,7 @@ function getReviewCommentContext() {
   }
 }
 
-async function assertRsmrtkConnected() {
+async function assertNamiConnected() {
   let retry = 0
   let connected = false
   do {
@@ -286,7 +286,7 @@ async function assertRsmrtkConnected() {
   } while (retry++ < 30)
 
   if (!connected) {
-    throw new Error("Failed to connect to rsmrtk server")
+    throw new Error("Failed to connect to nami server")
   }
 }
 
@@ -382,7 +382,7 @@ async function getAccessToken() {
       body: JSON.stringify({ owner: repo.owner, repo: repo.repo }),
     })
   } else {
-    const oidcToken = await core.getIDToken("rsmrtk-github-action")
+    const oidcToken = await core.getIDToken("nami-github-action")
     response = await fetch("https://api.nami.ai/exchange_github_app_token", {
       method: "POST",
       headers: {
@@ -418,19 +418,19 @@ async function getUserPrompt() {
 
   let prompt = (() => {
     const body = payload.comment.body.trim()
-    if (body === "/rsmrtk" || body === "/oc") {
+    if (body === "/nami" || body === "/oc") {
       if (reviewContext) {
         return `Review this code change and suggest improvements for the commented lines:\n\nFile: ${reviewContext.file}\nLines: ${reviewContext.line}\n\n${reviewContext.diffHunk}`
       }
       return "Summarize this thread"
     }
-    if (body.includes("/rsmrtk") || body.includes("/oc")) {
+    if (body.includes("/nami") || body.includes("/oc")) {
       if (reviewContext) {
         return `${body}\n\nContext: You are reviewing a comment on file "${reviewContext.file}" at line ${reviewContext.line}.\n\nDiff context:\n${reviewContext.diffHunk}`
       }
       return body
     }
-    throw new Error("Comments must mention `/rsmrtk` or `/oc`")
+    throw new Error("Comments must mention `/nami` or `/oc`")
   })()
 
   // Handle images
@@ -607,7 +607,7 @@ async function resolveAgent(): Promise<string | undefined> {
 }
 
 async function chat(text: string, files: PromptFiles = []) {
-  console.log("Sending message to rsmrtk...")
+  console.log("Sending message to nami...")
   const { providerID, modelID } = useEnvModel()
   const agent = await resolveAgent()
 
@@ -717,7 +717,7 @@ function generateBranchName(type: "issue" | "pr") {
     .replace(/\.\d{3}Z/, "")
     .split("T")
     .join("")
-  return `rsmrtk/${type}${useIssueId()}-${timestamp}`
+  return `nami/${type}${useIssueId()}-${timestamp}`
 }
 
 async function pushToNewBranch(summary: string, branch: string) {
@@ -833,7 +833,7 @@ function footer(opts?: { image?: boolean }) {
 
     return `<a href="${useShareUrl()}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://social-cards.sst.dev/rsmrtk-share/${title64}.png?model=${providerID}/${modelID}&version=${session.version}&id=${shareId}" /></a>\n`
   })()
-  const shareUrl = shareId ? `[rsmrtk session](${useShareUrl()}/s/${shareId})&nbsp;&nbsp;|&nbsp;&nbsp;` : ""
+  const shareUrl = shareId ? `[nami session](${useShareUrl()}/s/${shareId})&nbsp;&nbsp;|&nbsp;&nbsp;` : ""
   return `\n\n${image}${shareUrl}[github run](${useEnvRunUrl()})`
 }
 

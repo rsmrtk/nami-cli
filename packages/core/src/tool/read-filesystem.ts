@@ -100,7 +100,7 @@ export interface Interface {
   readonly list: (path: AbsolutePath, page?: PageInput) => Effect.Effect<ListPage, FSUtil.Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ReadToolFileSystem") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ReadToolFileSystem") {}
 
 const extensions = new Set([
   ".zip",

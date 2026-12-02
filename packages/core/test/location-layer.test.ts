@@ -2,21 +2,21 @@ import fs from "fs/promises"
 import path from "path"
 import { describe, expect } from "bun:test"
 import { DateTime, Effect, Equal, Hash, Schema } from "effect"
-import { Tool } from "@rsmrtk/core/tool/tool"
-import { define } from "@rsmrtk/plugin/v2/effect"
-import { AgentV2 } from "@rsmrtk/core/agent"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { LocationServiceMap } from "@rsmrtk/core/location-services"
-import { Location } from "@rsmrtk/core/location"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { ProjectV2 } from "@rsmrtk/core/project"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { SessionRunnerModel } from "@rsmrtk/core/session/runner/model"
+import { Tool } from "@nami/core/tool/tool"
+import { define } from "@nami/plugin/v2/effect"
+import { AgentV2 } from "@nami/core/agent"
+import { Catalog } from "@nami/core/catalog"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { LocationServiceMap } from "@nami/core/location-services"
+import { Location } from "@nami/core/location"
+import { PluginV2 } from "@nami/core/plugin"
+import { ModelV2 } from "@nami/core/model"
+import { ProjectV2 } from "@nami/core/project"
+import { ProviderV2 } from "@nami/core/provider"
+import { AbsolutePath } from "@nami/core/schema"
+import { SessionV2 } from "@nami/core/session"
+import { SessionRunnerModel } from "@nami/core/session/runner/model"
 import { tmpdir } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 import { toolDefinitions } from "./lib/tool"
@@ -78,7 +78,7 @@ describe("LocationServiceMap", () => {
           })
           yield* Effect.promise(() =>
             fs.writeFile(
-              path.join(blocked.path, "rsmrtk.json"),
+              path.join(blocked.path, "nami.json"),
               JSON.stringify({
                 experimental: { policies: [{ effect: "deny", action: "provider.use", resource: "test" }] },
               }),
@@ -150,7 +150,7 @@ describe("LocationServiceMap", () => {
           const location = Location.Ref.make({ directory: AbsolutePath.make(dir.path) })
           yield* Effect.promise(() =>
             fs.writeFile(
-              path.join(dir.path, "rsmrtk.json"),
+              path.join(dir.path, "nami.json"),
               JSON.stringify({
                 providers: {
                   unavailable: {

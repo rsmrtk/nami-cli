@@ -1,4 +1,4 @@
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 import { Redis } from "@upstash/redis/cloudflare"
 
 let redis: Redis | undefined

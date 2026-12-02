@@ -1,4 +1,4 @@
-# @rsmrtk/slack
+# @nami/slack
 
 Slack bot integration for nami that creates threaded conversations.
 

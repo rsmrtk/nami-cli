@@ -1,10 +1,10 @@
 import { describe, expect } from "bun:test"
 import path from "path"
 import { Effect, FileSystem } from "effect"
-import { LayerNodePlatform } from "@rsmrtk/core/effect/app-node-platform"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { ReadToolFileSystem } from "@rsmrtk/core/tool/read-filesystem"
+import { LayerNodePlatform } from "@nami/core/effect/app-node-platform"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { FSUtil } from "@nami/core/fs-util"
+import { ReadToolFileSystem } from "@nami/core/tool/read-filesystem"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(LayerNode.compile(LayerNode.group([FSUtil.node, LayerNodePlatform.filesystem])))

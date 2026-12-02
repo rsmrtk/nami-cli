@@ -16,11 +16,11 @@ import Http from "node:http"
 import { mkdir } from "node:fs/promises"
 import path from "node:path"
 import { registerAdapter } from "../../src/control-plane/adapters"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { WorkspaceV2 } from "@nami/core/workspace"
 import type { WorkspaceAdapter } from "../../src/control-plane/types"
 import { Workspace } from "../../src/control-plane/workspace"
-import { WorkspaceTable } from "@rsmrtk/core/control-plane/workspace.sql"
-import { Database } from "@rsmrtk/core/database/database"
+import { WorkspaceTable } from "@nami/core/control-plane/workspace.sql"
+import { Database } from "@nami/core/database/database"
 import { Project } from "../../src/project/project"
 import { Session } from "../../src/session/session"
 import { WorkspacePaths } from "../../src/server/routes/instance/httpapi/groups/workspace"
@@ -264,7 +264,7 @@ describe("HttpApi workspace routing middleware", () => {
       const project = yield* Project.use.fromDirectory(dir)
       let forwarded: ProxiedRequest | undefined
 
-      // This starts a second HTTP server that stands in for the rsmrtk server
+      // This starts a second HTTP server that stands in for the nami server
       // backing a remote workspace. The client below still calls the local test
       // server; only the middleware should call this server.
       const remoteUrl = yield* startRemoteWorkspaceHttpServer((request) => {
@@ -298,8 +298,8 @@ describe("HttpApi workspace routing middleware", () => {
       const body = '{"title":"Remote workspace request"}'
       const response = yield* HttpClientRequest.patch(`/probe?workspace=${workspace.id}&keep=yes`).pipe(
         HttpClientRequest.setHeaders({
-          "x-rsmrtk-directory": "/secret/path",
-          "x-rsmrtk-workspace": "internal",
+          "x-nami-directory": "/secret/path",
+          "x-nami-workspace": "internal",
         }),
         HttpClientRequest.bodyStream(
           Stream.make(new TextEncoder().encode('{"title":"Remote '), new TextEncoder().encode('workspace request"}')),
@@ -322,8 +322,8 @@ describe("HttpApi workspace routing middleware", () => {
       expect(forwarded?.body).toBe(body)
       expect(forwarded?.headers["content-type"]).toBe("application/json")
       expect(forwarded?.headers["x-target-auth"]).toBe("secret")
-      expect(forwarded?.headers["x-rsmrtk-directory"]).toBeUndefined()
-      expect(forwarded?.headers["x-rsmrtk-workspace"]).toBeUndefined()
+      expect(forwarded?.headers["x-nami-directory"]).toBeUndefined()
+      expect(forwarded?.headers["x-nami-workspace"]).toBeUndefined()
     }),
   )
 
@@ -513,7 +513,7 @@ describe("HttpApi workspace routing middleware", () => {
       // directory hints before using the process cwd.
       const queryResponse = yield* HttpClient.get(`/probe?directory=${encodeURIComponent(queryDir)}`)
       const headerResponse = yield* HttpClientRequest.get("/probe").pipe(
-        HttpClientRequest.setHeader("x-rsmrtk-directory", headerDir),
+        HttpClientRequest.setHeader("x-nami-directory", headerDir),
         HttpClient.execute,
       )
 

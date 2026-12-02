@@ -1,11 +1,11 @@
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { Dialog } from "@rsmrtk/ui/dialog"
-import { DropdownMenu } from "@rsmrtk/ui/dropdown-menu"
-import { Icon } from "@rsmrtk/ui/icon"
-import { IconButton } from "@rsmrtk/ui/icon-button"
-import { List } from "@rsmrtk/ui/list"
-import { TextField } from "@rsmrtk/ui/text-field"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
+import { Dialog } from "@nami/ui/dialog"
+import { DropdownMenu } from "@nami/ui/dropdown-menu"
+import { Icon } from "@nami/ui/icon"
+import { IconButton } from "@nami/ui/icon-button"
+import { List } from "@nami/ui/list"
+import { TextField } from "@nami/ui/text-field"
 import { useMutation } from "@tanstack/solid-query"
 import { showToast } from "@/utils/toast"
 import { useNavigate } from "@solidjs/router"
@@ -21,7 +21,7 @@ import { type ServerHealth, useCheckServerHealth } from "@/utils/server-health"
 import { useSettings } from "@/context/settings"
 import { useTabs } from "@/context/tabs"
 
-const DEFAULT_USERNAME = "rsmrtk"
+const DEFAULT_USERNAME = "nami"
 
 interface ServerFormProps {
   value: string

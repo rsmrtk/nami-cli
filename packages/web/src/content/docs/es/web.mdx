@@ -18,7 +18,7 @@ nami web
 Esto inicia un servidor local en `127.0.0.1` con un puerto disponible aleatorio y abre automáticamente Nami en su navegador predeterminado.
 
 :::caution
-Si no se establece `RSMRTK_SERVER_PASSWORD`, el servidor no será seguro. Esto está bien para uso local, pero debe configurarse para acceso a la red.
+Si no se establece `NAMI_SERVER_PASSWORD`, el servidor no será seguro. Esto está bien para uso local, pero debe configurarse para acceso a la red.
 :::
 
 :::tip[Windows Usuarios]
@@ -80,13 +80,13 @@ nami web --cors https://example.com
 
 ### Autenticación
 
-Para proteger el acceso, establezca una contraseña utilizando la variable de entorno `RSMRTK_SERVER_PASSWORD`:
+Para proteger el acceso, establezca una contraseña utilizando la variable de entorno `NAMI_SERVER_PASSWORD`:
 
 ```bash
-RSMRTK_SERVER_PASSWORD=secret nami web
+NAMI_SERVER_PASSWORD=secret nami web
 ```
 
-El nombre de usuario predeterminado es `nami` pero se puede cambiar con `RSMRTK_SERVER_USERNAME`.
+El nombre de usuario predeterminado es `nami` pero se puede cambiar con `NAMI_SERVER_USERNAME`.
 
 ---
 

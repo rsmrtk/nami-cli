@@ -1,16 +1,16 @@
 import { afterEach, describe, expect } from "bun:test"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { SessionV1 } from "@nami/core/v1/session"
 import { Deferred, Effect, Layer } from "effect"
 import type * as Scope from "effect/Scope"
 import { HttpServer } from "effect/unstable/http"
 import { ChildProcessSpawner } from "effect/unstable/process"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { Flag } from "@rsmrtk/core/flag/flag"
-import { createRsmrtkClient } from "@rsmrtk/sdk/v2"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { FSUtil } from "@nami/core/fs-util"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { Flag } from "@nami/core/flag/flag"
+import { createNamiClient } from "@nami/sdk/v2"
 import { validateSession } from "../../src/cli/tui/validate-session"
 import { InstanceBootstrap } from "../../src/project/bootstrap"
 import { InstanceStore } from "../../src/project/instance-store"
@@ -26,9 +26,9 @@ import { resetDatabase } from "../fixture/db"
 import { disposeAllInstances, TestInstance, tmpdirScoped } from "../fixture/fixture"
 import { awaitWithTimeout, pollWithTimeout, testEffect } from "../lib/effect"
 import { testProviderConfig } from "../lib/test-provider"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { Database } from "@rsmrtk/core/database/database"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { Database } from "@nami/core/database/database"
 import { httpApiLayer } from "./httpapi-layer"
 
 const noopBootstrapLayer = Layer.succeed(InstanceBootstrap.Service, InstanceBootstrap.Service.of({ run: Effect.void }))
@@ -39,12 +39,12 @@ const appLayer = AppNodeBuilder.build(
 const it = testEffect(Layer.mergeAll(appLayer, httpApiLayer))
 
 const original = {
-  RSMRTK_SERVER_PASSWORD: Flag.RSMRTK_SERVER_PASSWORD,
-  RSMRTK_SERVER_USERNAME: Flag.RSMRTK_SERVER_USERNAME,
+  NAMI_SERVER_PASSWORD: Flag.NAMI_SERVER_PASSWORD,
+  NAMI_SERVER_USERNAME: Flag.NAMI_SERVER_USERNAME,
 }
 
 type ServerPath = "default" | "raw"
-type Sdk = ReturnType<typeof createRsmrtkClient>
+type Sdk = ReturnType<typeof createNamiClient>
 type SdkResult = { response: Response; data?: unknown; error?: unknown }
 type Captured = { status: number; data?: unknown; error?: unknown }
 type ProjectFixture = { sdk: Sdk; directory: string }
@@ -70,7 +70,7 @@ function client(
 ) {
   return serverFetch(serverPath, input).pipe(
     Effect.map((fetch) =>
-      createRsmrtkClient({
+      createNamiClient({
         baseUrl: "http://localhost",
         directory,
         experimental_workspaceID: input?.workspaceID,
@@ -88,8 +88,8 @@ function serverFetch(
   return HttpServer.HttpServer.use((server) =>
     Effect.sync(() => {
       void serverPath
-      Flag.RSMRTK_SERVER_PASSWORD = input?.password
-      Flag.RSMRTK_SERVER_USERNAME = input?.username
+      Flag.NAMI_SERVER_PASSWORD = input?.password
+      Flag.NAMI_SERVER_USERNAME = input?.username
       const baseUrl = HttpServer.formatAddress(server.address)
       return Object.assign(
         async (request: RequestInfo | URL, init?: RequestInit) => {
@@ -285,7 +285,7 @@ function writeStandardFiles(dir: string) {
 function writeProjectSkill(dir: string) {
   return FSUtil.Service.use((fs) =>
     fs.writeWithDirs(
-      path.join(dir, ".rsmrtk", "skills", "project-rest-skill", "SKILL.md"),
+      path.join(dir, ".nami", "skills", "project-rest-skill", "SKILL.md"),
       `---
 name: project-rest-skill
 description: A project skill visible to REST API prompts.
@@ -328,8 +328,8 @@ function seedMessage(directory: string, sessionID: string) {
 }
 
 afterEach(async () => {
-  Flag.RSMRTK_SERVER_PASSWORD = original.RSMRTK_SERVER_PASSWORD
-  Flag.RSMRTK_SERVER_USERNAME = original.RSMRTK_SERVER_USERNAME
+  Flag.NAMI_SERVER_PASSWORD = original.NAMI_SERVER_PASSWORD
+  Flag.NAMI_SERVER_USERNAME = original.NAMI_SERVER_USERNAME
   await disposeAllInstances()
   await resetDatabase()
 })
@@ -402,8 +402,8 @@ describe("HttpApi SDK", () => {
         expect(url.searchParams.get("workspace")).toBe(workspaceID)
         expect(url.searchParams.get("location[directory]")).toBe(directory)
         expect(url.searchParams.get("location[workspace]")).toBe(workspaceID)
-        expect(request!.headers.has("x-rsmrtk-directory")).toBe(false)
-        expect(request!.headers.has("x-rsmrtk-workspace")).toBe(false)
+        expect(request!.headers.has("x-nami-directory")).toBe(false)
+        expect(request!.headers.has("x-nami-workspace")).toBe(false)
       }),
     ),
   )
@@ -497,12 +497,12 @@ describe("HttpApi SDK", () => {
         const missing = yield* capture(() => missingSdk.file.read({ path: "hello.txt" }))
         const badSdk = yield* client("raw", directory, {
           password: "secret",
-          headers: { authorization: authorization("rsmrtk", "wrong") },
+          headers: { authorization: authorization("nami", "wrong") },
         })
         const bad = yield* capture(() => badSdk.file.read({ path: "hello.txt" }))
         const goodSdk = yield* client("raw", directory, {
           password: "secret",
-          headers: { authorization: authorization("rsmrtk", "secret") },
+          headers: { authorization: authorization("nami", "secret") },
         })
         const good = yield* capture(() => goodSdk.file.read({ path: "hello.txt" }))
 

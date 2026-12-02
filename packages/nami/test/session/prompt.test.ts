@@ -1,15 +1,15 @@
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
-import { Database } from "@rsmrtk/core/database/database"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { SessionProjector } from "@rsmrtk/core/session/projector"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { SessionV1 } from "@nami/core/v1/session"
+import { Database } from "@nami/core/database/database"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { SessionProjector } from "@nami/core/session/projector"
 import { eq } from "drizzle-orm"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import { expect } from "bun:test"
 import { Cause, Deferred, Duration, Effect, Exit, Fiber, Layer } from "effect"
 import path from "path"
 import { fileURLToPath } from "url"
-import { NamedError } from "@rsmrtk/core/util/error"
+import { NamedError } from "@nami/core/util/error"
 import { Agent as AgentSvc } from "../../src/agent/agent"
 import { BackgroundJob } from "@/background/job"
 import { Command } from "../../src/command"
@@ -26,10 +26,10 @@ import { Image } from "../../src/image/image"
 import { Question } from "../../src/question"
 import { Todo } from "../../src/session/todo"
 import { Session } from "@/session/session"
-import { SessionMessageTable } from "@rsmrtk/core/session/sql"
+import { SessionMessageTable } from "@nami/core/session/sql"
 import { LLM } from "../../src/session/llm"
 import { MessageV2 } from "../../src/session/message-v2"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { SessionCompaction } from "../../src/session/compaction"
 import { SessionSummary } from "../../src/session/summary"
 import { Instruction } from "../../src/session/instruction"
@@ -39,24 +39,24 @@ import { SessionRevert } from "../../src/session/revert"
 import { SessionRunState } from "../../src/session/run-state"
 import { MessageID, PartID, SessionID } from "../../src/session/schema"
 import { SessionStatus } from "../../src/session/status"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { SessionExecution } from "@rsmrtk/core/session/execution"
+import { SessionV2 } from "@nami/core/session"
+import { SessionExecution } from "@nami/core/session/execution"
 import { Skill } from "../../src/skill"
 import { SystemPrompt } from "../../src/session/system"
-import { Shell } from "@rsmrtk/core/shell"
+import { Shell } from "@nami/core/shell"
 import { Snapshot } from "../../src/snapshot"
 import { ToolRegistry } from "@/tool/registry"
 import { Truncate } from "@/tool/truncate"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { Ripgrep } from "@rsmrtk/core/ripgrep"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { Ripgrep } from "@nami/core/ripgrep"
 import { Format } from "../../src/format"
 import { TestInstance } from "../fixture/fixture"
 import { awaitWithTimeout, pollWithTimeout, testEffect } from "../lib/effect"
 import { reply, TestLLMServer } from "../lib/llm-server"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { LocationServiceMap, locationServiceMapLayer } from "@rsmrtk/core/location-services"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { LocationServiceMap, locationServiceMapLayer } from "@nami/core/location-services"
 
 const summary = Layer.succeed(
   SessionSummary.Service,
@@ -310,7 +310,7 @@ const writeText = Effect.fn("test.writeText")(function* (file: string, text: str
 
 const writeConfig = Effect.fn("test.writeConfig")(function* (dir: string, config: Partial<ConfigV1.Info>) {
   yield* writeText(
-    path.join(dir, "rsmrtk.json"),
+    path.join(dir, "nami.json"),
     JSON.stringify({ $schema: "https://nami.ai/config.json", ...config }),
   )
 })
@@ -2254,7 +2254,7 @@ it.instance("does not loop empty assistant turns for a simple reply", () =>
     const sessions = yield* Session.Service
     const session = yield* sessions.create({ title: "Prompt regression" })
 
-    yield* llm.text("packages/rsmrtk/src/session/processor.ts")
+    yield* llm.text("packages/nami/src/session/processor.ts")
 
     const result = yield* prompt.prompt({
       sessionID: session.id,
@@ -2323,7 +2323,7 @@ noLLMServer.instance(
       const other = yield* prompt.prompt({
         sessionID: session.id,
         agent: "build",
-        model: { providerID: ProviderV2.ID.make("rsmrtk"), modelID: ModelV2.ID.make("kimi-k2.5-free") },
+        model: { providerID: ProviderV2.ID.make("nami"), modelID: ModelV2.ID.make("kimi-k2.5-free") },
         noReply: true,
         parts: [{ type: "text", text: "hello" }],
       })

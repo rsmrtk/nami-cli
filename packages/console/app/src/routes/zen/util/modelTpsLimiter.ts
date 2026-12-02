@@ -1,5 +1,5 @@
-import { and, Database, inArray, sql } from "@rsmrtk/console-core/drizzle/index.js"
-import { ModelTpsRateLimitTable } from "@rsmrtk/console-core/schema/ip.sql.js"
+import { and, Database, inArray, sql } from "@nami/console-core/drizzle/index.js"
+import { ModelTpsRateLimitTable } from "@nami/console-core/schema/ip.sql.js"
 import { UsageInfo } from "./provider/provider"
 
 export function createModelTpsLimiter(providers: { id: string; model: string; tpsGoal?: number }[]) {

@@ -1,9 +1,9 @@
-import type { Hooks, PluginInput } from "@rsmrtk/plugin"
-import type { Model } from "@rsmrtk/sdk/v2"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
-import { OauthCallbackPage } from "@rsmrtk/core/oauth/page"
+import type { Hooks, PluginInput } from "@nami/plugin"
+import type { Model } from "@nami/sdk/v2"
+import { InstallationVersion } from "@nami/core/installation/version"
+import { OauthCallbackPage } from "@nami/core/oauth/page"
 import { createServer } from "http"
-import { openUrl } from "@rsmrtk/core/open"
+import { openUrl } from "@nami/core/open"
 
 const DO_OAUTH_CLIENT_ID = "b1a6c5158156caac821fd1b30253ca8acb52454a48fa744420e41889cb589f82"
 const DO_AUTHORIZE_URL = "https://cloud.digitalocean.com/v1/oauth/authorize"
@@ -171,7 +171,7 @@ async function listRouters(
     headers: {
       Authorization: `Bearer ${bearer}`,
       Accept: "application/json",
-      "User-Agent": `rsmrtk/${InstallationVersion}`,
+      "User-Agent": `nami/${InstallationVersion}`,
     },
     signal: AbortSignal.timeout(10_000),
   }).catch(() => undefined)
@@ -283,7 +283,7 @@ export async function DigitalOceanAuthPlugin(input: PluginInput): Promise<Hooks>
             return {
               url,
               instructions:
-                "Sign in to DigitalOcean in your browser. Rsmrtk will use your DigitalOcean API token directly for inference and load your Inference Routers. Re-run /connect to refresh routers later.",
+                "Sign in to DigitalOcean in your browser. Nami will use your DigitalOcean API token directly for inference and load your Inference Routers. Re-run /connect to refresh routers later.",
               method: "auto" as const,
               async callback() {
                 try {

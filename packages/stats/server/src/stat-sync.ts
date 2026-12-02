@@ -1,8 +1,8 @@
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime"
-import { ModelStatRepo } from "@rsmrtk/stats-core/domain/model"
-import { R2Sql } from "@rsmrtk/stats-core/r2-sql"
-import { layer as statsLayer } from "@rsmrtk/stats-core/runtime"
-import { syncStats } from "@rsmrtk/stats-core/stat-sync"
+import { ModelStatRepo } from "@nami/stats-core/domain/model"
+import { R2Sql } from "@nami/stats-core/r2-sql"
+import { layer as statsLayer } from "@nami/stats-core/runtime"
+import { syncStats } from "@nami/stats-core/stat-sync"
 import { Cause, Duration, Effect, Layer, Schedule } from "effect"
 
 const SYNC_INTERVAL = "1 hour"

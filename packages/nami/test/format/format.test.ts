@@ -1,10 +1,10 @@
 import { NodeFileSystem } from "@effect/platform-node"
 import { describe, expect } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Effect, Layer } from "effect"
 import { provideTmpdirInstance, testInstanceStoreLayer, TestInstance } from "../fixture/fixture"
 import { testEffect } from "../lib/effect"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { Format } from "../../src/format"
 import * as Formatter from "../../src/format/formatter"
 

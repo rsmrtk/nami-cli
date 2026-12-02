@@ -2,12 +2,12 @@ import { For, Show, onMount, Suspense, onCleanup, createMemo, createSignal, Susp
 import { DateTime } from "luxon"
 import { createStore, reconcile } from "solid-js/store"
 import { IconArrowDown } from "./icons"
-import { IconRsmrtk } from "./icons/custom"
+import { IconNami } from "./icons/custom"
 import { ShareI18nProvider, formatCurrency, formatNumber, normalizeLocale } from "./share/common"
 import styles from "./share.module.css"
-import type { MessageV2 } from "rsmrtk/session/message-v2"
-import type { Message } from "rsmrtk/session/message"
-import type { Session } from "rsmrtk/session/index"
+import type { MessageV2 } from "nami/session/message-v2"
+import type { Message } from "nami/session/message"
+import type { Session } from "nami/session/index"
 import { Part, ProviderIcon } from "./share/part"
 
 type MessageWithParts = MessageV2.Info & { parts: MessageV2.Part[] }
@@ -305,9 +305,9 @@ export default function Share(props: {
             <h1 data-component="header-title">{store.info?.title}</h1>
             <div data-component="header-details">
               <ul data-component="header-stats">
-                <li title={props.messages.rsmrtk_version} data-slot="item">
-                  <div data-slot="icon" title={props.messages.rsmrtk_name}>
-                    <IconRsmrtk width={16} height={16} />
+                <li title={props.messages.nami_version} data-slot="item">
+                  <div data-slot="icon" title={props.messages.nami_name}>
+                    <IconNami width={16} height={16} />
                   </div>
                   <Show when={store.info?.version} fallback="v0.0.1">
                     <span>v{store.info?.version}</span>

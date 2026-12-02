@@ -1,5 +1,5 @@
-import type { SessionMessageInfo } from "@rsmrtk/client/promise"
-import type { AssistantMessage, Message, Part, SessionStatus, UserMessage } from "@rsmrtk/sdk/v2"
+import type { SessionMessageInfo } from "@nami/client/promise"
+import type { AssistantMessage, Message, Part, SessionStatus, UserMessage } from "@nami/sdk/v2"
 import { createMemo, type Accessor } from "solid-js"
 import { reuseTimelineRows } from "./row-reconciliation"
 import { Timeline, TimelineRow } from "./rows"

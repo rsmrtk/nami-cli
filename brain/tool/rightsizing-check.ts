@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { CloudError, runCli, money } from "./_shared/cloud"
 import { PROVIDERS, detectProvider } from "./_shared/clouds"
 

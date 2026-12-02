@@ -1,5 +1,5 @@
 import { Types } from "effect"
-import { Model } from "@rsmrtk/schema/model"
+import { Model } from "@nami/schema/model"
 import { ProviderV2 } from "./provider"
 
 export const ID = Model.ID

@@ -1,5 +1,5 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { FSUtil } from "@nami/core/fs-util"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import * as LSPClient from "./client"
 import path from "path"
@@ -11,9 +11,9 @@ import { spawn as lspspawn } from "./launch"
 import { Effect, Layer, Context, Schema } from "effect"
 import { InstanceState } from "@/effect/instance-state"
 import { containsPath } from "@/project/instance-context"
-import { NonNegativeInt } from "@rsmrtk/core/schema"
+import { NonNegativeInt } from "@nami/core/schema"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { LspEvent } from "@rsmrtk/schema/lsp-event"
+import { LspEvent } from "@nami/schema/lsp-event"
 
 export const Event = LspEvent
 
@@ -133,7 +133,7 @@ export interface Interface {
   readonly outgoingCalls: (input: LocInput) => Effect.Effect<any[]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/LSP") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/LSP") {}
 
 const layer = Layer.effect(
   Service,

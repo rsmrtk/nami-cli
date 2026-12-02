@@ -1,20 +1,20 @@
 import type { AgentSideConnection, Usage } from "@agentclientprotocol/sdk"
-import type { AssistantMessage as RsmrtkAssistantMessage, Message } from "@rsmrtk/sdk/v2"
+import type { AssistantMessage as NamiAssistantMessage, Message } from "@nami/sdk/v2"
 import { InstanceRef } from "@/effect/instance-ref"
 import { InstanceBootstrap } from "@/project/bootstrap"
 import { InstanceStore } from "@/project/instance-store"
-import { makeGlobalNode, Node } from "@rsmrtk/core/effect/app-node"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { makeGlobalNode, Node } from "@nami/core/effect/app-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 import { Provider } from "@/provider/provider"
 import { Context, Effect, Layer, SynchronizedRef } from "effect"
 
-export type AssistantTokenCost = Pick<RsmrtkAssistantMessage, "cost" | "tokens">
+export type AssistantTokenCost = Pick<NamiAssistantMessage, "cost" | "tokens">
 
 export type AssistantMessage = AssistantTokenCost &
-  Pick<RsmrtkAssistantMessage, "role"> &
-  Partial<Pick<RsmrtkAssistantMessage, "providerID" | "modelID">>
+  Pick<NamiAssistantMessage, "role"> &
+  Partial<Pick<NamiAssistantMessage, "providerID" | "modelID">>
 
 export type SessionMessage = {
   readonly info: { readonly role: Message["role"] } | AssistantMessage
@@ -61,14 +61,14 @@ export interface Interface {
 }
 
 export class MessageLoader extends Context.Service<MessageLoader, MessageLoaderInterface>()(
-  "@rsmrtk/ACPUsageMessageLoader",
+  "@nami/ACPUsageMessageLoader",
 ) {}
 
 export class ContextLimitLoader extends Context.Service<ContextLimitLoader, ContextLimitLoaderInterface>()(
-  "@rsmrtk/ACPUsageContextLimitLoader",
+  "@nami/ACPUsageContextLimitLoader",
 ) {}
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ACPUsage") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ACPUsage") {}
 
 export function messageLoaderFromSDK(sdk: SDK): MessageLoaderInterface {
   return MessageLoader.of({

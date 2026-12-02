@@ -1,7 +1,7 @@
 import { parseDiffFromFile, parsePatchFiles, type FileDiffMetadata } from "@pierre/diffs"
 import { parsePatch } from "diff"
-import type { SnapshotFileDiff, VcsFileDiff } from "@rsmrtk/sdk/v2"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
+import type { SnapshotFileDiff, VcsFileDiff } from "@nami/sdk/v2"
+import type { FileDiffInfo } from "@nami/client/promise"
 
 type LegacyDiff = {
   file: string

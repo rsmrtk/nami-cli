@@ -28,7 +28,7 @@ jobs:
       - name: Run nami
         uses: anomalyco/nami/github@2c14fc5586fe0b88e5c04732d2e846769cc35671 # latest
         env:
-          RSMRTK_API_KEY: ${{ secrets.RSMRTK_API_KEY }}
-          RSMRTK_PERMISSION: '{"bash": "deny"}'
+          NAMI_API_KEY: ${{ secrets.NAMI_API_KEY }}
+          NAMI_PERMISSION: '{"bash": "deny"}'
         with:
           model: nami/claude-opus-4-5

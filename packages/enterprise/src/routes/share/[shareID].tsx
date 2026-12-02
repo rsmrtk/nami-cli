@@ -1,31 +1,31 @@
-import { Message, Model, Part, Session, SessionStatus, SnapshotFileDiff, UserMessage } from "@rsmrtk/sdk/v2"
-import { SessionTurn } from "@rsmrtk/session-ui/session-turn"
-import { SessionReview } from "@rsmrtk/session-ui/session-review"
-import { DataProvider } from "@rsmrtk/session-ui/context"
-import { FileComponentProvider } from "@rsmrtk/ui/context/file"
-import { WorkerPoolProvider } from "@rsmrtk/ui/context/worker-pool"
+import { Message, Model, Part, Session, SessionStatus, SnapshotFileDiff, UserMessage } from "@nami/sdk/v2"
+import { SessionTurn } from "@nami/session-ui/session-turn"
+import { SessionReview } from "@nami/session-ui/session-review"
+import { DataProvider } from "@nami/session-ui/context"
+import { FileComponentProvider } from "@nami/ui/context/file"
+import { WorkerPoolProvider } from "@nami/ui/context/worker-pool"
 import { createAsync, query, useParams } from "@solidjs/router"
 import { createMemo, createSignal, ErrorBoundary, For, Match, Show, Switch } from "solid-js"
 import { Share } from "~/core/share"
-import { Logo, Mark } from "@rsmrtk/ui/logo"
-import { IconButton } from "@rsmrtk/ui/icon-button"
-import { ProviderIcon } from "@rsmrtk/ui/provider-icon"
-import { iife } from "@rsmrtk/core/util/iife"
-import { Binary } from "@rsmrtk/core/util/binary"
-import { NamedError } from "@rsmrtk/core/util/error"
+import { Logo, Mark } from "@nami/ui/logo"
+import { IconButton } from "@nami/ui/icon-button"
+import { ProviderIcon } from "@nami/ui/provider-icon"
+import { iife } from "@nami/core/util/iife"
+import { Binary } from "@nami/core/util/binary"
+import { NamedError } from "@nami/core/util/error"
 import { DateTime } from "luxon"
 import { createStore } from "solid-js/store"
 import NotFound from "../[...404]"
-import { Tabs } from "@rsmrtk/ui/tabs"
-import { MessageNav } from "@rsmrtk/session-ui/message-nav"
-import { FileSSR } from "@rsmrtk/session-ui/file-ssr"
+import { Tabs } from "@nami/ui/tabs"
+import { MessageNav } from "@nami/session-ui/message-nav"
+import { FileSSR } from "@nami/session-ui/file-ssr"
 import { clientOnly } from "@solidjs/start"
 import { Meta, Title } from "@solidjs/meta"
 import { Base64 } from "js-base64"
 import { getRequestEvent } from "solid-js/web"
 
 const ClientOnlyWorkerPoolProvider = clientOnly(() =>
-  import("@rsmrtk/session-ui/pierre/worker").then((m) => ({
+  import("@nami/session-ui/pierre/worker").then((m) => ({
     default: (props: { children: any }) => (
       <WorkerPoolProvider pools={m.getWorkerPools()}>{props.children}</WorkerPoolProvider>
     ),
@@ -185,9 +185,9 @@ export default function () {
           return (
             <>
               <Show when={info().title}>
-                <Title>{info().title} | Rsmrtk</Title>
+                <Title>{info().title} | Nami</Title>
               </Show>
-              <Meta name="description" content="rsmrtk - The AI coding agent built for the terminal." />
+              <Meta name="description" content="nami - The AI coding agent built for the terminal." />
               <Meta property="og:image" content={ogImage()} />
               <Meta name="twitter:image" content={ogImage()} />
               <ClientOnlyWorkerPoolProvider>

@@ -1,6 +1,6 @@
 import { afterEach, expect } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { FSUtil } from "@nami/core/fs-util"
 import { Effect } from "effect"
 import { fileURLToPath } from "url"
 import { InstanceRef } from "../../src/effect/instance-ref"

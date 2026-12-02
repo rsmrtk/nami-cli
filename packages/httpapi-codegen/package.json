@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@rsmrtk/httpapi-codegen",
+  "name": "@nami/httpapi-codegen",
   "private": true,
   "type": "module",
   "exports": {

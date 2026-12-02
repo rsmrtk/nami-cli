@@ -28,10 +28,10 @@ export type ServiceClass<Self, Id extends string, Service> = Context.ServiceClas
  *
  * ```ts
  * class ServerAuthConfig extends ConfigService.Service<ServerAuthConfig>()(
- *   "@rsmrtk/ServerAuthConfig",
+ *   "@nami/ServerAuthConfig",
  *   {
- *     password: Config.string("RSMRTK_SERVER_PASSWORD").pipe(Config.option),
- *     username: Config.string("RSMRTK_SERVER_USERNAME").pipe(Config.withDefault("rsmrtk")),
+ *     password: Config.string("NAMI_SERVER_PASSWORD").pipe(Config.option),
+ *     username: Config.string("NAMI_SERVER_USERNAME").pipe(Config.withDefault("nami")),
  *   },
  * ) {}
  *

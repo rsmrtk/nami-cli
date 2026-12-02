@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test"
 import { Effect } from "effect"
 import { ProviderTransform } from "@/provider/transform"
 import { LLMRequestPrep } from "@/session/llm/request"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { ModelsDev } from "@rsmrtk/core/models-dev"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { ModelsDev } from "@nami/core/models-dev"
 import { generateText, jsonSchema, type ModelMessage } from "ai"
 import { createAmazonBedrock, type AmazonBedrockLanguageModelOptions } from "@ai-sdk/amazon-bedrock"
 import { createAnthropic } from "@ai-sdk/anthropic"
@@ -2038,7 +2038,7 @@ describe("ProviderTransform.schema - openai supported schema subset", () => {
   })
 
   test.each([
-    ["rsmrtk", "@ai-sdk/openai"],
+    ["nami", "@ai-sdk/openai"],
     ["custom-openai-compatible", "@ai-sdk/openai"],
     ["azure", "@ai-sdk/azure"],
   ])("sanitizes %s models using %s", (providerID, npm) => {
@@ -2437,7 +2437,7 @@ describe("ProviderTransform.message - surrogate sanitization", () => {
         content: [
           { type: "text", text: text("assistant text") },
           { type: "reasoning", text: text("assistant reasoning") },
-          { type: "tool-call", toolCallId: "call-1", toolName: "Read", input: { filePath: ".rsmrtk/tool/emoji.ts" } },
+          { type: "tool-call", toolCallId: "call-1", toolName: "Read", input: { filePath: ".nami/tool/emoji.ts" } },
           {
             type: "tool-result",
             toolCallId: "call-2",
@@ -3289,11 +3289,11 @@ describe("ProviderTransform.message - strip openai metadata when store=false", (
   })
 
   test("preserves metadata using providerID key when store is false", () => {
-    const rsmrtkModel = {
+    const namiModel = {
       ...openaiModel,
-      providerID: "rsmrtk",
+      providerID: "nami",
       api: {
-        id: "rsmrtk-test",
+        id: "nami-test",
         url: "https://api.nami.ai",
         npm: "@ai-sdk/openai-compatible",
       },
@@ -3306,7 +3306,7 @@ describe("ProviderTransform.message - strip openai metadata when store=false", (
             type: "text",
             text: "Hello",
             providerOptions: {
-              rsmrtk: {
+              nami: {
                 itemId: "msg_123",
                 otherOption: "value",
               },
@@ -3316,18 +3316,18 @@ describe("ProviderTransform.message - strip openai metadata when store=false", (
       },
     ] as any[]
 
-    const result = ProviderTransform.message(msgs, rsmrtkModel, { store: false }) as any[]
+    const result = ProviderTransform.message(msgs, namiModel, { store: false }) as any[]
 
-    expect(result[0].content[0].providerOptions?.rsmrtk?.itemId).toBe("msg_123")
-    expect(result[0].content[0].providerOptions?.rsmrtk?.otherOption).toBe("value")
+    expect(result[0].content[0].providerOptions?.nami?.itemId).toBe("msg_123")
+    expect(result[0].content[0].providerOptions?.nami?.otherOption).toBe("value")
   })
 
   test("preserves itemId across all providerOptions keys", () => {
-    const rsmrtkModel = {
+    const namiModel = {
       ...openaiModel,
-      providerID: "rsmrtk",
+      providerID: "nami",
       api: {
-        id: "rsmrtk-test",
+        id: "nami-test",
         url: "https://api.nami.ai",
         npm: "@ai-sdk/openai-compatible",
       },
@@ -3337,7 +3337,7 @@ describe("ProviderTransform.message - strip openai metadata when store=false", (
         role: "assistant",
         providerOptions: {
           openai: { itemId: "msg_root" },
-          rsmrtk: { itemId: "msg_rsmrtk" },
+          nami: { itemId: "msg_nami" },
           extra: { itemId: "msg_extra" },
         },
         content: [
@@ -3346,7 +3346,7 @@ describe("ProviderTransform.message - strip openai metadata when store=false", (
             text: "Hello",
             providerOptions: {
               openai: { itemId: "msg_openai_part" },
-              rsmrtk: { itemId: "msg_rsmrtk_part" },
+              nami: { itemId: "msg_nami_part" },
               extra: { itemId: "msg_extra_part" },
             },
           },
@@ -3354,13 +3354,13 @@ describe("ProviderTransform.message - strip openai metadata when store=false", (
       },
     ] as any[]
 
-    const result = ProviderTransform.message(msgs, rsmrtkModel, { store: false }) as any[]
+    const result = ProviderTransform.message(msgs, namiModel, { store: false }) as any[]
 
     expect(result[0].providerOptions?.openai?.itemId).toBe("msg_root")
-    expect(result[0].providerOptions?.rsmrtk?.itemId).toBe("msg_rsmrtk")
+    expect(result[0].providerOptions?.nami?.itemId).toBe("msg_nami")
     expect(result[0].providerOptions?.extra?.itemId).toBe("msg_extra")
     expect(result[0].content[0].providerOptions?.openai?.itemId).toBe("msg_openai_part")
-    expect(result[0].content[0].providerOptions?.rsmrtk?.itemId).toBe("msg_rsmrtk_part")
+    expect(result[0].content[0].providerOptions?.nami?.itemId).toBe("msg_nami_part")
     expect(result[0].content[0].providerOptions?.extra?.itemId).toBe("msg_extra_part")
   })
 
@@ -3846,8 +3846,8 @@ describe("ProviderTransform sampling defaults - DeepSeek", () => {
 
   test.each([
     ["deepseek", "deepseek-v4-flash"],
-    ["rsmrtk", "deepseek-v4-flash"],
-    ["rsmrtk-go", "deepseek-v4-flash"],
+    ["nami", "deepseek-v4-flash"],
+    ["nami-go", "deepseek-v4-flash"],
     ["openrouter", "deepseek/deepseek-v4-flash-0731"],
     ["ollama-cloud", "deepseek-v4-flash:0731"],
   ])("defaults top_p for %s/%s", (providerID, id) => {

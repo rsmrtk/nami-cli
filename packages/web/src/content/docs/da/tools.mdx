@@ -156,7 +156,7 @@ Søk etter filer ved at bruge glob-mønstre som `**/*.js` eller `src/**/*.ts`. R
 Samhandle med dine konfigurerte LSP-servere for at få kodeintelligensfunksjoner som definisjoner, referanser, sveveinformasjon og anropshierarki.
 
 :::note
-Dette verktøyet er bare tilgængelig når `RSMRTK_EXPERIMENTAL_LSP_TOOL=true` (eller `RSMRTK_EXPERIMENTAL=true`).
+Dette verktøyet er bare tilgængelig når `NAMI_EXPERIMENTAL_LSP_TOOL=true` (eller `NAMI_EXPERIMENTAL=true`).
 :::
 
 ```json title="nami.json" {4}
@@ -253,12 +253,12 @@ Lar LLM hente og lese nettsider. Nyttig for at slå opp dokumentasjon eller fors
 Søk på nettet for informasjon.
 
 :::note
-Dette verktøyet er bare tilgængelig når du bruger Nami-leverandøren eller når miljøvariabelen `RSMRTK_ENABLE_EXA` er satt til en sannverdi (f.eks. `true` eller `1`).
+Dette verktøyet er bare tilgængelig når du bruger Nami-leverandøren eller når miljøvariabelen `NAMI_ENABLE_EXA` er satt til en sannverdi (f.eks. `true` eller `1`).
 
 Slik aktiverer du når du starter Nami:
 
 ```bash
-RSMRTK_ENABLE_EXA=1 nami
+NAMI_ENABLE_EXA=1 nami
 ```
 
 :::

@@ -1,9 +1,9 @@
 import fs from "fs/promises"
 import os from "os"
 import { Effect } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { EffectFlock } from "@rsmrtk/core/util/effect-flock"
-import { Global } from "@rsmrtk/core/global"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { EffectFlock } from "@nami/core/util/effect-flock"
+import { Global } from "@nami/core/global"
 
 type Msg = {
   key: string

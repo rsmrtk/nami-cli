@@ -1,6 +1,6 @@
 export * as WebSearchTool from "./websearch"
 
-import { ToolFailure } from "@rsmrtk/llm"
+import { ToolFailure } from "@nami/llm"
 import { Context, Duration, Effect, Layer, Schema } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/unstable/http"
 import { makeLocationNode } from "../effect/app-node"
@@ -67,17 +67,17 @@ export interface Config {
   readonly parallelApiKey?: string
 }
 
-export class ConfigService extends Context.Service<ConfigService, Config>()("@rsmrtk/v2/WebSearchConfig") {}
+export class ConfigService extends Context.Service<ConfigService, Config>()("@nami/v2/WebSearchConfig") {}
 
 /** Isolates the retained product environment contract from the generic tool implementation. */
 export const defaultConfigLayer = Layer.sync(ConfigService, () =>
   ConfigService.of({
     provider:
-      process.env.RSMRTK_WEBSEARCH_PROVIDER === "exa" || process.env.RSMRTK_WEBSEARCH_PROVIDER === "parallel"
-        ? process.env.RSMRTK_WEBSEARCH_PROVIDER
+      process.env.NAMI_WEBSEARCH_PROVIDER === "exa" || process.env.NAMI_WEBSEARCH_PROVIDER === "parallel"
+        ? process.env.NAMI_WEBSEARCH_PROVIDER
         : undefined,
-    enableExa: truthy("RSMRTK_EXPERIMENTAL") || truthy("RSMRTK_ENABLE_EXA") || truthy("RSMRTK_EXPERIMENTAL_EXA"),
-    enableParallel: truthy("RSMRTK_ENABLE_PARALLEL") || truthy("RSMRTK_EXPERIMENTAL_PARALLEL"),
+    enableExa: truthy("NAMI_EXPERIMENTAL") || truthy("NAMI_ENABLE_EXA") || truthy("NAMI_EXPERIMENTAL_EXA"),
+    enableParallel: truthy("NAMI_ENABLE_PARALLEL") || truthy("NAMI_EXPERIMENTAL_PARALLEL"),
     exaApiKey: process.env.EXA_API_KEY,
     parallelApiKey: process.env.PARALLEL_API_KEY,
   }),
@@ -237,7 +237,7 @@ const layer = Layer.effectDiscard(
                         // V2 invocation context does not safely expose the model yet.
                       },
                       {
-                        "User-Agent": `rsmrtk/${InstallationVersion}`,
+                        "User-Agent": `nami/${InstallationVersion}`,
                         ...(config.parallelApiKey ? { Authorization: `Bearer ${config.parallelApiKey}` } : {}),
                       },
                     )

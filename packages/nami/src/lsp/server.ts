@@ -1,17 +1,17 @@
 import type { ChildProcessWithoutNullStreams } from "child_process"
 import path from "path"
 import os from "os"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import { text } from "node:stream/consumers"
 import fs from "fs/promises"
 import { Filesystem } from "@/util/filesystem"
 import type { InstanceContext } from "../project/instance-context"
 import { Archive } from "@/util/archive"
 import { Process } from "@/util/process"
-import { which } from "@rsmrtk/core/util/which"
-import { Module } from "@rsmrtk/core/util/module"
+import { which } from "@nami/core/util/which"
+import { Module } from "@nami/core/util/module"
 import { spawn } from "./launch"
-import { Npm } from "@rsmrtk/core/npm"
+import { Npm } from "@nami/core/npm"
 import type { RuntimeFlags } from "@/effect/runtime-flags"
 
 const pathExists = async (p: string) =>
@@ -1243,7 +1243,7 @@ export const JDTLS: Info = {
         }
       })(),
     )
-    const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "rsmrtk-jdtls-data"))
+    const dataDir = await fs.mkdtemp(path.join(os.tmpdir(), "nami-jdtls-data"))
     return {
       process: spawn(
         java,

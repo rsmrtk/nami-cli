@@ -1,4 +1,4 @@
-// Subprocess integration tests for `rsmrtk serve`. Spawns the real CLI in
+// Subprocess integration tests for `nami serve`. Spawns the real CLI in
 // headless mode and exercises it over HTTP — this is the only test tier that
 // catches bugs spanning argv → server boot → routing → instance loading.
 //
@@ -10,14 +10,14 @@ import { Effect } from "effect"
 import { HttpClient } from "effect/unstable/http"
 import { cliIt } from "../../lib/cli-process"
 
-describe("rsmrtk serve (subprocess)", () => {
+describe("nami serve (subprocess)", () => {
   // Smoke test: server starts, binds a port, and /global/health responds.
   // If this fails, all other serve tests likely will too — debug here first.
   cliIt.live(
     "starts, binds a port, and serves /global/health",
-    ({ rsmrtk }) =>
+    ({ nami }) =>
       Effect.gen(function* () {
-        const server = yield* rsmrtk.serve()
+        const server = yield* nami.serve()
         expect(server.port).toBeGreaterThan(0)
         expect(server.url).toMatch(/^http:\/\//)
 
@@ -38,12 +38,12 @@ describe("rsmrtk serve (subprocess)", () => {
   // to wire the finalizer) would leak processes on every test run.
   cliIt.live(
     "kills the subprocess on scope close",
-    ({ rsmrtk }) =>
+    ({ nami }) =>
       Effect.gen(function* () {
         // Inner scope so we can observe `.exited` resolving after it closes.
         const exitedPromise = yield* Effect.scoped(
           Effect.gen(function* () {
-            const server = yield* rsmrtk.serve()
+            const server = yield* nami.serve()
             // Capture the Promise, not the resolved value — scope closes after
             // this gen returns, at which point the finalizer kills the child.
             return server.exited

@@ -10,10 +10,10 @@ describe("hasExistingAppState", () => {
     expect(hasExistingAppState([file("Local State"), directory("Crashpad")])).toBe(false)
   })
 
-  test("recognizes state written by an earlier Rsmrtk launch", () => {
-    expect(hasExistingAppState([file("rsmrtk.settings")])).toBe(true)
-    expect(hasExistingAppState([file("rsmrtk.global.dat")])).toBe(true)
+  test("recognizes state written by an earlier Nami launch", () => {
+    expect(hasExistingAppState([file("nami.settings")])).toBe(true)
+    expect(hasExistingAppState([file("nami.global.dat")])).toBe(true)
     expect(hasExistingAppState([file("window-state-abc.json")])).toBe(true)
-    expect(hasExistingAppState([directory("rsmrtk")])).toBe(true)
+    expect(hasExistingAppState([directory("nami")])).toBe(true)
   })
 })

@@ -26,7 +26,7 @@ export interface Transformable<DraftApi> {
   readonly reload: Reload
 }
 
-const CurrentBatch = Context.Reference<Set<Reload> | undefined>("@rsmrtk/State/CurrentBatch", {
+const CurrentBatch = Context.Reference<Set<Reload> | undefined>("@nami/State/CurrentBatch", {
   defaultValue: () => undefined,
 })
 

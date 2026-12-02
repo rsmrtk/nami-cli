@@ -151,8 +151,8 @@ const icons = {
   },
 }
 
-const spriteID = "rsmrtk-v2-icon-sprite"
-const symbol = (name: keyof typeof icons) => `rsmrtk-v2-icon-${name}`
+const spriteID = "nami-v2-icon-sprite"
+const symbol = (name: keyof typeof icons) => `nami-v2-icon-${name}`
 let spriteInserted = false
 
 function ensureSprite() {

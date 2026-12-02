@@ -1,9 +1,9 @@
-import { SessionMessage } from "@rsmrtk/core/session/message"
-import { SessionV2 } from "@rsmrtk/core/session"
+import { SessionMessage } from "@nami/core/session/message"
+import { SessionV2 } from "@nami/core/session"
 import { Effect, Schema } from "effect"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Api } from "../api"
-import { InvalidCursorError, SessionNotFoundError, UnknownError } from "@rsmrtk/protocol/errors"
+import { InvalidCursorError, SessionNotFoundError, UnknownError } from "@nami/protocol/errors"
 
 const DefaultMessagesLimit = 50
 

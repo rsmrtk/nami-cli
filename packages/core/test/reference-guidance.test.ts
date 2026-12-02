@@ -1,10 +1,10 @@
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { Reference } from "@rsmrtk/core/reference"
-import { ReferenceGuidance } from "@rsmrtk/core/reference/guidance"
-import { SystemContext } from "@rsmrtk/core/system-context/index"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { AbsolutePath } from "@nami/core/schema"
+import { Reference } from "@nami/core/reference"
+import { ReferenceGuidance } from "@nami/core/reference/guidance"
+import { SystemContext } from "@nami/core/system-context/index"
 import { it } from "./lib/effect"
 
 const guidanceLayer = (referenceLayer: Layer.Layer<Reference.Service>) =>

@@ -2,12 +2,12 @@ import { expect, test } from "bun:test"
 import { Effect } from "effect"
 import * as DateTime from "effect/DateTime"
 import { SessionID } from "../../src/session/schema"
-import { EventV2 } from "@rsmrtk/core/event"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { SessionEvent } from "@rsmrtk/core/session/event"
-import { SessionMessageUpdater } from "@rsmrtk/core/session/message-updater"
-import { SessionMessage } from "@rsmrtk/core/session/message"
+import { EventV2 } from "@nami/core/event"
+import { ModelV2 } from "@nami/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { SessionEvent } from "@nami/core/session/event"
+import { SessionMessageUpdater } from "@nami/core/session/message-updater"
+import { SessionMessage } from "@nami/core/session/message"
 
 test.skip("step snapshots carry over to assistant messages", () => {
   const state: SessionMessageUpdater.MemoryState = { messages: [] }

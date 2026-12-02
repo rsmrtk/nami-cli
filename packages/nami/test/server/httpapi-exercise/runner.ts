@@ -1,6 +1,6 @@
-import { Flag } from "@rsmrtk/core/flag/flag"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
+import { Flag } from "@nami/core/flag/flag"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { SessionV1 } from "@nami/core/v1/session"
 import { Cause, Duration, Effect, Layer, Scope } from "effect"
 import { TestLLMServer } from "../../lib/llm-server"
 import type { Config } from "../../../src/config/config"
@@ -11,8 +11,8 @@ import { call, callAuthProbe, disposeApps } from "./backend"
 import { original } from "./environment"
 import { runtime } from "./runtime"
 import type { ActiveScenario, Options, ProjectOptions, Result, Scenario, ScenarioContext, SeededContext } from "./types"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 
 export function runScenario(options: Options) {
   return (scenario: Scenario) => {
@@ -126,7 +126,7 @@ function withContext<A, E>(
         const base: ScenarioContext = {
           directory: context.dir?.path,
           headers: (extra) => ({
-            ...(context.dir?.path ? { "x-rsmrtk-directory": context.dir.path } : {}),
+            ...(context.dir?.path ? { "x-nami-directory": context.dir.path } : {}),
             ...extra,
           }),
           file: (name, content) =>
@@ -258,8 +258,8 @@ function fakeLlmConfig(url: string): Partial<ConfigV1.Info> {
 
 const resetState = Effect.promise(async () => {
   const modules = await runtime()
-  Flag.RSMRTK_SERVER_PASSWORD = original.RSMRTK_SERVER_PASSWORD
-  Flag.RSMRTK_SERVER_USERNAME = original.RSMRTK_SERVER_USERNAME
+  Flag.NAMI_SERVER_PASSWORD = original.NAMI_SERVER_PASSWORD
+  Flag.NAMI_SERVER_USERNAME = original.NAMI_SERVER_USERNAME
   await disposeApps()
   await modules.disposeAllInstances()
   await modules.resetDatabase()

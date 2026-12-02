@@ -7,7 +7,7 @@ import {
   wslTerminalArgs,
 } from "./policy"
 import {
-  expectRsmrtkVersion,
+  expectNamiVersion,
   pendingRestartAfterWslInstall,
   pollWslHealth,
   wslServerIdsToStartOnInitialize,
@@ -15,7 +15,7 @@ import {
 import { createWslServersController, type WslServerConfig } from "./servers"
 
 let persistedServers: WslServerConfig[] = []
-let releaseRsmrtkResolve: (() => void) | undefined
+let releaseNamiResolve: (() => void) | undefined
 
 test("starts every configured WSL server on initialization", () => {
   expect(
@@ -27,13 +27,13 @@ test("starts every configured WSL server on initialization", () => {
 })
 
 test("rejects an update that did not install the desktop version", () => {
-  expect(() => expectRsmrtkVersion("1.16.2", "1.16.2")).not.toThrow()
-  expect(() => expectRsmrtkVersion("1.14.35", "1.16.2")).toThrow(
-    "Rsmrtk update finished but Debian still reports 1.14.35; expected 1.16.2",
+  expect(() => expectNamiVersion("1.16.2", "1.16.2")).not.toThrow()
+  expect(() => expectNamiVersion("1.14.35", "1.16.2")).toThrow(
+    "Nami update finished but Debian still reports 1.14.35; expected 1.16.2",
   )
 })
 
-test("restarts an existing distro server after updating Rsmrtk", () => {
+test("restarts an existing distro server after updating Nami", () => {
   expect(
     wslServerIdToRestart(
       [
@@ -55,7 +55,7 @@ test("clears cached distro probes when removing a WSL server", () => {
       {
         Debian: {
           distro: "Debian",
-          resolvedPath: "/home/luke/.rsmrtk/bin/rsmrtk",
+          resolvedPath: "/home/luke/.nami/bin/nami",
           version: "1.16.2",
           expectedVersion: "1.16.2",
           matchesDesktop: true,
@@ -64,7 +64,7 @@ test("clears cached distro probes when removing a WSL server", () => {
       },
       "Debian",
     ),
-  ).toEqual({ distroProbes: {}, rsmrtkChecks: {} })
+  ).toEqual({ distroProbes: {}, namiChecks: {} })
 })
 
 test("opens terminals for distro names containing spaces", () => {
@@ -104,9 +104,9 @@ test("derives a required Windows restart from the post-install runtime probe", (
   expect(pendingRestartAfterWslInstall({ available: true, version: "WSL version: 2.6.1", error: null })).toBe(false)
 })
 
-test("ignores stale background Rsmrtk checks after removing a WSL server", async () => {
+test("ignores stale background Nami checks after removing a WSL server", async () => {
   persistedServers = []
-  releaseRsmrtkResolve = undefined
+  releaseNamiResolve = undefined
   const controller = createWslServersController(
     "1.16.2",
     async () => ({
@@ -115,25 +115,25 @@ test("ignores stale background Rsmrtk checks after removing a WSL server", async
         onExit: () => undefined,
       },
       url: "http://127.0.0.1:4096",
-      username: "rsmrtk",
+      username: "nami",
       password: "secret",
     }),
     testControllerOptions(),
   )
 
   await controller.addServer("Debian")
-  await waitFor(() => !!releaseRsmrtkResolve)
+  await waitFor(() => !!releaseNamiResolve)
   await controller.removeServer("wsl:Debian")
-  releaseRsmrtkResolve?.()
+  releaseNamiResolve?.()
   await new Promise((resolve) => setTimeout(resolve, 0))
 
   expect(controller.getState().servers).toEqual([])
-  expect(controller.getState().rsmrtkChecks).toEqual({})
+  expect(controller.getState().namiChecks).toEqual({})
 })
 
-test("ignores stale startup Rsmrtk checks after removing a WSL server", async () => {
+test("ignores stale startup Nami checks after removing a WSL server", async () => {
   persistedServers = [{ id: "wsl:Debian", distro: "Debian" }]
-  releaseRsmrtkResolve = undefined
+  releaseNamiResolve = undefined
   const controller = createWslServersController(
     "1.16.2",
     async () => new Promise<never>(() => undefined),
@@ -141,20 +141,20 @@ test("ignores stale startup Rsmrtk checks after removing a WSL server", async ()
   )
 
   await controller.initialize()
-  await waitFor(() => !!releaseRsmrtkResolve)
+  await waitFor(() => !!releaseNamiResolve)
   await controller.removeServer("wsl:Debian")
-  releaseRsmrtkResolve?.()
+  releaseNamiResolve?.()
   await new Promise((resolve) => setTimeout(resolve, 0))
 
   expect(controller.getState().servers).toEqual([])
-  expect(controller.getState().rsmrtkChecks).toEqual({})
+  expect(controller.getState().namiChecks).toEqual({})
 })
 
-test("probes addable distros in parallel before checking Rsmrtk", async () => {
+test("probes addable distros in parallel before checking Nami", async () => {
   persistedServers = []
   const started: string[] = []
   const release = new Map<string, () => void>()
-  const rsmrtk: string[] = []
+  const nami: string[] = []
   const controller = createWslServersController("1.16.2", async () => new Promise<never>(() => undefined), {
     ...testControllerOptions(),
     probeDistro: async (distro) => {
@@ -162,28 +162,28 @@ test("probes addable distros in parallel before checking Rsmrtk", async () => {
       await new Promise<void>((resolve) => release.set(distro, resolve))
       return { name: distro, canExecute: true, hasBash: true, hasCurl: true, error: null }
     },
-    resolveRsmrtk: async (distro) => {
-      rsmrtk.push(distro)
-      return "/home/me/.rsmrtk/bin/rsmrtk"
+    resolveNami: async (distro) => {
+      nami.push(distro)
+      return "/home/me/.nami/bin/nami"
     },
   })
 
   const task = controller.probeAddable(["Debian", "Ubuntu"])
   await waitFor(() => started.length === 2)
   expect(started).toEqual(["Debian", "Ubuntu"])
-  expect(rsmrtk).toEqual([])
+  expect(nami).toEqual([])
   release.get("Debian")?.()
   release.get("Ubuntu")?.()
   await task
 
   expect(Object.keys(controller.getState().distroProbes)).toEqual(["Debian", "Ubuntu"])
-  expect(rsmrtk).toEqual(["Debian", "Ubuntu"])
-  expect(Object.keys(controller.getState().rsmrtkChecks)).toEqual(["Debian", "Ubuntu"])
+  expect(nami).toEqual(["Debian", "Ubuntu"])
+  expect(Object.keys(controller.getState().namiChecks)).toEqual(["Debian", "Ubuntu"])
 })
 
-test("does not check Rsmrtk in addable distros that cannot execute commands", async () => {
+test("does not check Nami in addable distros that cannot execute commands", async () => {
   persistedServers = []
-  const rsmrtk: string[] = []
+  const nami: string[] = []
   const controller = createWslServersController("1.16.2", async () => new Promise<never>(() => undefined), {
     ...testControllerOptions(),
     probeDistro: async (distro) => ({
@@ -193,17 +193,17 @@ test("does not check Rsmrtk in addable distros that cannot execute commands", as
       hasCurl: distro === "Debian",
       error: distro === "Debian" ? null : "Open Ubuntu once to finish setup",
     }),
-    resolveRsmrtk: async (distro) => {
-      rsmrtk.push(distro)
-      return "/home/me/.rsmrtk/bin/rsmrtk"
+    resolveNami: async (distro) => {
+      nami.push(distro)
+      return "/home/me/.nami/bin/nami"
     },
   })
 
   await controller.probeAddable(["Debian", "Ubuntu"])
 
   expect(Object.keys(controller.getState().distroProbes)).toEqual(["Debian", "Ubuntu"])
-  expect(rsmrtk).toEqual(["Debian"])
-  expect(Object.keys(controller.getState().rsmrtkChecks)).toEqual(["Debian"])
+  expect(nami).toEqual(["Debian"])
+  expect(Object.keys(controller.getState().namiChecks)).toEqual(["Debian"])
 })
 
 async function waitFor(check: () => boolean) {
@@ -221,11 +221,11 @@ function testControllerOptions() {
       persistedServers = servers
     },
     readCommandVersion: async () => "1.16.2",
-    resolveRsmrtk: async () => {
+    resolveNami: async () => {
       await new Promise<void>((resolve) => {
-        releaseRsmrtkResolve = resolve
+        releaseNamiResolve = resolve
       })
-      return "/home/me/.rsmrtk/bin/rsmrtk"
+      return "/home/me/.nami/bin/nami"
     },
   }
 }

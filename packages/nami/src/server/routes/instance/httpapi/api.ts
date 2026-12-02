@@ -1,10 +1,10 @@
 import { Schema } from "effect"
 import { HttpApi } from "effect/unstable/httpapi"
-import { EventV2 } from "@rsmrtk/core/event"
+import { EventV2 } from "@nami/core/event"
 import { EventManifest } from "@/event-manifest"
-import { Credential } from "@rsmrtk/core/credential"
-import { Integration } from "@rsmrtk/core/integration"
-import { SkillV2 } from "@rsmrtk/core/skill"
+import { Credential } from "@nami/core/credential"
+import { Integration } from "@nami/core/integration"
+import { SkillV2 } from "@nami/core/skill"
 import { InstanceDisposed } from "@/server/event"
 import { Question } from "@/question"
 import { ConfigApi } from "./groups/config"
@@ -25,9 +25,9 @@ import { SessionApi } from "./groups/session"
 import { SyncApi } from "./groups/sync"
 import { TuiApi } from "./groups/tui"
 import { WorkspaceApi } from "./groups/workspace"
-import { makeApi } from "@rsmrtk/protocol/api"
-import { LocationMiddleware } from "@rsmrtk/server/location"
-import { SessionLocationMiddleware } from "@rsmrtk/server/middleware/session-location"
+import { makeApi } from "@nami/protocol/api"
+import { LocationMiddleware } from "@nami/server/location"
+import { SessionLocationMiddleware } from "@nami/server/middleware/session-location"
 import { GlobalApi } from "./groups/global"
 import { Authorization } from "./middleware/authorization"
 import { SchemaErrorMiddleware } from "./middleware/schema-error"
@@ -51,14 +51,14 @@ export const ServerApi = makeApi({
   sessionLocationMiddleware: SessionLocationMiddleware,
 })
 
-export const RootHttpApi = HttpApi.make("rsmrtk-root")
+export const RootHttpApi = HttpApi.make("nami-root")
   .addHttpApi(ControlApi)
   .addHttpApi(ControlPlaneApi)
   .addHttpApi(GlobalApi)
   .middleware(SchemaErrorMiddleware)
   .middleware(Authorization)
 
-export const InstanceHttpApi = HttpApi.make("rsmrtk-instance")
+export const InstanceHttpApi = HttpApi.make("nami-instance")
   .addHttpApi(ConfigApi)
   .addHttpApi(ExperimentalApi)
   .addHttpApi(FileApi)
@@ -76,7 +76,7 @@ export const InstanceHttpApi = HttpApi.make("rsmrtk-instance")
   .addHttpApi(WorkspaceApi)
   .middleware(SchemaErrorMiddleware)
 
-export const RsmrtkHttpApi = HttpApi.make("rsmrtk")
+export const NamiHttpApi = HttpApi.make("nami")
   .addHttpApi(RootHttpApi)
   .addHttpApi(EventApi)
   .addHttpApi(InstanceHttpApi)

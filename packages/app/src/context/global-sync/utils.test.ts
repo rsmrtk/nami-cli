@@ -4,7 +4,7 @@ import type {
   ModelDefaultOutput,
   ModelListOutput,
   ProviderListOutput,
-} from "@rsmrtk/client/promise"
+} from "@nami/client/promise"
 import { directoryKey, normalizeAgentList, normalizePermissionRequest, normalizeProviderList } from "./utils"
 
 describe("normalizeAgentList", () => {
@@ -122,8 +122,8 @@ describe("normalizeProviderList", () => {
 
 describe("directoryKey", () => {
   test("normalizes slashes", () => {
-    expect(String(directoryKey("C:\\Repos\\sst\\rsmrtk"))).toBe("C:/Repos/sst/rsmrtk")
-    expect(String(directoryKey("C:/Repos/sst/rsmrtk"))).toBe("C:/Repos/sst/rsmrtk")
+    expect(String(directoryKey("C:\\Repos\\sst\\nami"))).toBe("C:/Repos/sst/nami")
+    expect(String(directoryKey("C:/Repos/sst/nami"))).toBe("C:/Repos/sst/nami")
   })
 
   test("preserves backslashes in posix paths", () => {
@@ -131,7 +131,7 @@ describe("directoryKey", () => {
   })
 
   test("trims trailing slashes without breaking roots", () => {
-    expect(String(directoryKey("C:/Repos/sst/rsmrtk/"))).toBe("C:/Repos/sst/rsmrtk")
+    expect(String(directoryKey("C:/Repos/sst/nami/"))).toBe("C:/Repos/sst/nami")
     expect(String(directoryKey("C:/"))).toBe("C:/")
     expect(String(directoryKey("/"))).toBe("/")
   })

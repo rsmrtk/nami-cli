@@ -112,7 +112,7 @@ ACP 経由で Nami を使用するには、`nami acp` コマンドを実行す�
       command = "nami",
       args = { "acp" },
       env = {
-        RSMRTK_API_KEY = os.getenv("RSMRTK_API_KEY")
+        NAMI_API_KEY = os.getenv("NAMI_API_KEY")
       }
     }
   }
@@ -140,7 +140,7 @@ require("codecompanion").setup({
 
 この構成は、Nami をチャットの ACP エージェントとして使用するように CodeCompanion をセットアップします。
 
-環境変数 (`RSMRTK_API_KEY` など) を渡す必要がある場合、詳細については、CodeCompanion.nvim ドキュメントの「[アダプターの構成: 環境変数](https://codecompanion.olimorris.dev/getting-started#setting-an-api-key)」を参照してください。
+環境変数 (`NAMI_API_KEY` など) を渡す必要がある場合、詳細については、CodeCompanion.nvim ドキュメントの「[アダプターの構成: 環境変数](https://codecompanion.olimorris.dev/getting-started#setting-an-api-key)」を参照してください。
 
 ## サポート
 

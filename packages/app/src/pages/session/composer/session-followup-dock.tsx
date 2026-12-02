@@ -1,8 +1,8 @@
 import { For, Show, createMemo } from "solid-js"
 import { createStore } from "solid-js/store"
-import { Button } from "@rsmrtk/ui/button"
-import { DockTray } from "@rsmrtk/ui/dock-surface"
-import { IconButton } from "@rsmrtk/ui/icon-button"
+import { Button } from "@nami/ui/button"
+import { DockTray } from "@nami/ui/dock-surface"
+import { IconButton } from "@nami/ui/icon-button"
 import { useLanguage } from "@/context/language"
 
 export function SessionFollowupDock(props: {

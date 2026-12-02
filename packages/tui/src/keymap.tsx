@@ -18,18 +18,18 @@ import { useTuiConfig } from "./config"
 import { TuiKeybind } from "./config/keybind"
 
 export const LEADER_TOKEN = "leader"
-export const RSMRTK_BASE_MODE = "base"
+export const NAMI_BASE_MODE = "base"
 export const COMMAND_PALETTE_COMMAND = "command.palette.show"
 
-const RSMRTK_MODE_KEY = "rsmrtk.mode"
+const NAMI_MODE_KEY = "nami.mode"
 
-export const RsmrtkKeymapProvider = KeymapProvider
-export const useRsmrtkKeymap = useKeymap
+export const NamiKeymapProvider = KeymapProvider
+export const useNamiKeymap = useKeymap
 
 export { useBindings, useKeymapSelector }
 
 export type OpenTuiKeymap = ReturnType<typeof useKeymap>
-type RsmrtkModeStack = ReturnType<typeof createRsmrtkModeStack>
+type NamiModeStack = ReturnType<typeof createNamiModeStack>
 type CommandSlashEntry = {
   display: string
   description?: string
@@ -44,18 +44,18 @@ type BindingLookup = {
 type FormatConfig = { keybinds: BindingLookup }
 type ResolvedKeymapConfig = FormatConfig & { leader_timeout: number }
 
-const modeStacks = new WeakMap<OpenTuiKeymap, RsmrtkModeStack>()
+const modeStacks = new WeakMap<OpenTuiKeymap, NamiModeStack>()
 
 function isVisiblePaletteCommand(command: Command) {
   return command.hidden !== true && command.name !== COMMAND_PALETTE_COMMAND
 }
 
-export function createRsmrtkModeStack(keymap: OpenTuiKeymap) {
-  keymap.setData(RSMRTK_MODE_KEY, RSMRTK_BASE_MODE)
+export function createNamiModeStack(keymap: OpenTuiKeymap) {
+  keymap.setData(NAMI_MODE_KEY, NAMI_BASE_MODE)
 
   const offFields = keymap.registerLayerFields({
     mode(value, ctx) {
-      ctx.require(RSMRTK_MODE_KEY, value)
+      ctx.require(NAMI_MODE_KEY, value)
     },
   })
 
@@ -63,12 +63,12 @@ export function createRsmrtkModeStack(keymap: OpenTuiKeymap) {
   let disposed = false
 
   const update = () => {
-    keymap.setData(RSMRTK_MODE_KEY, stack.at(-1)?.mode ?? RSMRTK_BASE_MODE)
+    keymap.setData(NAMI_MODE_KEY, stack.at(-1)?.mode ?? NAMI_BASE_MODE)
   }
 
   const stackApi = {
     current() {
-      return stack.at(-1)?.mode ?? RSMRTK_BASE_MODE
+      return stack.at(-1)?.mode ?? NAMI_BASE_MODE
     },
     push(mode: string) {
       if (disposed) return () => {}
@@ -90,7 +90,7 @@ export function createRsmrtkModeStack(keymap: OpenTuiKeymap) {
       disposed = true
       stack.length = 0
       offFields()
-      keymap.setData(RSMRTK_MODE_KEY, undefined)
+      keymap.setData(NAMI_MODE_KEY, undefined)
       modeStacks.delete(keymap)
     },
   }
@@ -99,13 +99,13 @@ export function createRsmrtkModeStack(keymap: OpenTuiKeymap) {
   return stackApi
 }
 
-export function useRsmrtkModeStack() {
-  return getRsmrtkModeStack(useRsmrtkKeymap())
+export function useNamiModeStack() {
+  return getNamiModeStack(useNamiKeymap())
 }
 
-export function getRsmrtkModeStack(keymap: OpenTuiKeymap) {
+export function getNamiModeStack(keymap: OpenTuiKeymap) {
   const value = modeStacks.get(keymap)
-  if (!value) throw new Error("Rsmrtk mode stack is not registered for this keymap")
+  if (!value) throw new Error("Nami mode stack is not registered for this keymap")
   return value
 }
 
@@ -211,8 +211,8 @@ export function formatKeyBindings(bindings: Parameters<typeof formatCommandBindi
   return formatCommandBindingsExtra(bindings, formatOptions(config))
 }
 
-export function registerRsmrtkKeymap(keymap: OpenTuiKeymap, renderer: CliRenderer, config: ResolvedKeymapConfig) {
-  const modeStack = createRsmrtkModeStack(keymap)
+export function registerNamiKeymap(keymap: OpenTuiKeymap, renderer: CliRenderer, config: ResolvedKeymapConfig) {
+  const modeStack = createNamiModeStack(keymap)
   const offCommaBindings = registerCommaBindings(keymap)
   const offAliasExpander = registerKeyAliases(keymap)
   const offBaseLayout = registerBaseLayoutFallback(keymap)
@@ -258,7 +258,7 @@ export function useCommandShortcut(command: string): Accessor<string> {
 }
 
 export function useCommandSlashes(): Accessor<readonly CommandSlashEntry[]> {
-  const keymap = useRsmrtkKeymap()
+  const keymap = useNamiKeymap()
   const entries = useKeymapSelector((keymap: OpenTuiKeymap) =>
     keymap.getCommandEntries({
       visibility: "reachable",

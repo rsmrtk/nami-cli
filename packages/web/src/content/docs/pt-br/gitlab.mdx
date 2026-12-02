@@ -35,7 +35,7 @@ Aqui estamos usando um componente CI/CD criado pela comunidade para nami — [na
      - component: $CI_SERVER_FQDN/nagyv/gitlab-nami/nami@2
        inputs:
          config_dir: ${CI_PROJECT_DIR}/nami-config
-         auth_json: $RSMRTK_AUTH_JSON # O nome da variável para seu JSON de autenticação do Nami
+         auth_json: $NAMI_AUTH_JSON # O nome da variável para seu JSON de autenticação do Nami
          command: optional-custom-command
          message: "Seu prompt aqui"
    ```

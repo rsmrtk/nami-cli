@@ -1,2 +1,2 @@
 export * from "./generated/index"
-export type { EventsSubscribeOutput as RsmrtkEvent } from "./generated/types"
+export type { EventsSubscribeOutput as NamiEvent } from "./generated/types"

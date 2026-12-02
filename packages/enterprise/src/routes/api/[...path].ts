@@ -18,9 +18,9 @@ app
     openAPIRouteHandler(app, {
       documentation: {
         info: {
-          title: "Rsmrtk Enterprise API",
+          title: "Nami Enterprise API",
           version: "1.0.0",
-          description: "Rsmrtk Enterprise API endpoints",
+          description: "Nami Enterprise API endpoints",
         },
         openapi: "3.1.1",
       },

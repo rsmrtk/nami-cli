@@ -1,9 +1,9 @@
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { base64Encode } from "@nami/core/util/encode"
 import { expect, test } from "@playwright/test"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectSessionTitle } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/OpenFileExpand"
+const directory = "C:/Nami/OpenFileExpand"
 const projectID = "proj_open_file_expand"
 const sessionID = "ses_open_file_expand"
 const title = "Open file expand"
@@ -12,7 +12,7 @@ const server = `http://${process.env.PLAYWRIGHT_SERVER_HOST ?? "127.0.0.1"}:${pr
 test.use({ viewport: { width: 1440, height: 900 } })
 
 test("expands a folder whose path has a trailing Windows separator", async ({ page }) => {
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     directory,
     project: {
       id: projectID,
@@ -25,13 +25,13 @@ test("expands a folder whose path has a trailing Windows separator", async ({ pa
     provider: {
       all: [
         {
-          id: "rsmrtk",
-          name: "Rsmrtk",
+          id: "nami",
+          name: "Nami",
           models: { test: { id: "test", name: "Test", limit: { context: 200_000 } } },
         },
       ],
-      connected: ["rsmrtk"],
-      default: { providerID: "rsmrtk", modelID: "test" },
+      connected: ["nami"],
+      default: { providerID: "nami", modelID: "test" },
     },
     sessions: [
       {
@@ -86,22 +86,22 @@ test("expands a folder whose path has a trailing Windows separator", async ({ pa
         JSON.stringify({ general: { newLayoutDesigns: true, shouldDisplayTabsToast: false } }),
       )
       localStorage.setItem(
-        "rsmrtk.global.dat:server",
+        "nami.global.dat:server",
         JSON.stringify({
           projects: { local: [{ worktree: directory, expanded: true }] },
           lastProject: { local: directory },
         }),
       )
       localStorage.setItem(
-        "rsmrtk.global.dat:layout",
+        "nami.global.dat:layout",
         JSON.stringify({ review: { diffStyle: "split", panelOpened: true } }),
       )
       localStorage.setItem(
-        "rsmrtk.global.dat:review-panel-v2",
+        "nami.global.dat:review-panel-v2",
         JSON.stringify({ sidebarOpened: true, sidebarWidth: 240, expandMode: "collapse" }),
       )
       localStorage.setItem(
-        "rsmrtk.window.browser.dat:tabs",
+        "nami.window.browser.dat:tabs",
         JSON.stringify([{ type: "session", server, sessionId: sessionID }]),
       )
     },

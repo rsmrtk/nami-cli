@@ -1,8 +1,8 @@
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { Credential } from "@rsmrtk/core/credential"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { Integration } from "@rsmrtk/core/integration"
+import { Credential } from "@nami/core/credential"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { Integration } from "@nami/core/integration"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(LayerNode.compile(Credential.node))

@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test"
-import { base64Encode } from "@rsmrtk/core/util/encode"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { base64Encode } from "@nami/core/util/encode"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectAppVisible } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/PromptInputV2Editing"
+const directory = "C:/Nami/PromptInputV2Editing"
 const projectID = "proj_prompt_input_v2_editing"
 const sessionID = "ses_prompt_input_v2_editing"
 
 test("preserves the draft when a populated command menu triggers a built-in", async ({ page }) => {
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     directory,
     project: {
       id: projectID,

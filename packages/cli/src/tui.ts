@@ -1,8 +1,8 @@
-import { run } from "@rsmrtk/tui"
-import { TuiConfig } from "@rsmrtk/tui/config"
+import { run } from "@nami/tui"
+import { TuiConfig } from "@nami/tui/config"
 import { Effect } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { Global } from "@rsmrtk/core/global"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { Global } from "@nami/core/global"
 
 export function runTui(transport: { url: string; headers: RequestInit["headers"] }) {
   const config = TuiConfig.resolve({}, { terminalSuspend: false })

@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectAppVisible } from "../utils/waits"
 
 const draftID = "draft_new_session_panel_corner"
-const directory = "C:/Rsmrtk/NewSessionPanelCorner"
+const directory = "C:/Nami/NewSessionPanelCorner"
 const server = `http://${process.env.PLAYWRIGHT_SERVER_HOST ?? "127.0.0.1"}:${process.env.PLAYWRIGHT_SERVER_PORT ?? "4096"}`
 
 test.use({
@@ -12,7 +12,7 @@ test.use({
 })
 
 test("matches the rounded panel corners to the dark new-session background", async ({ page }, testInfo) => {
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     directory,
     project: {
       id: "proj_new_session_panel_corner",
@@ -29,17 +29,17 @@ test("matches the rounded panel corners to the dark new-session background", asy
   await page.addInitScript(
     ({ directory, draftID, server }) => {
       localStorage.setItem("settings.v3", JSON.stringify({ general: { newLayoutDesigns: true } }))
-      localStorage.setItem("rsmrtk-theme-id", "oc-2")
-      localStorage.setItem("rsmrtk-color-scheme", "dark")
+      localStorage.setItem("nami-theme-id", "oc-2")
+      localStorage.setItem("nami-color-scheme", "dark")
       localStorage.setItem(
-        "rsmrtk.global.dat:server",
+        "nami.global.dat:server",
         JSON.stringify({
           projects: { local: [{ worktree: directory, expanded: true }] },
           lastProject: { local: directory },
         }),
       )
       localStorage.setItem(
-        "rsmrtk.window.browser.dat:tabs",
+        "nami.window.browser.dat:tabs",
         JSON.stringify([{ type: "draft", draftID, server, directory }]),
       )
     },

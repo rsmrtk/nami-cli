@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { Hooks, PluginInput } from "@rsmrtk/plugin"
+import type { Hooks, PluginInput } from "@nami/plugin"
 import { CerebrasPlugin } from "../../src/plugin/cerebras"
 
 type ChatParams = NonNullable<Hooks["chat.params"]>

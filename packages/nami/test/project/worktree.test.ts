@@ -1,7 +1,7 @@
 import { afterEach, describe, expect } from "bun:test"
 import path from "path"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { FSUtil } from "@nami/core/fs-util"
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect"
 import { GlobalBus, type GlobalEvent } from "../../src/bus/global"
 import { Git } from "../../src/git"
@@ -88,7 +88,7 @@ describe("Worktree", () => {
 
           expect(info.name).toBeDefined()
           expect(typeof info.name).toBe("string")
-          expect(info.branch).toBe(`rsmrtk/${info.name}`)
+          expect(info.branch).toBe(`nami/${info.name}`)
           expect(info.directory).toContain(info.name)
         }),
       { git: true },
@@ -102,7 +102,7 @@ describe("Worktree", () => {
           const info = yield* svc.makeWorktreeInfo({ name: "my-feature" })
 
           expect(info.name).toBe("my-feature")
-          expect(info.branch).toBe("rsmrtk/my-feature")
+          expect(info.branch).toBe("nami/my-feature")
         }),
       { git: true },
     )
@@ -125,7 +125,7 @@ describe("Worktree", () => {
         Effect.gen(function* () {
           const test = yield* TestInstance
           const svc = yield* Worktree.Service
-          yield* git(test.directory, ["branch", "rsmrtk/my-feature"])
+          yield* git(test.directory, ["branch", "nami/my-feature"])
 
           const info = yield* svc.makeWorktreeInfo({ name: "my-feature", detached: true })
 
@@ -184,7 +184,7 @@ describe("Worktree", () => {
         withCreatedWorktree(undefined, ({ info }) =>
           Effect.gen(function* () {
             expect(info.name).toBeDefined()
-            expect(info.branch ?? "").toStartWith("rsmrtk/")
+            expect(info.branch ?? "").toStartWith("nami/")
             expect(info.directory).toBeDefined()
           }),
         ),
@@ -199,7 +199,7 @@ describe("Worktree", () => {
             const svc = yield* Worktree.Service
 
             expect(info.name).toBeDefined()
-            expect(info.branch ?? "").toStartWith("rsmrtk/")
+            expect(info.branch ?? "").toStartWith("nami/")
 
             expect(ready.name).toBe(info.name)
             expect(ready.branch).toBe(info.branch)
@@ -233,7 +233,7 @@ describe("Worktree", () => {
         withCreatedWorktree({ name: "test-workspace" }, ({ info }) =>
           Effect.gen(function* () {
             expect(info.name).toBe("test-workspace")
-            expect(info.branch).toBe("rsmrtk/test-workspace")
+            expect(info.branch).toBe("nami/test-workspace")
           }),
         ),
       { git: true },

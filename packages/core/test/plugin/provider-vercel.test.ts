@@ -1,12 +1,12 @@
-import { AISDK } from "@rsmrtk/core/aisdk"
+import { AISDK } from "@nami/core/aisdk"
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { PluginHost } from "@rsmrtk/core/plugin/host"
-import { VercelPlugin } from "@rsmrtk/core/plugin/provider/vercel"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { Catalog } from "@nami/core/catalog"
+import { ModelV2 } from "@nami/core/model"
+import { PluginV2 } from "@nami/core/plugin"
+import { PluginHost } from "@nami/core/plugin/host"
+import { VercelPlugin } from "@nami/core/plugin/provider/vercel"
+import { ProviderV2 } from "@nami/core/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
 
@@ -33,7 +33,7 @@ describe("VercelPlugin", () => {
       expect((yield* catalog.provider.get(ProviderV2.ID.make("vercel")))?.request.headers).toEqual({
         Existing: "1",
         "http-referer": "https://nami.ai/",
-        "x-title": "rsmrtk",
+        "x-title": "nami",
       })
     }),
   )

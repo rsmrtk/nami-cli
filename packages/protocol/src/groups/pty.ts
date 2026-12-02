@@ -1,13 +1,13 @@
-import { Pty } from "@rsmrtk/schema/pty"
-import { PtyTicket } from "@rsmrtk/schema/pty-ticket"
-import { Location } from "@rsmrtk/schema/location"
+import { Pty } from "@nami/schema/pty"
+import { PtyTicket } from "@nami/schema/pty-ticket"
+import { Location } from "@nami/schema/location"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/unstable/httpapi"
 import { ForbiddenError, PtyNotFoundError } from "../errors"
 import { LocationQuery, locationQueryOpenApi } from "./location"
 
 export const PTY_CONNECT_TICKET_QUERY = "ticket"
-export const PTY_CONNECT_TOKEN_HEADER = "x-rsmrtk-ticket"
+export const PTY_CONNECT_TOKEN_HEADER = "x-nami-ticket"
 export const PTY_CONNECT_TOKEN_HEADER_VALUE = "1"
 
 const PTY_CONNECT_PATH = /^\/api\/pty\/[^/]+\/connect$/

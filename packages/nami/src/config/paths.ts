@@ -1,11 +1,11 @@
 export * as ConfigPaths from "./paths"
 
 import path from "path"
-import { Flag } from "@rsmrtk/core/flag/flag"
-import { Global } from "@rsmrtk/core/global"
+import { Flag } from "@nami/core/flag/flag"
+import { Global } from "@nami/core/global"
 import { unique } from "remeda"
 import * as Effect from "effect/Effect"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 
 export const files = Effect.fn("ConfigPaths.projectFiles")(function* (
   name: string,
@@ -24,19 +24,19 @@ export const directories = Effect.fn("ConfigPaths.directories")(function* (direc
   const afs = yield* FSUtil.Service
   return unique([
     Global.Path.config,
-    ...(!Flag.RSMRTK_DISABLE_PROJECT_CONFIG
+    ...(!Flag.NAMI_DISABLE_PROJECT_CONFIG
       ? yield* afs.up({
-          targets: [".rsmrtk"],
+          targets: [".nami"],
           start: directory,
           stop: worktree,
         })
       : []),
     ...(yield* afs.up({
-      targets: [".rsmrtk"],
+      targets: [".nami"],
       start: Global.Path.home,
       stop: Global.Path.home,
     })),
-    ...(Flag.RSMRTK_CONFIG_DIR ? [Flag.RSMRTK_CONFIG_DIR] : []),
+    ...(Flag.NAMI_CONFIG_DIR ? [Flag.NAMI_CONFIG_DIR] : []),
   ])
 })
 

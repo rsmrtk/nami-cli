@@ -1,10 +1,10 @@
 import { createEffect, For, Match, on, onCleanup, onMount, Show, Switch, type Accessor, type JSX } from "solid-js"
 import { animate, type AnimationPlaybackControls } from "motion"
-import { useI18n } from "@rsmrtk/ui/context/i18n"
+import { useI18n } from "@nami/ui/context/i18n"
 import { createStore } from "solid-js/store"
-import { Collapsible } from "@rsmrtk/ui/collapsible"
-import type { IconProps } from "@rsmrtk/ui/icon"
-import { TextShimmer } from "@rsmrtk/ui/text-shimmer"
+import { Collapsible } from "@nami/ui/collapsible"
+import type { IconProps } from "@nami/ui/icon"
+import { TextShimmer } from "@nami/ui/text-shimmer"
 
 export type TriggerTitle = {
   title: string

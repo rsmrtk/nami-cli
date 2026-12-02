@@ -4,22 +4,22 @@ import { $ } from "bun"
 import path from "path"
 import { tmpdirScoped } from "../fixture/fixture"
 import { GlobalBus } from "../../src/bus/global"
-import { Database } from "@rsmrtk/core/database/database"
-import { ProjectTable } from "@rsmrtk/core/project/sql"
-import { SessionTable } from "@rsmrtk/core/session/sql"
-import { WorkspaceTable } from "@rsmrtk/core/control-plane/workspace.sql"
+import { Database } from "@nami/core/database/database"
+import { ProjectTable } from "@nami/core/project/sql"
+import { SessionTable } from "@nami/core/session/sql"
+import { WorkspaceTable } from "@nami/core/control-plane/workspace.sql"
 import { eq } from "drizzle-orm"
-import { Hash } from "@rsmrtk/core/util/hash"
+import { Hash } from "@nami/core/util/hash"
 import { SessionID } from "@/session/schema"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { WorkspaceV2 } from "@nami/core/workspace"
 import { Cause, Effect, Exit, Layer, Stream } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
-import { ProjectV2 } from "@rsmrtk/core/project"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { ProjectV2 } from "@nami/core/project"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { testEffect } from "../lib/effect"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
 
 const encoder = new TextEncoder()
 
@@ -120,8 +120,8 @@ describe("Project.fromDirectory", () => {
       expect(result.project.vcs).toBe("git")
       expect(result.project.worktree).toBe(tmp)
 
-      const rsmrtkFile = path.join(tmp, ".git", "rsmrtk")
-      expect(yield* Effect.promise(() => Bun.file(rsmrtkFile).exists())).toBe(false)
+      const namiFile = path.join(tmp, ".git", "nami")
+      expect(yield* Effect.promise(() => Bun.file(namiFile).exists())).toBe(false)
     }),
   )
 
@@ -335,7 +335,7 @@ describe("Project.fromDirectory with worktrees", () => {
 
       expect(next.project.id).toBe(result.project.id)
 
-      const cache = path.join(tmp, ".git", "rsmrtk")
+      const cache = path.join(tmp, ".git", "nami")
       const exists = yield* Effect.promise(() => Bun.file(cache).exists())
       expect(exists).toBe(true)
     }),
@@ -736,8 +736,8 @@ describe("Project.fromDirectory with bare repos", () => {
       expect(result.project.id).not.toBe(ProjectV2.ID.global)
       expect(result.project.worktree).toBe(worktreePath)
 
-      const correctCache = path.join(barePath, "rsmrtk")
-      const wrongCache = path.join(parentDir, ".git", "rsmrtk")
+      const correctCache = path.join(barePath, "nami")
+      const wrongCache = path.join(parentDir, ".git", "nami")
 
       expect(yield* Effect.promise(() => Bun.file(correctCache).exists())).toBe(true)
       expect(yield* Effect.promise(() => Bun.file(wrongCache).exists())).toBe(false)
@@ -771,9 +771,9 @@ describe("Project.fromDirectory with bare repos", () => {
 
       expect(result.project.id).not.toBe(next.project.id)
 
-      const cacheA = path.join(bareA, "rsmrtk")
-      const cacheB = path.join(bareB, "rsmrtk")
-      const wrongCache = path.join(parentDir, ".git", "rsmrtk")
+      const cacheA = path.join(bareA, "nami")
+      const cacheB = path.join(bareB, "nami")
+      const wrongCache = path.join(parentDir, ".git", "nami")
 
       expect(yield* Effect.promise(() => Bun.file(cacheA).exists())).toBe(true)
       expect(yield* Effect.promise(() => Bun.file(cacheB).exists())).toBe(true)
@@ -801,7 +801,7 @@ describe("Project.fromDirectory with bare repos", () => {
       expect(result.project.id).not.toBe(ProjectV2.ID.global)
       expect(result.project.worktree).toBe(worktreePath)
 
-      const correctCache = path.join(barePath, "rsmrtk")
+      const correctCache = path.join(barePath, "nami")
       expect(yield* Effect.promise(() => Bun.file(correctCache).exists())).toBe(true)
     }),
   )

@@ -1,6 +1,6 @@
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
-import { which } from "@rsmrtk/core/util/which"
-import type { Hooks } from "@rsmrtk/plugin"
+import { InstallationVersion } from "@nami/core/installation/version"
+import { which } from "@nami/core/util/which"
+import type { Hooks } from "@nami/plugin"
 import { Schema } from "effect"
 import { OAUTH_DUMMY_KEY } from "../auth"
 import { Process } from "../util/process"
@@ -65,7 +65,7 @@ export function createAzureAuthHooks(
             headers.delete("api-key")
             headers.delete("x-api-key")
             headers.set("authorization", `Bearer ${await token(scopeForRequest(input))}`)
-            headers.set("User-Agent", `rsmrtk/${InstallationVersion}`)
+            headers.set("User-Agent", `nami/${InstallationVersion}`)
             return request(input, { ...init, headers })
           },
         }

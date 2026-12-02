@@ -1,6 +1,6 @@
 import { Layer, ManagedRuntime } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
 
 import { Plugin } from "@/plugin"
 import { LSP } from "@/lsp/lsp"
@@ -9,8 +9,8 @@ import { ShareNext } from "@/share/share-next"
 import { Vcs } from "@/project/vcs"
 import { Snapshot } from "@/snapshot"
 import { Config } from "@/config/config"
-import * as Observability from "@rsmrtk/core/observability"
-import { memoMap } from "@rsmrtk/core/effect/memo-map"
+import * as Observability from "@nami/core/observability"
+import { memoMap } from "@nami/core/effect/memo-map"
 
 export const BootstrapLayer = AppNodeBuilder.build(
   LayerNode.group([Config.node, Plugin.node, ShareNext.node, Format.node, LSP.node, Vcs.node, Snapshot.node]),

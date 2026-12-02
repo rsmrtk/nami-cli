@@ -1,4 +1,4 @@
-import { define } from "@rsmrtk/plugin/v2/effect"
+import { define } from "@nami/plugin/v2/effect"
 import { Effect } from "effect"
 
 export default define({

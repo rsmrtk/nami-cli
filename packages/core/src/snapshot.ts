@@ -81,7 +81,7 @@ export interface Interface {
   readonly checkout: (snapshot: ID) => Effect.Effect<void, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/v2/Snapshot") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/v2/Snapshot") {}
 
 const layer = Layer.effect(
   Service,

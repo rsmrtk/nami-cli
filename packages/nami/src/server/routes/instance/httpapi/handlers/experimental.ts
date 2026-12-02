@@ -34,7 +34,7 @@ import {
   WorktreeApiError,
 } from "../groups/experimental"
 
-// Same NAKI_* env var names the ported AI tools use (~/.config/rsmrtk/tool/
+// Same NAKI_* env var names the ported AI tools use (~/.config/nami/tool/
 // _shared/settings.ts) — naki's own domain config, unrelated to nami's own
 // branding, so one env var works for both the tools and this panel.
 const settings = {

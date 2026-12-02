@@ -1,8 +1,8 @@
 import path from "node:path"
 import { pathToFileURL } from "node:url"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { Client, type ClientOptions } from "@modelcontextprotocol/sdk/client/index.js"
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js"
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js"
@@ -16,11 +16,11 @@ import {
   ToolListChangedNotificationSchema,
 } from "@modelcontextprotocol/sdk/types.js"
 import { Config } from "@/config/config"
-import { ConfigMCPV1 } from "@rsmrtk/core/v1/config/mcp"
-import { NamedError } from "@rsmrtk/core/util/error"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
+import { ConfigMCPV1 } from "@nami/core/v1/config/mcp"
+import { NamedError } from "@nami/core/util/error"
+import { InstallationVersion } from "@nami/core/installation/version"
 import { withTimeout } from "@/util/timeout"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { McpOAuthPendingProvider, McpOAuthProvider, OAUTH_CALLBACK_PATH } from "./oauth-provider"
 import { McpOAuthCallback } from "./oauth-callback"
 import { McpAuth } from "./auth"
@@ -30,9 +30,9 @@ import { Cause, Effect, Exit, Layer, Context, Schema, Stream } from "effect"
 import { EffectBridge } from "@/effect/bridge"
 import { InstanceState } from "@/effect/instance-state"
 import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { McpCatalog } from "./catalog"
-import { McpEvent } from "@rsmrtk/schema/mcp-event"
+import { McpEvent } from "@nami/schema/mcp-event"
 import { McpBrowser } from "./browser"
 
 const DEFAULT_TIMEOUT = 30_000
@@ -73,7 +73,7 @@ export class NotFoundError extends Schema.TaggedErrorClass<NotFoundError>()("MCP
 type MCPClient = Client
 
 function createClient(directory: string) {
-  const client = new Client({ name: "rsmrtk", version: InstallationVersion }, CLIENT_OPTIONS)
+  const client = new Client({ name: "nami", version: InstallationVersion }, CLIENT_OPTIONS)
   client.setRequestHandler(ListRootsRequestSchema, () =>
     Promise.resolve({ roots: [{ uri: pathToFileURL(directory).href }] }),
   )
@@ -197,7 +197,7 @@ export interface Interface {
   readonly getAuthStatus: (mcpName: string) => Effect.Effect<AuthStatus>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/MCP") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/MCP") {}
 
 export const use = serviceUse(Service)
 
@@ -314,7 +314,7 @@ const layer = Layer.effect(
                 return events
                   .publish(TuiEvent.ToastShow, {
                     title: "MCP Authentication Required",
-                    message: `Server "${key}" requires authentication. Run: rsmrtk mcp auth ${key}`,
+                    message: `Server "${key}" requires authentication. Run: nami mcp auth ${key}`,
                     variant: "warning",
                     duration: 8000,
                   })
@@ -351,7 +351,7 @@ const layer = Layer.effect(
         cwd,
         env: {
           ...process.env,
-          ...(cmd === "rsmrtk" ? { BUN_BE_BUN: "1" } : {}),
+          ...(cmd === "nami" ? { BUN_BE_BUN: "1" } : {}),
           ...mcp.environment,
         },
       })

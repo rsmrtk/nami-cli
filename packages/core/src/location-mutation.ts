@@ -58,7 +58,7 @@ export interface Interface {
   readonly resolve: (input: ResolveInput) => Effect.Effect<Target, PathError | FSUtil.Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/v2/LocationMutation") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/v2/LocationMutation") {}
 
 interface ResolvedPath {
   readonly canonical: string

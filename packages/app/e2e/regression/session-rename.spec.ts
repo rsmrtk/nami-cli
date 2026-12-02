@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test"
 import { fixture, pageMessages } from "../smoke/session-timeline.fixture"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 
 test.beforeEach(async ({ page }) => {
   const sessions = fixture.sessions.map((session) => ({ ...session }))
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     protocol: "v1",
     sessions,
     provider: fixture.provider,
@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
   })
   await page.addInitScript((directory) => {
     localStorage.setItem(
-      "rsmrtk.global.dat:server",
+      "nami.global.dat:server",
       JSON.stringify({
         projects: { local: [{ worktree: directory, expanded: true }] },
         lastProject: { local: directory },

@@ -1,4 +1,4 @@
-import type { TuiPluginApi } from "@rsmrtk/plugin/tui"
+import type { TuiPluginApi } from "@nami/plugin/tui"
 import { RGBA } from "@opentui/core"
 import { createTuiResolvedConfig } from "./tui-runtime"
 

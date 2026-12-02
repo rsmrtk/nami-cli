@@ -3,7 +3,7 @@ import path from "path"
 import fs from "fs/promises"
 import { fileURLToPath, pathToFileURL } from "url"
 import { Effect, Layer, Result, Schema } from "effect"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { ToolRegistry } from "@/tool/registry"
 import { Tool } from "@/tool/tool"
 import { disposeAllInstances, TestInstance } from "../fixture/fixture"
@@ -17,13 +17,13 @@ import { InstanceState } from "@/effect/instance-state"
 import { ToolJsonSchema } from "@/tool/json-schema"
 import { MessageID, SessionID } from "@/session/schema"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 import { MCP } from "@/mcp"
 import type { Tool as MCPToolDef } from "@modelcontextprotocol/sdk/types.js"
 
 const configLayer = TestConfig.layer({
-  directories: () => InstanceState.directory.pipe(Effect.map((dir) => [path.join(dir, ".rsmrtk")])),
+  directories: () => InstanceState.directory.pipe(Effect.map((dir) => [path.join(dir, ".nami")])),
 })
 
 // Fake Plugin.Service that returns a single plugin whose `tool` map contains
@@ -167,11 +167,11 @@ describe("tool.registry", () => {
     }),
   )
 
-  it.instance("loads tools from .rsmrtk/tool (singular)", () =>
+  it.instance("loads tools from .nami/tool (singular)", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const rsmrtk = path.join(test.directory, ".rsmrtk")
-      const tool = path.join(rsmrtk, "tool")
+      const nami = path.join(test.directory, ".nami")
+      const tool = path.join(nami, "tool")
       yield* Effect.promise(() => fs.mkdir(tool, { recursive: true }))
       yield* Effect.promise(() =>
         Bun.write(
@@ -194,10 +194,10 @@ describe("tool.registry", () => {
     }),
   )
 
-  it.instance("ignores non-tool exports in .rsmrtk/tool files", () =>
+  it.instance("ignores non-tool exports in .nami/tool files", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const tool = path.join(test.directory, ".rsmrtk", "tool")
+      const tool = path.join(test.directory, ".nami", "tool")
       yield* Effect.promise(() => fs.mkdir(tool, { recursive: true }))
       yield* Effect.promise(() =>
         Bun.write(
@@ -230,7 +230,7 @@ describe("tool.registry", () => {
   it.instance("tolerates a custom tool exporting null/undefined args (no-args fallback)", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const tool = path.join(test.directory, ".rsmrtk", "tool")
+      const tool = path.join(test.directory, ".nami", "tool")
       yield* Effect.promise(() => fs.mkdir(tool, { recursive: true }))
       yield* Effect.promise(() =>
         Bun.write(
@@ -258,7 +258,7 @@ describe("tool.registry", () => {
   )
 
   // Same regression, plugin entry point. The original reports (#27451, #27630)
-  // came in through `plugin.list()` — `oh-my-rsmrtk` was registering a tool
+  // came in through `plugin.list()` — `oh-my-nami` was registering a tool
   // with `args: undefined` and crashing every message submit. The file-scan
   // and plugin-list loops both funnel through `fromPlugin`, but covering both
   // entry points means a future refactor that splits them won't silently lose
@@ -272,11 +272,11 @@ describe("tool.registry", () => {
     }),
   )
 
-  it.instance("loads tools from .rsmrtk/tools (plural)", () =>
+  it.instance("loads tools from .nami/tools (plural)", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const rsmrtk = path.join(test.directory, ".rsmrtk")
-      const tools = path.join(rsmrtk, "tools")
+      const nami = path.join(test.directory, ".nami")
+      const tools = path.join(nami, "tools")
       yield* Effect.promise(() => fs.mkdir(tools, { recursive: true }))
       yield* Effect.promise(() =>
         Bun.write(
@@ -302,7 +302,7 @@ describe("tool.registry", () => {
   it.instance("loads Zod-schema custom tools with JSON Schema and validation", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const customTools = path.join(test.directory, ".rsmrtk", "tools")
+      const customTools = path.join(test.directory, ".nami", "tools")
       const pluginTool = pathToFileURL(path.resolve(import.meta.dir, "../../../plugin/src/tool.ts")).href
       yield* Effect.promise(() => fs.mkdir(customTools, { recursive: true }))
       yield* Effect.promise(() =>
@@ -355,13 +355,13 @@ describe("tool.registry", () => {
     () =>
       Effect.gen(function* () {
         const test = yield* TestInstance
-        const rsmrtk = path.join(test.directory, ".rsmrtk")
-        const customTools = path.join(rsmrtk, "tools")
-        const plugin = path.join(rsmrtk, "node_modules", "@nami-ai", "plugin")
+        const nami = path.join(test.directory, ".nami")
+        const customTools = path.join(nami, "tools")
+        const plugin = path.join(nami, "node_modules", "@nami-ai", "plugin")
         yield* Effect.promise(() => fs.mkdir(path.join(plugin, "dist"), { recursive: true }))
         yield* Effect.promise(() => fs.mkdir(customTools, { recursive: true }))
         yield* Effect.promise(() =>
-          fs.cp(path.dirname(fileURLToPath(import.meta.resolve("zod"))), path.join(rsmrtk, "node_modules", "zod"), {
+          fs.cp(path.dirname(fileURLToPath(import.meta.resolve("zod"))), path.join(nami, "node_modules", "zod"), {
             dereference: true,
             recursive: true,
           }),
@@ -369,7 +369,7 @@ describe("tool.registry", () => {
         yield* Effect.promise(() =>
           Bun.write(
             path.join(plugin, "package.json"),
-            JSON.stringify({ name: "@rsmrtk/plugin", type: "module", exports: { ".": "./dist/index.js" } }),
+            JSON.stringify({ name: "@nami/plugin", type: "module", exports: { ".": "./dist/index.js" } }),
           ),
         )
         yield* Effect.promise(() =>
@@ -389,7 +389,7 @@ describe("tool.registry", () => {
           Bun.write(
             path.join(customTools, "addition.ts"),
             [
-              'import { tool } from "@rsmrtk/plugin"',
+              'import { tool } from "@nami/plugin"',
               "export default tool({",
               "  description: 'Use this tool to add two numbers and return their sum.',",
               "  args: {",
@@ -420,7 +420,7 @@ describe("tool.registry", () => {
   it.instance("preserves attachments from structured custom tool results", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const customTools = path.join(test.directory, ".rsmrtk", "tools")
+      const customTools = path.join(test.directory, ".nami", "tools")
       const pluginTool = pathToFileURL(path.resolve(import.meta.dir, "../../../plugin/src/tool.ts")).href
       yield* Effect.promise(() => fs.mkdir(customTools, { recursive: true }))
       yield* Effect.promise(() =>
@@ -465,7 +465,7 @@ describe("tool.registry", () => {
   it.instance("loads legacy JSON-schema-shaped custom tools with wire schema", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const tools = path.join(test.directory, ".rsmrtk", "tools")
+      const tools = path.join(test.directory, ".nami", "tools")
       yield* Effect.promise(() => fs.mkdir(tools, { recursive: true }))
       yield* Effect.promise(() =>
         Bun.write(
@@ -497,16 +497,16 @@ describe("tool.registry", () => {
   it.instance("loads tools with external dependencies without crashing", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const rsmrtk = path.join(test.directory, ".rsmrtk")
-      const tools = path.join(rsmrtk, "tools")
+      const nami = path.join(test.directory, ".nami")
+      const tools = path.join(nami, "tools")
       yield* Effect.promise(() => fs.mkdir(tools, { recursive: true }))
       yield* Effect.promise(() =>
         Bun.write(
-          path.join(rsmrtk, "package.json"),
+          path.join(nami, "package.json"),
           JSON.stringify({
             name: "custom-tools",
             dependencies: {
-              "@rsmrtk/plugin": "^0.0.0",
+              "@nami/plugin": "^0.0.0",
               cowsay: "^1.6.0",
             },
           }),
@@ -514,14 +514,14 @@ describe("tool.registry", () => {
       )
       yield* Effect.promise(() =>
         Bun.write(
-          path.join(rsmrtk, "package-lock.json"),
+          path.join(nami, "package-lock.json"),
           JSON.stringify({
             name: "custom-tools",
             lockfileVersion: 3,
             packages: {
               "": {
                 dependencies: {
-                  "@rsmrtk/plugin": "^0.0.0",
+                  "@nami/plugin": "^0.0.0",
                   cowsay: "^1.6.0",
                 },
               },
@@ -530,7 +530,7 @@ describe("tool.registry", () => {
         ),
       )
 
-      const cowsay = path.join(rsmrtk, "node_modules", "cowsay")
+      const cowsay = path.join(nami, "node_modules", "cowsay")
       yield* Effect.promise(() => fs.mkdir(cowsay, { recursive: true }))
       yield* Effect.promise(() =>
         Bun.write(

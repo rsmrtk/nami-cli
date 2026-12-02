@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@rsmrtk/stats-app",
+  "name": "@nami/stats-app",
   "version": "1.18.34",
   "private": true,
   "type": "module",
@@ -14,8 +14,8 @@
   "dependencies": {
     "@ibm/plex": "6.4.1",
     "@kobalte/core": "catalog:",
-    "@rsmrtk/stats-core": "workspace:*",
-    "@rsmrtk/ui": "workspace:*",
+    "@nami/stats-core": "workspace:*",
+    "@nami/ui": "workspace:*",
     "@solidjs/meta": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/start": "catalog:",

@@ -1,1 +1,1 @@
-export * from "@rsmrtk/tui/prompt/display"
+export * from "@nami/tui/prompt/display"

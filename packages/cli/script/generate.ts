@@ -1,4 +1,4 @@
-const modelsUrl = process.env.RSMRTK_MODELS_URL || "https://models.nami.ai"
+const modelsUrl = process.env.NAMI_MODELS_URL || "https://models.nami.ai"
 
 export const modelsData = process.env.MODELS_DEV_API_JSON
   ? await Bun.file(process.env.MODELS_DEV_API_JSON).text()

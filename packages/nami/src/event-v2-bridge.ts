@@ -1,15 +1,15 @@
-// Rsmrtk publish boundary for core events. Attach routed instance location
+// Nami publish boundary for core events. Attach routed instance location
 // so direct EventV2 consumers can isolate directory/workspace streams.
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { InstanceRef, WorkspaceRef } from "@/effect/instance-ref"
 import { GlobalBus } from "@/bus/global"
-import { EventV2 } from "@rsmrtk/core/event"
-import { Location } from "@rsmrtk/core/location"
-import { Project } from "@rsmrtk/core/project"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { EventV2 } from "@nami/core/event"
+import { Location } from "@nami/core/location"
+import { Project } from "@nami/core/project"
+import { AbsolutePath } from "@nami/core/schema"
 import { Context, Effect, Layer } from "effect"
 
-export class Service extends Context.Service<Service, EventV2.Interface>()("@rsmrtk/EventV2Bridge") {}
+export class Service extends Context.Service<Service, EventV2.Interface>()("@nami/EventV2Bridge") {}
 
 const layer = Layer.effect(
   Service,

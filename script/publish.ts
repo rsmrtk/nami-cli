@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { Script } from "@rsmrtk/script"
+import { Script } from "@nami/script"
 import { $ } from "bun"
 import { fileURLToPath } from "url"
 
@@ -36,7 +36,7 @@ if (Script.release && !Script.preview) {
 await prepareReleaseFiles()
 
 console.log("\n=== cli ===\n")
-await $`bun ./packages/rsmrtk/script/publish.ts`
+await $`bun ./packages/nami/script/publish.ts`
 
 console.log("\n=== sdk ===\n")
 await $`bun ./packages/sdk/js/script/publish.ts`

@@ -1,5 +1,5 @@
 import { NodeHttpServer, NodeServices } from "@effect/platform-node"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flag } from "@nami/core/flag/flag"
 import { describe, expect } from "bun:test"
 import { Config, ConfigProvider, Effect, Layer } from "effect"
 import { HttpClient, HttpClientRequest, HttpRouter, HttpServer } from "effect/unstable/http"
@@ -13,13 +13,13 @@ import { testEffect } from "../lib/effect"
 const testStateLayer = Layer.effectDiscard(
   Effect.gen(function* () {
     const original = {
-      RSMRTK_SERVER_PASSWORD: Flag.RSMRTK_SERVER_PASSWORD,
+      NAMI_SERVER_PASSWORD: Flag.NAMI_SERVER_PASSWORD,
     }
-    Flag.RSMRTK_SERVER_PASSWORD = "secret"
+    Flag.NAMI_SERVER_PASSWORD = "secret"
     yield* Effect.promise(() => resetDatabase())
     yield* Effect.addFinalizer(() =>
       Effect.promise(async () => {
-        Flag.RSMRTK_SERVER_PASSWORD = original.RSMRTK_SERVER_PASSWORD
+        Flag.NAMI_SERVER_PASSWORD = original.NAMI_SERVER_PASSWORD
         await resetDatabase()
       }),
     )
@@ -64,7 +64,7 @@ describe("HttpApi CORS", () => {
     Effect.gen(function* () {
       const handler = HttpRouter.toWebHandler(
         HttpApiApp.createRoutes().pipe(
-          Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ RSMRTK_SERVER_PASSWORD: "secret" }))),
+          Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ NAMI_SERVER_PASSWORD: "secret" }))),
         ),
         { disableLogger: true },
       ).handler

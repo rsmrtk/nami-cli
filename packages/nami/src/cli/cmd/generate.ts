@@ -18,9 +18,9 @@ export const GenerateCommand = {
           {
             lang: "js",
             source: [
-              `import { createRsmrtkClient } from "@rsmrtk/sdk`,
+              `import { createNamiClient } from "@nami/sdk`,
               ``,
-              `const client = createRsmrtkClient()`,
+              `const client = createNamiClient()`,
               `await client.${operation.operationId}({`,
               `  ...`,
               `})`,

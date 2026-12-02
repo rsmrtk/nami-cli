@@ -1,5 +1,5 @@
-import { getStatsHomeData } from "@rsmrtk/stats-core/domain/home"
-import { runtime } from "@rsmrtk/stats-core/runtime"
+import { getStatsHomeData } from "@nami/stats-core/domain/home"
+import { runtime } from "@nami/stats-core/runtime"
 import {
   canonicalFamilyComparisonPath,
   canonicalModelComparisonPath,

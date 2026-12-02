@@ -1,15 +1,15 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { llmClient } from "@rsmrtk/core/effect/app-node-platform"
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { llmClient } from "@nami/core/effect/app-node-platform"
+import { PermissionV1 } from "@nami/core/v1/permission"
 import { Provider } from "@/provider/provider"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { SessionV1 } from "@nami/core/v1/session"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { Context, Effect, Layer } from "effect"
 import * as Stream from "effect/Stream"
 import { streamText, wrapLanguageModel, type ModelMessage, type Tool } from "ai"
-import type { LLMEvent } from "@rsmrtk/llm"
-import { LLMClient } from "@rsmrtk/llm/route"
-import type { LLMClientService } from "@rsmrtk/llm/route"
+import type { LLMEvent } from "@nami/llm"
+import { LLMClient } from "@nami/llm/route"
+import type { LLMClientService } from "@nami/llm/route"
 import { GitLabWorkflowLanguageModel } from "gitlab-ai-provider"
 import { ProviderTransform } from "@/provider/transform"
 import { Config } from "@/config/config"
@@ -18,7 +18,7 @@ import type { MessageV2 } from "./message-v2"
 import { Plugin } from "@/plugin"
 import { Permission } from "@/permission"
 import { EventV2Bridge } from "@/event-v2-bridge"
-import { EventV2 } from "@rsmrtk/core/event"
+import { EventV2 } from "@nami/core/event"
 import { Wildcard } from "@/util/wildcard"
 import { SessionID } from "@/session/schema"
 import { Auth } from "@/auth"
@@ -55,7 +55,7 @@ export interface Interface {
   readonly stream: (input: StreamInput) => Stream.Stream<LLMEvent, unknown>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/LLM") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/LLM") {}
 
 export const use = serviceUse(Service)
 
@@ -113,7 +113,7 @@ const live: Layer.Layer<
       })
 
       // Wire up toolExecutor for DWS workflow models so that tool calls
-      // from the workflow service are executed via rsmrtk's tool system
+      // from the workflow service are executed via nami's tool system
       // and results sent back over the WebSocket.
       const bridge = yield* EffectBridge.make()
       if (language instanceof GitLabWorkflowLanguageModel) {
@@ -221,7 +221,7 @@ const live: Layer.Layer<
           })
         : undefined
 
-      // Runtime seam: native is an opt-in adapter over @rsmrtk/llm. It
+      // Runtime seam: native is an opt-in adapter over @nami/llm. It
       // either returns a ready LLMEvent stream or a concrete fallback reason.
       if (flags.experimentalNativeLlm) {
         const native = LLMNativeRuntime.stream({

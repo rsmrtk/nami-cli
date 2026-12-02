@@ -170,7 +170,7 @@ export interface Interface {
   }
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/GitV2") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/GitV2") {}
 
 const layer = Layer.effect(
   Service,

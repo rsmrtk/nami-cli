@@ -1,6 +1,6 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { SessionV1 } from "@nami/core/v1/session"
+import { ConfigV1 } from "@nami/core/v1/config/config"
 import { Session } from "./session"
 import { SessionID, MessageID, PartID } from "./schema"
 import { Provider } from "@/provider/provider"
@@ -15,13 +15,13 @@ import { NotFoundError } from "@/storage/storage"
 import { Effect, Layer, Context } from "effect"
 import { InstanceState } from "@/effect/instance-state"
 import { isOverflow as overflow, usable } from "./overflow"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { EventV2Bridge } from "@/event-v2-bridge"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { buildPrompt } from "@rsmrtk/core/session/compaction"
-import { SessionCompactionEvent } from "@rsmrtk/schema/session-compaction-event"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { buildPrompt } from "@nami/core/session/compaction"
+import { SessionCompactionEvent } from "@nami/schema/session-compaction-event"
 
 export const Event = SessionCompactionEvent
 
@@ -184,7 +184,7 @@ export interface Interface {
   }) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/SessionCompaction") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/SessionCompaction") {}
 
 export const use = serviceUse(Service)
 

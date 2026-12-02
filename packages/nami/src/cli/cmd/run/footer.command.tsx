@@ -966,7 +966,7 @@ export function RunModelSelectBody(props: {
             const current = props.current()?.providerID === provider.id && props.current()?.modelID === modelID
             const footer = current
               ? "current"
-              : model.cost?.input === 0 && provider.id === "rsmrtk"
+              : model.cost?.input === 0 && provider.id === "nami"
                 ? "Free"
                 : title !== modelID
                   ? modelID
@@ -984,7 +984,7 @@ export function RunModelSelectBody(props: {
           }),
       )
       .sort((a, b) => {
-        const provider = Number(a.providerID !== "rsmrtk") - Number(b.providerID !== "rsmrtk")
+        const provider = Number(a.providerID !== "nami") - Number(b.providerID !== "nami")
         if (provider !== 0) {
           return provider
         }

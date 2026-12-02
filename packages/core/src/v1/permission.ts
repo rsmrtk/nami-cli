@@ -1,8 +1,8 @@
 export * as PermissionV1 from "./permission"
 
 import { Schema } from "effect"
-export * from "@rsmrtk/schema/permission-v1"
-import { ID } from "@rsmrtk/schema/permission-v1"
+export * from "@nami/schema/permission-v1"
+import { ID } from "@nami/schema/permission-v1"
 
 export class RejectedError extends Schema.TaggedErrorClass<RejectedError>()("PermissionRejectedError", {}) {
   override get message() {

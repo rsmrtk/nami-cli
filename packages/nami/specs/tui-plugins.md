@@ -5,7 +5,7 @@ Technical reference for the current TUI plugin system.
 ## Overview
 
 - TUI plugin config lives in `tui.json`.
-- Author package entrypoint is `@rsmrtk/plugin/tui`.
+- Author package entrypoint is `@nami/plugin/tui`.
 - Internal plugins load inside the CLI app the same way external TUI plugins do.
 - Package plugins can be installed from CLI or TUI.
 - v1 plugin modules are target-exclusive: a module can export `server` or `tui`, never both.
@@ -68,14 +68,14 @@ Example:
 
 Package entrypoint:
 
-- Import types from `@rsmrtk/plugin/tui`.
-- `@rsmrtk/plugin` exports `./tui` and declares optional peer deps on `@opentui/core` and `@opentui/solid`.
+- Import types from `@nami/plugin/tui`.
+- `@nami/plugin` exports `./tui` and declares optional peer deps on `@opentui/core` and `@opentui/solid`.
 
 Minimal module shape:
 
 ```tsx
 /** @jsxImportSource @opentui/solid */
-import type { TuiPlugin, TuiPluginModule } from "@rsmrtk/plugin/tui"
+import type { TuiPlugin, TuiPluginModule } from "@nami/plugin/tui"
 
 const tui: TuiPlugin = async (api, options, meta) => {
   api.keymap.registerLayer({
@@ -213,14 +213,14 @@ npm plugins can declare a version compatibility range in `package.json` using th
 - There is no uninstall, list, or update CLI command for external plugins.
 - Local file plugins are configured directly in `tui.json`.
 
-When `plugin` entries exist in a writable `.nami` dir or `RSMRTK_CONFIG_DIR`, Nami installs `@rsmrtk/plugin` into that dir and writes:
+When `plugin` entries exist in a writable `.nami` dir or `NAMI_CONFIG_DIR`, Nami installs `@nami/plugin` into that dir and writes:
 
 - `package.json`
 - `bun.lock`
 - `node_modules/`
 - `.gitignore`
 
-That is what makes local config-scoped plugins able to import `@rsmrtk/plugin/tui`.
+That is what makes local config-scoped plugins able to import `@nami/plugin/tui`.
 
 ## TUI plugin API
 
@@ -323,7 +323,7 @@ Mode pushes are automatically tracked by the plugin runtime. If a plugin is disa
 - `api.keys` exposes host-formatted shortcut display helpers for plugin UI.
 - `formatSequence(parts)` formats parsed key sequence parts using the host's display policy.
 - `formatBindings(bindings)` formats binding lists and returns `undefined` when there is nothing to show.
-- For generic config-to-bindings helpers, import `createBindingLookup` from `@rsmrtk/plugin/tui`.
+- For generic config-to-bindings helpers, import `createBindingLookup` from `@nami/plugin/tui`.
 
 ### Attention
 
@@ -483,7 +483,7 @@ Metadata is persisted by plugin id.
 
 - Internal TUI plugins load first.
 - External TUI plugins load from `tuiConfig.plugin`.
-- `--pure` / `RSMRTK_PURE` skips external TUI plugins only.
+- `--pure` / `NAMI_PURE` skips external TUI plugins only.
 - External plugin resolution and import are parallel.
 - Packages with no `./tui` entrypoint and valid `oc-themes` are loaded as synthetic no-op TUI plugin modules.
 - Theme-only packages loaded this way appear in `api.plugins.list()` and plugin manager rows like other external plugins.

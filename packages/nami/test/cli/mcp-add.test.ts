@@ -3,12 +3,12 @@ import { Effect } from "effect"
 import path from "path"
 import { cliIt } from "../lib/cli-process"
 
-describe("rsmrtk mcp add (non-interactive subprocess)", () => {
+describe("nami mcp add (non-interactive subprocess)", () => {
   cliIt.concurrent(
     "adds a remote server with HTTP headers",
-    ({ home, rsmrtk }) =>
+    ({ home, nami }) =>
       Effect.gen(function* () {
-        const result = yield* rsmrtk.spawn([
+        const result = yield* nami.spawn([
           "mcp",
           "add",
           "github",
@@ -19,10 +19,10 @@ describe("rsmrtk mcp add (non-interactive subprocess)", () => {
           "--header",
           "X-Option=one=two",
         ])
-        rsmrtk.expectExit(result, 0)
+        nami.expectExit(result, 0)
 
         const config = yield* Effect.promise(() =>
-          Bun.file(path.join(home, ".config", "rsmrtk", "rsmrtk.json")).json(),
+          Bun.file(path.join(home, ".config", "nami", "nami.json")).json(),
         )
         expect(config.mcp.github).toEqual({
           type: "remote",
@@ -38,9 +38,9 @@ describe("rsmrtk mcp add (non-interactive subprocess)", () => {
 
   cliIt.concurrent(
     "adds a local server while preserving argv and environment values",
-    ({ home, rsmrtk }) =>
+    ({ home, nami }) =>
       Effect.gen(function* () {
-        const result = yield* rsmrtk.spawn([
+        const result = yield* nami.spawn([
           "mcp",
           "add",
           "local",
@@ -55,10 +55,10 @@ describe("rsmrtk mcp add (non-interactive subprocess)", () => {
           "--label",
           "two words",
         ])
-        rsmrtk.expectExit(result, 0)
+        nami.expectExit(result, 0)
 
         const config = yield* Effect.promise(() =>
-          Bun.file(path.join(home, ".config", "rsmrtk", "rsmrtk.json")).json(),
+          Bun.file(path.join(home, ".config", "nami", "nami.json")).json(),
         )
         expect(config.mcp.local).toEqual({
           type: "local",

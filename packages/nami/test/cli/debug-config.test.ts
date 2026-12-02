@@ -23,12 +23,12 @@ const config = {
 }
 
 describe("debug config redaction", () => {
-  cliIt.live("always masks resolved credentials", ({ rsmrtk }) =>
+  cliIt.live("always masks resolved credentials", ({ nami }) =>
     Effect.gen(function* () {
       const content = JSON.stringify({ provider: config.provider })
-      const env = { RSMRTK_CONFIG_CONTENT: content }
-      const result = yield* rsmrtk.spawn(["debug", "config"], { env })
-      rsmrtk.expectExit(result, 0, "debug config")
+      const env = { NAMI_CONFIG_CONTENT: content }
+      const result = yield* nami.spawn(["debug", "config"], { env })
+      nami.expectExit(result, 0, "debug config")
       expect(JSON.parse(result.stdout).provider.example.options).toMatchObject({
         apiKey: "***",
         timeout: 1200,

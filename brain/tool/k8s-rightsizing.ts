@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { kubectlJson } from "./_shared/kubectl-json"
 import { settings } from "./_shared/settings"
 import { instant, parseDuration, noPrometheusError } from "./_shared/prometheus"

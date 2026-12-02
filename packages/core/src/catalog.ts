@@ -2,7 +2,7 @@ export * as Catalog from "./catalog"
 
 import { makeLocationNode } from "./effect/app-node"
 import { Array, Context, Effect, Layer, Option, Order, pipe, Schema } from "effect"
-import { Catalog } from "@rsmrtk/schema/catalog"
+import { Catalog } from "@nami/schema/catalog"
 import { ModelV2 } from "./model"
 import { ProviderV2 } from "./provider"
 import { EventV2 } from "./event"
@@ -59,7 +59,7 @@ export interface Interface extends State.Transformable<Draft> {
   }
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/v2/Catalog") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/v2/Catalog") {}
 
 const layer = Layer.effect(
   Service,

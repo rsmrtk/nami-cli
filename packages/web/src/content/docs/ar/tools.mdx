@@ -156,7 +156,7 @@ description: إدارة الأدوات التي يمكن لـ LLM استخدام
 تفاعل مع خوادم LSP التي قمت بتهيئتها للحصول على ميزات ذكاء الشفرة مثل التعاريف والمراجع ومعلومات التحويم وتسلسل الاستدعاءات.
 
 :::note
-هذه الأداة متاحة فقط عند ضبط `RSMRTK_EXPERIMENTAL_LSP_TOOL=true` (أو `RSMRTK_EXPERIMENTAL=true`).
+هذه الأداة متاحة فقط عند ضبط `NAMI_EXPERIMENTAL_LSP_TOOL=true` (أو `NAMI_EXPERIMENTAL=true`).
 :::
 
 ```json title="nami.json" {4}
@@ -253,12 +253,12 @@ description: إدارة الأدوات التي يمكن لـ LLM استخدام
 ابحث في الويب عن معلومات.
 
 :::note
-هذه الأداة متاحة فقط عند استخدام مزود Nami أو عند ضبط متغير البيئة `RSMRTK_ENABLE_EXA` على أي قيمة منطقية صحيحة (مثل `true` أو `1`).
+هذه الأداة متاحة فقط عند استخدام مزود Nami أو عند ضبط متغير البيئة `NAMI_ENABLE_EXA` على أي قيمة منطقية صحيحة (مثل `true` أو `1`).
 
 للتفعيل عند تشغيل Nami:
 
 ```bash
-RSMRTK_ENABLE_EXA=1 nami
+NAMI_ENABLE_EXA=1 nami
 ```
 
 :::

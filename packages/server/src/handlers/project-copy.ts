@@ -1,10 +1,10 @@
-import { Location } from "@rsmrtk/core/location"
-import { ProjectCopy } from "@rsmrtk/core/project/copy"
-import { Git } from "@rsmrtk/core/git"
+import { Location } from "@nami/core/location"
+import { ProjectCopy } from "@nami/core/project/copy"
+import { Git } from "@nami/core/git"
 import { Effect } from "effect"
 import { HttpApiBuilder, HttpApiSchema } from "effect/unstable/httpapi"
 import { Api } from "../api"
-import { ProjectCopyError } from "@rsmrtk/protocol/groups/project-copy"
+import { ProjectCopyError } from "@nami/protocol/groups/project-copy"
 
 export const ProjectCopyHandler = HttpApiBuilder.group(Api, "server.projectCopy", (handlers) =>
   Effect.succeed(

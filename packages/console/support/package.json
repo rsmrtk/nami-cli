@@ -1,5 +1,5 @@
 {
-  "name": "@rsmrtk/console-support",
+  "name": "@nami/console-support",
   "version": "1.18.34",
   "type": "module",
   "license": "MIT",
@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "1.15.2",
-    "@rsmrtk/console-core": "workspace:*",
+    "@nami/console-core": "workspace:*",
     "@solidjs/meta": "catalog:",
     "@solidjs/router": "catalog:",
     "@solidjs/start": "catalog:",

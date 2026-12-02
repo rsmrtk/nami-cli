@@ -1,5 +1,5 @@
-import { Integration } from "@rsmrtk/schema/integration"
-import { Location } from "@rsmrtk/schema/location"
+import { Integration } from "@nami/schema/integration"
+import { Location } from "@nami/schema/location"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/unstable/httpapi"
 import { InvalidRequestError } from "../errors"

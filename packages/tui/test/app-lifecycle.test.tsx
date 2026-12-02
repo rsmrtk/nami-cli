@@ -1,9 +1,9 @@
 import { expect, mock, test } from "bun:test"
-import type { TuiPluginApi } from "@rsmrtk/plugin/tui"
+import type { TuiPluginApi } from "@nami/plugin/tui"
 import { createTestRenderer } from "@opentui/core/testing"
 import { Effect } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { Global } from "@rsmrtk/core/global"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { Global } from "@nami/core/global"
 import { createTuiResolvedConfig } from "./fixture/tui-runtime"
 import { createEventSource, createFetch, directory, json } from "./fixture/tui-sdk"
 
@@ -119,7 +119,7 @@ test("app.exit prints the session epilogue after scoped cleanup", async () => {
     await task
 
     expect(stdout).toContain("Demo session")
-    expect(stdout).toContain("rsmrtk -s dummy")
+    expect(stdout).toContain("nami -s dummy")
   } finally {
     process.stdout.write = originalWrite
     if (!setup.renderer.isDestroyed) setup.renderer.destroy()
@@ -139,7 +139,7 @@ test("fatal startup errors set a nonzero exit after scoped cleanup", async () =>
           name: "ConfigRemoteAuthError",
           data: {
             url: "https://example.com",
-            remote: "https://config.example.com/rsmrtk.json",
+            remote: "https://config.example.com/nami.json",
           },
         },
         { status: 400 },
@@ -176,7 +176,7 @@ test("fatal startup errors set a nonzero exit after scoped cleanup", async () =>
     )
 
     await task
-    expect(stderr).toContain("Run `rsmrtk auth login https://example.com` to re-authenticate.")
+    expect(stderr).toContain("Run `nami auth login https://example.com` to re-authenticate.")
     expect(stderr).not.toContain("Unexpected server error")
     expect(process.exitCode).toBe(1)
     expect(setup.renderer.isDestroyed).toBe(true)

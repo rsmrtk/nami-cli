@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from "bun:test"
-import type { SessionMessageInfo } from "@rsmrtk/client/promise"
+import type { SessionMessageInfo } from "@nami/client/promise"
 import { normalizeSessionMessages } from "@/utils/session-message"
 
-mock.module("@rsmrtk/session-ui/message-part", () => ({
+mock.module("@nami/session-ui/message-part", () => ({
   renderable: () => true,
   groupParts: (refs: Array<{ messageID: string; part: { id: string } }>) =>
     refs.map((ref) => ({

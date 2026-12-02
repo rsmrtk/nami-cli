@@ -1,7 +1,7 @@
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { ProviderIcon } from "@rsmrtk/ui/provider-icon"
-import { Tag } from "@rsmrtk/ui/tag"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
+import { ProviderIcon } from "@nami/ui/provider-icon"
+import { Tag } from "@nami/ui/tag"
 import { showToast } from "@/utils/toast"
 import { popularProviders, useProviders } from "@/hooks/use-providers"
 import { createMemo, type Component, For, Show } from "solid-js"
@@ -17,8 +17,8 @@ type ProviderSource = "env" | "api" | "config" | "custom"
 type ProviderItem = ReturnType<ReturnType<typeof useProviders>["connected"]>[number]
 
 const PROVIDER_NOTES = [
-  { match: (id: string) => id === "rsmrtk", key: "dialog.provider.rsmrtk.note" },
-  { match: (id: string) => id === "rsmrtk-go", key: "dialog.provider.rsmrtkGo.tagline" },
+  { match: (id: string) => id === "nami", key: "dialog.provider.nami.note" },
+  { match: (id: string) => id === "nami-go", key: "dialog.provider.namiGo.tagline" },
   { match: (id: string) => id === "anthropic", key: "dialog.provider.anthropic.note" },
   { match: (id: string) => id.startsWith("github-copilot"), key: "dialog.provider.copilot.note" },
   { match: (id: string) => id === "openai", key: "dialog.provider.openai.note" },
@@ -52,7 +52,7 @@ const SettingsProvidersContent: Component<{ onBack?: () => void }> = (props) => 
   const connected = createMemo(() => {
     return providers
       .connected()
-      .filter((p) => p.id !== "rsmrtk" || Object.values(p.models).find((m) => m.cost?.input))
+      .filter((p) => p.id !== "nami" || Object.values(p.models).find((m) => m.cost?.input))
   })
 
   const popular = createMemo(() => {
@@ -203,10 +203,10 @@ const SettingsProvidersContent: Component<{ onBack?: () => void }> = (props) => 
                     <div class="flex items-center gap-x-3">
                       <ProviderIcon id={item.id} class="size-5 shrink-0 icon-strong-base" />
                       <span class="text-14-medium text-text-strong">{item.name}</span>
-                      <Show when={item.id === "rsmrtk"}>
+                      <Show when={item.id === "nami"}>
                         <Tag>{language.t("dialog.provider.tag.recommended")}</Tag>
                       </Show>
-                      <Show when={item.id === "rsmrtk-go"}>
+                      <Show when={item.id === "nami-go"}>
                         <Tag>{language.t("dialog.provider.tag.recommended")}</Tag>
                       </Show>
                     </div>

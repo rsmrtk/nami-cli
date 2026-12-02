@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { NamedError } from "@rsmrtk/core/util/error"
+import { NamedError } from "@nami/core/util/error"
 
 export const OutputLengthError = NamedError.create("MessageOutputLengthError", {})
 

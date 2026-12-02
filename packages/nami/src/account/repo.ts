@@ -1,10 +1,10 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { eq } from "drizzle-orm"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { Effect, Layer, Option, Schema, Context } from "effect"
 
-import { Database } from "@rsmrtk/core/database/database"
-import { AccountStateTable, AccountTable } from "@rsmrtk/core/account/sql"
+import { Database } from "@nami/core/database/database"
+import { AccountStateTable, AccountTable } from "@nami/core/account/sql"
 import { AccessToken, AccountID, AccountRepoError, Info, OrgID, RefreshToken } from "./schema"
 import { normalizeServerUrl } from "./url"
 
@@ -35,7 +35,7 @@ export interface Interface {
   }) => Effect.Effect<void, AccountRepoError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/AccountRepo") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/AccountRepo") {}
 
 export const use = serviceUse(Service)
 

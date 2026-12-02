@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { openUrl } from "@rsmrtk/core/open"
+import { openUrl } from "@nami/core/open"
 
 describe("openUrl", () => {
   test("rejects values that are not URLs", async () => {

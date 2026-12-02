@@ -1,29 +1,29 @@
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flag } from "@nami/core/flag/flag"
 import { Effect } from "effect"
 import path from "path"
 
-const preserveExerciseGlobalRoot = !!process.env.RSMRTK_HTTPAPI_EXERCISE_GLOBAL
+const preserveExerciseGlobalRoot = !!process.env.NAMI_HTTPAPI_EXERCISE_GLOBAL
 export const exerciseGlobalRoot =
-  process.env.RSMRTK_HTTPAPI_EXERCISE_GLOBAL ??
-  path.join(process.env.TMPDIR ?? "/tmp", `rsmrtk-httpapi-global-${process.pid}`)
+  process.env.NAMI_HTTPAPI_EXERCISE_GLOBAL ??
+  path.join(process.env.TMPDIR ?? "/tmp", `nami-httpapi-global-${process.pid}`)
 process.env.XDG_DATA_HOME = path.join(exerciseGlobalRoot, "data")
 process.env.XDG_CONFIG_HOME = path.join(exerciseGlobalRoot, "config")
 process.env.XDG_STATE_HOME = path.join(exerciseGlobalRoot, "state")
 process.env.XDG_CACHE_HOME = path.join(exerciseGlobalRoot, "cache")
-process.env.RSMRTK_DISABLE_SHARE = "true"
-export const exerciseConfigDirectory = path.join(exerciseGlobalRoot, "config", "rsmrtk")
-export const exerciseDataDirectory = path.join(exerciseGlobalRoot, "data", "rsmrtk")
+process.env.NAMI_DISABLE_SHARE = "true"
+export const exerciseConfigDirectory = path.join(exerciseGlobalRoot, "config", "nami")
+export const exerciseDataDirectory = path.join(exerciseGlobalRoot, "data", "nami")
 
-const preserveExerciseDatabase = !!process.env.RSMRTK_HTTPAPI_EXERCISE_DB
+const preserveExerciseDatabase = !!process.env.NAMI_HTTPAPI_EXERCISE_DB
 export const exerciseDatabasePath =
-  process.env.RSMRTK_HTTPAPI_EXERCISE_DB ??
-  path.join(process.env.TMPDIR ?? "/tmp", `rsmrtk-httpapi-exercise-${process.pid}.db`)
-process.env.RSMRTK_DB = exerciseDatabasePath
-Flag.RSMRTK_DB = exerciseDatabasePath
+  process.env.NAMI_HTTPAPI_EXERCISE_DB ??
+  path.join(process.env.TMPDIR ?? "/tmp", `nami-httpapi-exercise-${process.pid}.db`)
+process.env.NAMI_DB = exerciseDatabasePath
+Flag.NAMI_DB = exerciseDatabasePath
 
 export const original = {
-  RSMRTK_SERVER_PASSWORD: Flag.RSMRTK_SERVER_PASSWORD,
-  RSMRTK_SERVER_USERNAME: Flag.RSMRTK_SERVER_USERNAME,
+  NAMI_SERVER_PASSWORD: Flag.NAMI_SERVER_PASSWORD,
+  NAMI_SERVER_USERNAME: Flag.NAMI_SERVER_USERNAME,
 }
 
 export const cleanupExercisePaths = Effect.promise(async () => {

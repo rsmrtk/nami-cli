@@ -84,14 +84,14 @@ scoop bucket add extras; scoop install extras/nami-desktop
 
 Tập lệnh cài đặt tuân theo thứ tự ưu tiên sau cho đường dẫn cài đặt:
 
-1. `$RSMRTK_INSTALL_DIR` - Thư mục cài đặt tùy chỉnh
+1. `$NAMI_INSTALL_DIR` - Thư mục cài đặt tùy chỉnh
 2. `$XDG_BIN_DIR` - Đường dẫn tuân thủ XDG Base Directory Specification
 3. `$HOME/bin` - Thư mục nhị phân tiêu chuẩn của người dùng (nếu tồn tại hoặc có thể tạo)
 4. `$HOME/.nami/bin` - Mặc định dự phòng
 
 ```bash
 # Ví dụ
-RSMRTK_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
+NAMI_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
 XDG_BIN_DIR=$HOME/.local/bin curl -fsSL https://nami.ai/install | bash
 ```
 

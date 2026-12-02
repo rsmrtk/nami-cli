@@ -7,7 +7,7 @@ import { Process } from "@/util/process"
 
 export const PrCommand = effectCmd({
   command: "pr <number>",
-  describe: "fetch and checkout a GitHub PR branch, then run rsmrtk",
+  describe: "fetch and checkout a GitHub PR branch, then run nami",
   builder: (yargs) =>
     yargs.positional("number", {
       type: "number",
@@ -76,11 +76,11 @@ export const PrCommand = effectCmd({
         const sessionMatch = prInfo.body.match(/https:\/\/opncd\.ai\/s\/([a-zA-Z0-9_-]+)/)
         if (sessionMatch) {
           const sessionUrl = sessionMatch[0]
-          UI.println(`Found rsmrtk session: ${sessionUrl}`)
+          UI.println(`Found nami session: ${sessionUrl}`)
           UI.println(`Importing session...`)
 
           const importResult = yield* Effect.promise(() =>
-            Process.text(["rsmrtk", "import", sessionUrl], { nothrow: true }),
+            Process.text(["nami", "import", sessionUrl], { nothrow: true }),
           )
           if (importResult.code === 0) {
             const sessionIdMatch = importResult.text.trim().match(/Imported session: ([a-zA-Z0-9_-]+)/)
@@ -95,13 +95,13 @@ export const PrCommand = effectCmd({
 
     UI.println(`Successfully checked out PR #${prNumber} as branch '${localBranchName}'`)
     UI.println()
-    UI.println("Starting rsmrtk...")
+    UI.println("Starting nami...")
     UI.println()
 
-    const rsmrtkArgs = sessionId ? ["-s", sessionId] : []
+    const namiArgs = sessionId ? ["-s", sessionId] : []
     const code = yield* Effect.promise(
       () =>
-        Process.spawn(["rsmrtk", ...rsmrtkArgs], {
+        Process.spawn(["nami", ...namiArgs], {
           stdin: "inherit",
           stdout: "inherit",
           stderr: "inherit",
@@ -110,6 +110,6 @@ export const PrCommand = effectCmd({
     )
     // Match legacy throw semantics — propagate as a defect so the top-level
     // index.ts catch handles it identically (exit 1, "Unexpected error" banner).
-    if (code !== 0) return yield* Effect.die(new Error(`rsmrtk exited with code ${code}`))
+    if (code !== 0) return yield* Effect.die(new Error(`nami exited with code ${code}`))
   }),
 })

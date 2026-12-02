@@ -8,8 +8,8 @@ export function publish(port: number, domain?: string) {
   if (bonjour) unpublish()
 
   try {
-    const host = domain ?? "rsmrtk.local"
-    const name = `rsmrtk-${port}`
+    const host = domain ?? "nami.local"
+    const name = `nami-${port}`
     bonjour = new Bonjour()
     const service = bonjour.publish({
       name,

@@ -6,7 +6,7 @@ import {
   type ContentPart,
   type Model,
   type ProviderMetadata,
-} from "@rsmrtk/llm"
+} from "@nami/llm"
 import { SessionMessage } from "../message"
 import type { FileAttachment } from "../prompt"
 
@@ -166,6 +166,6 @@ ${message.recent}
   }
 }
 
-/** Translate projected V2 Session history into canonical @rsmrtk/llm context. */
+/** Translate projected V2 Session history into canonical @nami/llm context. */
 export const toLLMMessages = (messages: readonly SessionMessage.Message[], model: Model) =>
   messages.flatMap((message) => toLLMMessage(message, model))

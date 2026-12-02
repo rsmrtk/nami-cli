@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query"
 import { mockProviderAuth } from "@/context/server-sync"
 import { onCleanup, onMount } from "solid-js"
@@ -60,8 +60,8 @@ export const ApiKey = {
   render: renderConnection("openrouter", [{ type: "api", label: "API key" }]),
 }
 
-export const RsmrtkZen = {
-  render: renderConnection("rsmrtk", [{ type: "api", label: "API key" }]),
+export const NamiZen = {
+  render: renderConnection("nami", [{ type: "api", label: "API key" }]),
 }
 
 export const LoginMethods = {

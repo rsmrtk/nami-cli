@@ -1,14 +1,14 @@
 import { expect, test, type Page } from "@playwright/test"
-import { base64Encode } from "@rsmrtk/core/util/encode"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { base64Encode } from "@nami/core/util/encode"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectAppVisible } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/PromptThinkingLevelRegression"
+const directory = "C:/Nami/PromptThinkingLevelRegression"
 const projectID = "proj_prompt_thinking_level_regression"
 const sessionID = "ses_prompt_thinking_level_regression"
 
 test("shows the V2 thinking level control while relevant", async ({ page }) => {
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     directory,
     project: {
       id: projectID,
@@ -21,8 +21,8 @@ test("shows the V2 thinking level control while relevant", async ({ page }) => {
     provider: {
       all: [
         {
-          id: "rsmrtk",
-          name: "Rsmrtk",
+          id: "nami",
+          name: "Nami",
           models: {
             "thinking-model": {
               id: "thinking-model",
@@ -33,8 +33,8 @@ test("shows the V2 thinking level control while relevant", async ({ page }) => {
           },
         },
       ],
-      connected: ["rsmrtk"],
-      default: { providerID: "rsmrtk", modelID: "thinking-model" },
+      connected: ["nami"],
+      default: { providerID: "nami", modelID: "thinking-model" },
     },
     sessions: [
       {

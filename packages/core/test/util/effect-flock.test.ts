@@ -5,11 +5,11 @@ import path from "path"
 import os from "os"
 import { Cause, Effect, Exit } from "effect"
 import { testEffect } from "../lib/effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { EffectFlock } from "@rsmrtk/core/util/effect-flock"
-import { Global } from "@rsmrtk/core/global"
-import { Hash } from "@rsmrtk/core/util/hash"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { EffectFlock } from "@nami/core/util/effect-flock"
+import { Global } from "@nami/core/global"
+import { Hash } from "@nami/core/util/hash"
 
 function lock(dir: string, key: string) {
   return path.join(dir, Hash.fast(key) + ".lock")

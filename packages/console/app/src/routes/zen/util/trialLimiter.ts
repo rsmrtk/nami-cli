@@ -1,7 +1,7 @@
-import { Database, eq, sql } from "@rsmrtk/console-core/drizzle/index.js"
-import { IpTable } from "@rsmrtk/console-core/schema/ip.sql.js"
+import { Database, eq, sql } from "@nami/console-core/drizzle/index.js"
+import { IpTable } from "@nami/console-core/schema/ip.sql.js"
 import { UsageInfo } from "./provider/provider"
-import { Subscription } from "@rsmrtk/console-core/subscription.js"
+import { Subscription } from "@nami/console-core/subscription.js"
 
 export function createTrialLimiter(trialProviders: string[] | undefined, ip: string) {
   if (!trialProviders) return

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@rsmrtk/tui",
+  "name": "@nami/tui",
   "version": "1.18.34",
   "private": true,
   "type": "module",
@@ -48,10 +48,10 @@
     "./component/register-spinner": "./src/component/register-spinner.ts"
   },
   "dependencies": {
-    "@rsmrtk/core": "workspace:*",
-    "@rsmrtk/plugin": "workspace:*",
-    "@rsmrtk/sdk": "workspace:*",
-    "@rsmrtk/ui": "workspace:*",
+    "@nami/core": "workspace:*",
+    "@nami/plugin": "workspace:*",
+    "@nami/sdk": "workspace:*",
+    "@nami/ui": "workspace:*",
     "@opentui/core": "catalog:",
     "@opentui/keymap": "catalog:",
     "@opentui/solid": "catalog:",

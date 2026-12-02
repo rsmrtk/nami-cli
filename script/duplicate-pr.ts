@@ -2,7 +2,7 @@
 
 import path from "path"
 import { pathToFileURL } from "bun"
-import { createRsmrtk } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 import { parseArgs } from "util"
 
 async function main() {
@@ -35,7 +35,7 @@ Examples:
     process.exit(1)
   }
 
-  const rsmrtk = await createRsmrtk({ port: 0 })
+  const nami = await createNami({ port: 0 })
 
   try {
     const parts: Array<{ type: "text"; text: string } | { type: "file"; url: string; filename: string; mime: string }> =
@@ -58,8 +58,8 @@ Examples:
 
     parts.push({ type: "text", text: message })
 
-    const session = await rsmrtk.client.session.create()
-    const result = await rsmrtk.client.session
+    const session = await nami.client.session.create()
+    const result = await nami.client.session
       .prompt({
         path: { id: session.data!.id },
         body: {
@@ -72,7 +72,7 @@ Examples:
 
     console.log(result.trim())
   } finally {
-    rsmrtk.server.close()
+    nami.server.close()
   }
 }
 

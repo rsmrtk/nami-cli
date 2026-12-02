@@ -4,7 +4,7 @@ import { createMemo, createSignal, For, Match, onMount, Show, Switch } from "sol
 import { PlanIcon, plans } from "./common"
 import { useI18n } from "~/context/i18n"
 import { useLanguage } from "~/context/language"
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 
 const getPaused = query(async () => {
   "use server"

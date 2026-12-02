@@ -9,8 +9,8 @@ if (!dir) throw new Error("LATEST_YML_DIR is required")
 const repo = process.env.GH_REPO
 if (!repo) throw new Error("GH_REPO is required")
 
-const version = process.env.RSMRTK_VERSION
-if (!version) throw new Error("RSMRTK_VERSION is required")
+const version = process.env.NAMI_VERSION
+if (!version) throw new Error("NAMI_VERSION is required")
 
 type FileEntry = {
   url: string

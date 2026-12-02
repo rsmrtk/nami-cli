@@ -1,12 +1,12 @@
 import "@/index.css"
 import * as Sentry from "@sentry/solid"
-import { I18nProvider } from "@rsmrtk/ui/context"
-import { DialogProvider } from "@rsmrtk/ui/context/dialog"
-import { FileComponentProvider } from "@rsmrtk/ui/context/file"
-import { File } from "@rsmrtk/session-ui/file"
-import { Font } from "@rsmrtk/ui/font"
-import { Splash } from "@rsmrtk/ui/logo"
-import { ThemeProvider } from "@rsmrtk/ui/theme/context"
+import { I18nProvider } from "@nami/ui/context"
+import { DialogProvider } from "@nami/ui/context/dialog"
+import { FileComponentProvider } from "@nami/ui/context/file"
+import { File } from "@nami/session-ui/file"
+import { Font } from "@nami/ui/font"
+import { Splash } from "@nami/ui/logo"
+import { ThemeProvider } from "@nami/ui/theme/context"
 import { MetaProvider } from "@solidjs/meta"
 import {
   type BaseRouterProps,
@@ -20,7 +20,7 @@ import {
 } from "@solidjs/router"
 import { QueryClient, QueryClientProvider } from "@tanstack/solid-query"
 import { Effect } from "effect"
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { base64Encode } from "@nami/core/util/encode"
 import {
   type Component,
   createEffect,
@@ -268,7 +268,7 @@ function LayoutCompatibility(props: ParentProps) {
 
 declare global {
   interface Window {
-    __RSMRTK__?: {
+    __NAMI__?: {
       deepLinks?: string[]
     }
     api?: {

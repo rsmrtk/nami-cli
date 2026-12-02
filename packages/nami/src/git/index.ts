@@ -1,5 +1,5 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { AppProcess } from "@rsmrtk/core/process"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { AppProcess } from "@nami/core/process"
 import { Effect, Layer, Context, Stream } from "effect"
 import { ChildProcess } from "effect/unstable/process"
 
@@ -98,7 +98,7 @@ const kind = (code: string): Kind => {
   return "modified"
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Git") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Git") {}
 
 const layer = Layer.effect(
   Service,

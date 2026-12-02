@@ -2,27 +2,27 @@ import { test, expect } from "bun:test"
 import { parseGitHubRemote } from "../../src/cli/cmd/github"
 
 test("parses https URL with .git suffix", () => {
-  expect(parseGitHubRemote("https://github.com/sst/rsmrtk.git")).toEqual({ owner: "sst", repo: "rsmrtk" })
+  expect(parseGitHubRemote("https://github.com/sst/rsmrtk.git")).toEqual({ owner: "sst", repo: "nami" })
 })
 
 test("parses https URL without .git suffix", () => {
-  expect(parseGitHubRemote("https://github.com/sst/rsmrtk")).toEqual({ owner: "sst", repo: "rsmrtk" })
+  expect(parseGitHubRemote("https://github.com/sst/rsmrtk")).toEqual({ owner: "sst", repo: "nami" })
 })
 
 test("parses git@ URL with .git suffix", () => {
-  expect(parseGitHubRemote("git@github.com:sst/rsmrtk.git")).toEqual({ owner: "sst", repo: "rsmrtk" })
+  expect(parseGitHubRemote("git@github.com:sst/rsmrtk.git")).toEqual({ owner: "sst", repo: "nami" })
 })
 
 test("parses git@ URL without .git suffix", () => {
-  expect(parseGitHubRemote("git@github.com:sst/rsmrtk")).toEqual({ owner: "sst", repo: "rsmrtk" })
+  expect(parseGitHubRemote("git@github.com:sst/rsmrtk")).toEqual({ owner: "sst", repo: "nami" })
 })
 
 test("parses ssh:// URL with .git suffix", () => {
-  expect(parseGitHubRemote("ssh://git@github.com/sst/rsmrtk.git")).toEqual({ owner: "sst", repo: "rsmrtk" })
+  expect(parseGitHubRemote("ssh://git@github.com/sst/rsmrtk.git")).toEqual({ owner: "sst", repo: "nami" })
 })
 
 test("parses ssh:// URL without .git suffix", () => {
-  expect(parseGitHubRemote("ssh://git@github.com/sst/rsmrtk")).toEqual({ owner: "sst", repo: "rsmrtk" })
+  expect(parseGitHubRemote("ssh://git@github.com/sst/rsmrtk")).toEqual({ owner: "sst", repo: "nami" })
 })
 
 test("parses git protocol URLs from package metadata", () => {

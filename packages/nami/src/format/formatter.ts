@@ -1,8 +1,8 @@
-import { Npm } from "@rsmrtk/core/npm"
+import { Npm } from "@nami/core/npm"
 import type { InstanceContext } from "../project/instance-context"
 import { Filesystem } from "@/util/filesystem"
 import { Process } from "@/util/process"
-import { which } from "@rsmrtk/core/util/which"
+import { which } from "@nami/core/util/which"
 
 export interface Context extends Pick<InstanceContext, "directory" | "worktree"> {
   experimentalOxfmt: boolean

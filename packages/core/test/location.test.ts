@@ -1,10 +1,10 @@
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { Location } from "@rsmrtk/core/location"
-import { Project } from "@rsmrtk/core/project"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { Location } from "@nami/core/location"
+import { Project } from "@nami/core/project"
+import { AbsolutePath } from "@nami/core/schema"
+import { WorkspaceV2 } from "@nami/core/workspace"
 import { testEffect } from "./lib/effect"
 
 const workspaceID = WorkspaceV2.ID.make("wrk_test")

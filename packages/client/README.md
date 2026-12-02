@@ -1,22 +1,22 @@
-# @rsmrtk/client
+# @nami/client
 
 Private generation target for clients derived directly from Nami's authoritative Effect `HttpApi`.
 
 ## Entrypoints
 
-- `@rsmrtk/client`: zero-Effect Promise client using `fetch`.
-- `@rsmrtk/client/effect`: rich Effect network client using an environment-provided `HttpClient`.
+- `@nami/client`: zero-Effect Promise client using `fetch`.
+- `@nami/client/effect`: rich Effect network client using an environment-provided `HttpClient`.
 
-The generated surface includes every standard HTTP group from Server's concrete API. The build compiler reads `@rsmrtk/server/api`; the generated Effect runtime imports a client-local projection built from Protocol, with a generation-equivalence test preventing transport drift. Custom transports such as the PTY WebSocket connection remain outside the generic HTTP client. Run `bun run generate` after changing the contract and `bun run check:generated` to detect committed-output drift.
+The generated surface includes every standard HTTP group from Server's concrete API. The build compiler reads `@nami/server/api`; the generated Effect runtime imports a client-local projection built from Protocol, with a generation-equivalence test preventing transport drift. Custom transports such as the PTY WebSocket connection remain outside the generic HTTP client. Run `bun run generate` after changing the contract and `bun run check:generated` to detect committed-output drift.
 
-The Effect entrypoint uses canonical decoded values such as `Session.ID`, `Location.Ref`, and `Prompt`. These datatypes come from the lightweight `@rsmrtk/schema` package and are re-exported so callers depend only on the client surface. Protocol owns endpoint construction and middleware placement; Server supplies the concrete middleware keys used by the build-time API.
+The Effect entrypoint uses canonical decoded values such as `Session.ID`, `Location.Ref`, and `Prompt`. These datatypes come from the lightweight `@nami/schema` package and are re-exported so callers depend only on the client surface. Protocol owns endpoint construction and middleware placement; Server supplies the concrete middleware keys used by the build-time API.
 
 The Promise root remains structural and has no Core or Effect runtime dependency. `/effect` depends only on Effect, Schema, and Protocol and is browser-bundle safe. Bundle-boundary tests enforce both import graphs.
 
 Effect consumers construct canonical decoded inputs:
 
 ```ts
-import { AbsolutePath, Location, Nami, Prompt } from "@rsmrtk/client/effect"
+import { AbsolutePath, Location, Nami, Prompt } from "@nami/client/effect"
 
 const client = yield * Nami.make({ baseUrl: "https://nami.example" })
 yield *

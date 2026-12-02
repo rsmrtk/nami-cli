@@ -18,7 +18,7 @@ nami web
 Ovo pokreće lokalni server na `127.0.0.1` sa nasumičnim dostupnim portom i automatski otvara Nami u vašem podrazumevanom pretraživaču.
 
 :::caution
-Ako `RSMRTK_SERVER_PASSWORD` nije postavljen, server će biti nezaštićen. Ovo je u redu za lokalnu upotrebu, ali bi trebalo biti postavljeno za pristup mreži.
+Ako `NAMI_SERVER_PASSWORD` nije postavljen, server će biti nezaštićen. Ovo je u redu za lokalnu upotrebu, ali bi trebalo biti postavljeno za pristup mreži.
 :::
 
 :::tip[Windows korisnici]
@@ -80,13 +80,13 @@ nami web --cors https://example.com
 
 ### Autentifikacija
 
-Da biste zaštitili pristup, postavite lozinku koristeći varijablu okruženja `RSMRTK_SERVER_PASSWORD`:
+Da biste zaštitili pristup, postavite lozinku koristeći varijablu okruženja `NAMI_SERVER_PASSWORD`:
 
 ```bash
-RSMRTK_SERVER_PASSWORD=secret nami web
+NAMI_SERVER_PASSWORD=secret nami web
 ```
 
-Korisničko ime podrazumevano je `nami`, ali se može promeniti sa `RSMRTK_SERVER_USERNAME`.
+Korisničko ime podrazumevano je `nami`, ali se može promeniti sa `NAMI_SERVER_USERNAME`.
 
 ---
 

@@ -1,1 +1,1 @@
-export * as Identifier from "@rsmrtk/schema/identifier"
+export * as Identifier from "@nami/schema/identifier"

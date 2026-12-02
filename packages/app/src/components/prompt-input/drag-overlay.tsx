@@ -1,5 +1,5 @@
 import { Component, Show } from "solid-js"
-import { Icon } from "@rsmrtk/ui/icon"
+import { Icon } from "@nami/ui/icon"
 
 type PromptDragOverlayProps = {
   type: "image" | "@mention" | null

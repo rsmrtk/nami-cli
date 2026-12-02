@@ -8,8 +8,8 @@ import { SessionStatus } from "../../src/session/status"
 import { SessionSummary } from "../../src/session/summary"
 import { Todo } from "../../src/session/todo"
 import { SessionID, MessageID, PartID } from "../../src/session/schema"
-import { ProjectV2 } from "@rsmrtk/core/project"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { ProjectV2 } from "@nami/core/project"
+import { WorkspaceV2 } from "@nami/core/workspace"
 
 // Covers the session-domain Effect Schema migration. For each migrated
 // schema we assert:
@@ -53,7 +53,7 @@ describe("Session.Info", () => {
       projectID,
       workspaceID,
       directory: "/tmp/proj",
-      path: "packages/rsmrtk",
+      path: "packages/nami",
       parentID: sessionIDChild,
       summary: {
         additions: 10,
@@ -236,9 +236,9 @@ describe("SessionStatus.Info", () => {
       message: "transient",
       action: {
         reason: "free_tier_limit",
-        provider: "rsmrtk",
+        provider: "nami",
         title: "Free limit reached",
-        message: "Subscribe to Rsmrtk Go.",
+        message: "Subscribe to Nami Go.",
         label: "subscribe",
         link: "https://nami.ai/go",
       },

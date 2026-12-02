@@ -1,13 +1,13 @@
 import { describe, expect } from "bun:test"
 import { Effect, Schema } from "effect"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { Config } from "@rsmrtk/core/config"
-import { ConfigProviderPlugin } from "@rsmrtk/core/config/plugin/provider"
-import { Integration } from "@rsmrtk/core/integration"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { PluginHost } from "@rsmrtk/core/plugin/host"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { Catalog } from "@nami/core/catalog"
+import { Config } from "@nami/core/config"
+import { ConfigProviderPlugin } from "@nami/core/config/plugin/provider"
+import { Integration } from "@nami/core/integration"
+import { ModelV2 } from "@nami/core/model"
+import { PluginV2 } from "@nami/core/plugin"
+import { PluginHost } from "@nami/core/plugin/host"
+import { ProviderV2 } from "@nami/core/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "../plugin/fixture"
 
@@ -67,8 +67,8 @@ describe("ConfigProviderPlugin.Plugin", () => {
               type: "document",
               info: decode({
                 providers: {
-                  rsmrtk: {
-                    api: { type: "aisdk", package: "@ai-sdk/openai", url: "https://rsmrtk.test/v1" },
+                  nami: {
+                    api: { type: "aisdk", package: "@ai-sdk/openai", url: "https://nami.test/v1" },
                     models: {
                       "alpha-gpt-next": {
                         variants: [
@@ -118,8 +118,8 @@ describe("ConfigProviderPlugin.Plugin", () => {
               type: "document",
               info: decode({
                 providers: {
-                  rsmrtk: {
-                    api: { type: "aisdk", package: "@ai-sdk/openai", url: "https://rsmrtk.test/v1" },
+                  nami: {
+                    api: { type: "aisdk", package: "@ai-sdk/openai", url: "https://nami.test/v1" },
                   },
                 },
               }),
@@ -128,7 +128,7 @@ describe("ConfigProviderPlugin.Plugin", () => {
               type: "document",
               info: decode({
                 providers: {
-                  rsmrtk: {
+                  nami: {
                     models: {
                       "alpha-gpt-next": {
                         variants: [{ id: "high", body: { reasoningEffort: "high" } }],

@@ -1,9 +1,9 @@
 import { EOL } from "os"
 import { Effect } from "effect"
-import { ModelsDev } from "@rsmrtk/core/models-dev"
+import { ModelsDev } from "@nami/core/models-dev"
 import { effectCmd, fail } from "../effect-cmd"
 import { UI } from "../ui"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { ProviderV2 } from "@nami/core/provider"
 
 export const ModelsCommand = effectCmd({
   command: "models [provider]",
@@ -54,10 +54,10 @@ export const ModelsCommand = effectCmd({
     }
 
     const ids = Object.keys(providers).sort((a, b) => {
-      const aIsRsmrtk = a.startsWith("rsmrtk")
-      const bIsRsmrtk = b.startsWith("rsmrtk")
-      if (aIsRsmrtk && !bIsRsmrtk) return -1
-      if (!aIsRsmrtk && bIsRsmrtk) return 1
+      const aIsNami = a.startsWith("nami")
+      const bIsNami = b.startsWith("nami")
+      if (aIsNami && !bIsNami) return -1
+      if (!aIsNami && bIsNami) return 1
       return a.localeCompare(b)
     })
 

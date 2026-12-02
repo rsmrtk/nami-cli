@@ -1,4 +1,4 @@
-import type { McpServer } from "@rsmrtk/client/promise"
+import type { McpServer } from "@nami/client/promise"
 
 export async function toggleMcp(input: {
   status: McpServer["status"]["status"]

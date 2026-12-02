@@ -1,10 +1,10 @@
-import { Location } from "@rsmrtk/core/location"
-import { PermissionV2 } from "@rsmrtk/core/permission"
-import { PermissionSaved } from "@rsmrtk/core/permission/saved"
+import { Location } from "@nami/core/location"
+import { PermissionV2 } from "@nami/core/permission"
+import { PermissionSaved } from "@nami/core/permission/saved"
 import { Effect } from "effect"
 import { HttpApiBuilder, HttpApiSchema } from "effect/unstable/httpapi"
 import { Api } from "../api"
-import { PermissionNotFoundError, SessionNotFoundError } from "@rsmrtk/protocol/errors"
+import { PermissionNotFoundError, SessionNotFoundError } from "@nami/protocol/errors"
 import { response } from "../location"
 
 function missingRequest(id: PermissionV2.ID) {

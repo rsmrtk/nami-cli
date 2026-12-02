@@ -1,4 +1,4 @@
-import type { NormalizedProviderListResponse } from "@rsmrtk/session-ui/context"
+import type { NormalizedProviderListResponse } from "@nami/session-ui/context"
 
 const emptyProviderCatalog: NormalizedProviderListResponse = { all: new Map(), connected: [], default: {} }
 

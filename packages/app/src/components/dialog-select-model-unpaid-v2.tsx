@@ -1,10 +1,10 @@
-import { DialogBody, DialogHeader, DialogTitle, DialogV2 } from "@rsmrtk/ui/v2/dialog-v2"
-import { Icon } from "@rsmrtk/ui/v2/icon"
-import { ProviderIcon } from "@rsmrtk/ui/provider-icon"
-import { Tag } from "@rsmrtk/ui/v2/badge-v2"
-import { TooltipV2 } from "@rsmrtk/ui/v2/tooltip-v2"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { useTheme } from "@rsmrtk/ui/theme"
+import { DialogBody, DialogHeader, DialogTitle, DialogV2 } from "@nami/ui/v2/dialog-v2"
+import { Icon } from "@nami/ui/v2/icon"
+import { ProviderIcon } from "@nami/ui/provider-icon"
+import { Tag } from "@nami/ui/v2/badge-v2"
+import { TooltipV2 } from "@nami/ui/v2/tooltip-v2"
+import { useDialog } from "@nami/ui/context/dialog"
+import { useTheme } from "@nami/ui/theme"
 import { createMemo, onCleanup, onMount, type Component, For, Show } from "solid-js"
 import { useLocal } from "@/context/local"
 import { useProviders } from "@/hooks/use-providers"
@@ -13,7 +13,7 @@ import { useLanguage } from "@/context/language"
 import { ModelTooltip } from "./model-tooltip"
 
 type ModelState = ReturnType<typeof useLocal>["model"]
-const featuredProviders = ["rsmrtk", "rsmrtk-go", "openai", "anthropic", "google", "github-copilot"]
+const featuredProviders = ["nami", "nami-go", "openai", "anthropic", "google", "github-copilot"]
 const displayModelName = (name: string) => name.replace(/\s+(?:\(free\)|free)$/i, "")
 
 export const DialogSelectModelUnpaidV2: Component<{ model?: ModelState }> = (props) => {
@@ -30,7 +30,7 @@ export const DialogSelectModelUnpaidV2: Component<{ model?: ModelState }> = (pro
     return c ? `${c.provider.id}:${c.id}` : undefined
   })
   const isFree = (item: ReturnType<ModelState["list"]>[number]) =>
-    item.provider.id === "rsmrtk" && (!item.cost || item.cost.input === 0)
+    item.provider.id === "nami" && (!item.cost || item.cost.input === 0)
   const freeModels = createMemo(() => model.list().filter(isFree))
 
   const openProviders = (provider?: string) => {
@@ -146,12 +146,12 @@ export const DialogSelectModelUnpaidV2: Component<{ model?: ModelState }> = (pro
                       <ProviderIcon id={provider.id} class="mt-0.5 size-4 shrink-0 text-v2-icon-icon-base" />
                       <span class="flex min-w-0 flex-col">
                         <span class="truncate">{provider.name}</span>
-                        <Show when={provider.id === "rsmrtk" || provider.id === "rsmrtk-go"}>
+                        <Show when={provider.id === "nami" || provider.id === "nami-go"}>
                           <span class="truncate font-[440] text-v2-text-text-muted">
                             {language.t(
-                              provider.id === "rsmrtk"
-                                ? "dialog.provider.rsmrtk.tagline"
-                                : "dialog.provider.rsmrtkGo.tagline",
+                              provider.id === "nami"
+                                ? "dialog.provider.nami.tagline"
+                                : "dialog.provider.namiGo.tagline",
                             )}
                           </span>
                         </Show>

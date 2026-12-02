@@ -1,7 +1,7 @@
-import type { GlobalEvent } from "@rsmrtk/sdk/v2"
+import type { GlobalEvent } from "@nami/sdk/v2"
 import type { EventSource } from "../../src/context/sdk"
 
-export const worktree = "/tmp/rsmrtk"
+export const worktree = "/tmp/nami"
 export const directory = `${worktree}/packages/tui`
 
 export function json(data: unknown, init?: ResponseInit) {

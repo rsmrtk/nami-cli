@@ -3,7 +3,7 @@ import path from "node:path"
 import os from "node:os"
 
 export async function tmpdir() {
-  const directory = await realpath(await mkdtemp(path.join(os.tmpdir(), "rsmrtk-tui-test-")))
+  const directory = await realpath(await mkdtemp(path.join(os.tmpdir(), "nami-tui-test-")))
   return {
     path: directory,
     async [Symbol.asyncDispose]() {

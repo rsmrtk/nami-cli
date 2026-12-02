@@ -1,12 +1,12 @@
-import { AISDK } from "@rsmrtk/core/aisdk"
+import { AISDK } from "@nami/core/aisdk"
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { PluginHost } from "@rsmrtk/core/plugin/host"
-import { CloudflareWorkersAIPlugin } from "@rsmrtk/core/plugin/provider/cloudflare-workers-ai"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { Catalog } from "@nami/core/catalog"
+import { ModelV2 } from "@nami/core/model"
+import { PluginV2 } from "@nami/core/plugin"
+import { PluginHost } from "@nami/core/plugin/host"
+import { CloudflareWorkersAIPlugin } from "@nami/core/plugin/provider/cloudflare-workers-ai"
+import { ProviderV2 } from "@nami/core/provider"
 import type { LanguageModelV3 } from "@ai-sdk/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
@@ -200,7 +200,7 @@ describe("CloudflareWorkersAIPlugin", () => {
         const headers = yield* Effect.promise(() => Promise.resolve(cloudflareHeaders(result.sdk)))
         expect(headers.authorization).toBe("Bearer env-key")
         expect(headers.custom).toBe("header")
-        expect(headers["user-agent"]).toMatch(/^rsmrtk\/.* cloudflare-workers-ai \(.+\) ai-sdk\/openai-compatible\//)
+        expect(headers["user-agent"]).toMatch(/^nami\/.* cloudflare-workers-ai \(.+\) ai-sdk\/openai-compatible\//)
       }),
     ),
   )

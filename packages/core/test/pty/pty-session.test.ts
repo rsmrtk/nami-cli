@@ -1,13 +1,13 @@
 import { describe, expect } from "bun:test"
 import { Cause, Deferred, Effect, Exit, Layer, Queue } from "effect"
-import { Config } from "@rsmrtk/core/config"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { EventV2 } from "@rsmrtk/core/event"
-import { Location } from "@rsmrtk/core/location"
-import { Pty } from "@rsmrtk/core/pty"
-import type { PtyID } from "@rsmrtk/core/pty/schema"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { Config } from "@nami/core/config"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { EventV2 } from "@nami/core/event"
+import { Location } from "@nami/core/location"
+import { Pty } from "@nami/core/pty"
+import type { PtyID } from "@nami/core/pty/schema"
+import { AbsolutePath } from "@nami/core/schema"
 import { location } from "../fixture/location"
 import { testEffect } from "../lib/effect"
 
@@ -45,7 +45,7 @@ const subscribePtyEvents = Effect.fn("PtySessionTest.subscribePtyEvents")(functi
 const createPty = Effect.fn("PtySessionTest.createPty")(function* (command: string, args: string[] = []) {
   const pty = yield* Pty.Service
   return yield* Effect.acquireRelease(
-    pty.create({ command, args, cwd: "/tmp", env: { TERM: "xterm-256color", RSMRTK_TERMINAL: "1" } }),
+    pty.create({ command, args, cwd: "/tmp", env: { TERM: "xterm-256color", NAMI_TERMINAL: "1" } }),
     (info) => pty.remove(info.id).pipe(Effect.ignore),
   )
 })

@@ -3,12 +3,12 @@ import { describe, expect } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
 import { Effect, Layer } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { Global } from "@rsmrtk/core/global"
-import { Location } from "@rsmrtk/core/location"
-import { AbsolutePath, RelativePath } from "@rsmrtk/core/schema"
-import { Snapshot } from "@rsmrtk/core/snapshot"
-import { Hash } from "@rsmrtk/core/util/hash"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { Global } from "@nami/core/global"
+import { Location } from "@nami/core/location"
+import { AbsolutePath, RelativePath } from "@nami/core/schema"
+import { Snapshot } from "@nami/core/snapshot"
+import { Hash } from "@nami/core/util/hash"
 import { tmpdir } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -27,7 +27,7 @@ describe("Snapshot", () => {
             await $`git init`.cwd(project).quiet()
             await $`git config core.fsmonitor false`.cwd(project).quiet()
             await $`git config commit.gpgsign false`.cwd(project).quiet()
-            await $`git config user.email test@rsmrtk.test`.cwd(project).quiet()
+            await $`git config user.email test@nami.test`.cwd(project).quiet()
             await $`git config user.name Test`.cwd(project).quiet()
             await $`git add .`.cwd(project).quiet()
             await $`git commit -m initial`.cwd(project).quiet()
@@ -96,7 +96,7 @@ describe("Snapshot", () => {
             await $`git init`.cwd(project).quiet()
             await $`git config core.fsmonitor false`.cwd(project).quiet()
             await $`git config commit.gpgsign false`.cwd(project).quiet()
-            await $`git config user.email test@rsmrtk.test`.cwd(project).quiet()
+            await $`git config user.email test@nami.test`.cwd(project).quiet()
             await $`git config user.name Test`.cwd(project).quiet()
             await $`git add .`.cwd(project).quiet()
             await $`git commit -m initial`.cwd(project).quiet()
@@ -141,7 +141,7 @@ describe("Snapshot", () => {
             await $`git init`.cwd(project).quiet()
             await $`git config core.fsmonitor false`.cwd(project).quiet()
             await $`git config commit.gpgsign false`.cwd(project).quiet()
-            await $`git config user.email test@rsmrtk.test`.cwd(project).quiet()
+            await $`git config user.email test@nami.test`.cwd(project).quiet()
             await $`git config user.name Test`.cwd(project).quiet()
             await $`git add .`.cwd(project).quiet()
             await $`git commit -m initial`.cwd(project).quiet()

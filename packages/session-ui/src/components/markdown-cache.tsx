@@ -1,4 +1,4 @@
-import { checksum } from "@rsmrtk/core/util/encode"
+import { checksum } from "@nami/core/util/encode"
 import DOMPurify from "dompurify"
 import { parseMarkdown } from "./markdown-worker"
 

@@ -1,7 +1,7 @@
 export * as ServerAuth from "./auth"
 
 import { ConfigService } from "@/effect/config-service"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flag } from "@nami/core/flag/flag"
 import { Config as EffectConfig, Context, Option, Redacted } from "effect"
 
 export type Credentials = {
@@ -14,9 +14,9 @@ export type DecodedCredentials = {
   readonly password: Redacted.Redacted
 }
 
-export class Config extends ConfigService.Service<Config>()("@rsmrtk/ServerAuthConfig", {
-  password: EffectConfig.string("RSMRTK_SERVER_PASSWORD").pipe(EffectConfig.option),
-  username: EffectConfig.string("RSMRTK_SERVER_USERNAME").pipe(EffectConfig.withDefault("rsmrtk")),
+export class Config extends ConfigService.Service<Config>()("@nami/ServerAuthConfig", {
+  password: EffectConfig.string("NAMI_SERVER_PASSWORD").pipe(EffectConfig.option),
+  username: EffectConfig.string("NAMI_SERVER_USERNAME").pipe(EffectConfig.withDefault("nami")),
 }) {}
 
 export type Info = Context.Service.Shape<typeof Config>
@@ -34,10 +34,10 @@ export function authorized(credentials: DecodedCredentials, config: Info) {
 }
 
 export function header(credentials?: Credentials) {
-  const password = credentials?.password ?? Flag.RSMRTK_SERVER_PASSWORD
+  const password = credentials?.password ?? Flag.NAMI_SERVER_PASSWORD
   if (!password) return undefined
 
-  const username = credentials?.username ?? Flag.RSMRTK_SERVER_USERNAME ?? "rsmrtk"
+  const username = credentials?.username ?? Flag.NAMI_SERVER_USERNAME ?? "nami"
   return `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`
 }
 

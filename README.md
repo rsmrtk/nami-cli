@@ -84,14 +84,14 @@ scoop bucket add extras; scoop install extras/nami-desktop
 
 The install script respects the following priority order for the installation path:
 
-1. `$RSMRTK_INSTALL_DIR` - Custom installation directory
+1. `$NAMI_INSTALL_DIR` - Custom installation directory
 2. `$XDG_BIN_DIR` - XDG Base Directory Specification compliant path
 3. `$HOME/bin` - Standard user binary directory (if it exists or can be created)
 4. `$HOME/.nami/bin` - Default fallback
 
 ```bash
 # Examples
-RSMRTK_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
+NAMI_INSTALL_DIR=/usr/local/bin curl -fsSL https://nami.ai/install | bash
 XDG_BIN_DIR=$HOME/.local/bin curl -fsSL https://nami.ai/install | bash
 ```
 

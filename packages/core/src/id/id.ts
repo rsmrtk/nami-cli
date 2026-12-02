@@ -1,4 +1,4 @@
-import { create as createIdentifier } from "@rsmrtk/schema/identifier"
+import { create as createIdentifier } from "@nami/schema/identifier"
 
 const prefixes = {
   job: "job",

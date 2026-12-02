@@ -1,4 +1,4 @@
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 import { getRedis } from "./redis"
 
 // Workspaces whose balance/usage updates should be batched in Redis to avoid

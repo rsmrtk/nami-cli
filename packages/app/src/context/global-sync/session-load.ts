@@ -1,6 +1,6 @@
-import type { SessionApi } from "@rsmrtk/client/promise"
+import type { SessionApi } from "@nami/client/promise"
 import { normalizeSessionInfo } from "@/utils/session"
-import type { RsmrtkClient } from "@rsmrtk/sdk/v2/client"
+import type { NamiClient } from "@nami/sdk/v2/client"
 
 export async function loadRootSessions(input: { api: Pick<SessionApi, "list">; directory: string; limit: number }) {
   const result = await input.api.list({
@@ -16,7 +16,7 @@ export async function loadRootSessions(input: { api: Pick<SessionApi, "list">; d
   } as const
 }
 
-export async function loadRootSessionsV1(input: { client: RsmrtkClient; directory: string; limit: number }) {
+export async function loadRootSessionsV1(input: { client: NamiClient; directory: string; limit: number }) {
   try {
     const result = await input.client.session.list({ directory: input.directory, roots: true, limit: input.limit })
     return { data: result.data, limit: input.limit, limited: true } as const

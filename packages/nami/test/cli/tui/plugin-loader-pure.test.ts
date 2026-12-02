@@ -33,10 +33,10 @@ test("skips external tui plugins in pure mode", async () => {
     },
   })
 
-  const pure = process.env.RSMRTK_PURE
-  const meta = process.env.RSMRTK_PLUGIN_META_FILE
-  process.env.RSMRTK_PURE = "1"
-  process.env.RSMRTK_PLUGIN_META_FILE = tmp.extra.meta
+  const pure = process.env.NAMI_PURE
+  const meta = process.env.NAMI_PLUGIN_META_FILE
+  process.env.NAMI_PURE = "1"
+  process.env.NAMI_PLUGIN_META_FILE = tmp.extra.meta
 
   const config = createTuiResolvedConfig({
     plugin: [[tmp.extra.spec, { marker: tmp.extra.marker }]],
@@ -59,14 +59,14 @@ test("skips external tui plugins in pure mode", async () => {
     cwd.mockRestore()
     wait.mockRestore()
     if (pure === undefined) {
-      delete process.env.RSMRTK_PURE
+      delete process.env.NAMI_PURE
     } else {
-      process.env.RSMRTK_PURE = pure
+      process.env.NAMI_PURE = pure
     }
     if (meta === undefined) {
-      delete process.env.RSMRTK_PLUGIN_META_FILE
+      delete process.env.NAMI_PLUGIN_META_FILE
     } else {
-      process.env.RSMRTK_PLUGIN_META_FILE = meta
+      process.env.NAMI_PLUGIN_META_FILE = meta
     }
   }
 })

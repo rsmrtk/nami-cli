@@ -12,8 +12,8 @@ export const NvidiaPlugin = define({
           if (item.provider.api.url !== "https://integrate.api.nvidia.com/v1") continue
           evt.provider.update(item.provider.id, (provider) => {
             provider.request.headers["HTTP-Referer"] = "https://nami.ai/"
-            provider.request.headers["X-Title"] = "rsmrtk"
-            provider.request.headers["X-BILLING-INVOKE-ORIGIN"] ??= "Rsmrtk"
+            provider.request.headers["X-Title"] = "nami"
+            provider.request.headers["X-BILLING-INVOKE-ORIGIN"] ??= "Nami"
           })
         }
       }),

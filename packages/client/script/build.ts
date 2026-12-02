@@ -1,5 +1,5 @@
 import { NodeFileSystem } from "@effect/platform-node"
-import { compile, emitEffectImported, emitPromise, write } from "@rsmrtk/httpapi-codegen"
+import { compile, emitEffectImported, emitPromise, write } from "@nami/httpapi-codegen"
 import { ClientApi, endpointNames, groupNames, omitEndpoints } from "../src/contract"
 import { Effect } from "effect"
 import { fileURLToPath } from "url"
@@ -13,8 +13,8 @@ await Effect.runPromise(
         emitPromise(contract, {
           outputTypes: {
             "events.subscribe": {
-              name: "RsmrtkEventEncoded",
-              import: 'import type { RsmrtkEventEncoded } from "@rsmrtk/protocol/groups/event"',
+              name: "NamiEventEncoded",
+              import: 'import type { NamiEventEncoded } from "@nami/protocol/groups/event"',
             },
           },
         }),

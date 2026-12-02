@@ -1,6 +1,6 @@
 # Nami V2 Promise Plugin API
 
-The Promise plugin API is the async/await equivalent of `@rsmrtk/plugin/v2/effect`. It grants plugins the same two in-process capabilities:
+The Promise plugin API is the async/await equivalent of `@nami/plugin/v2/effect`. It grants plugins the same two in-process capabilities:
 
 - `hook` installs behavior at an Nami extension point.
 - `reload` reruns every transform hook for a stateful domain.
@@ -10,7 +10,7 @@ The only difference from the Effect API is the async boundary: hook callbacks, h
 ## Defining A Plugin
 
 ```ts
-import { define } from "@rsmrtk/plugin/v2/promise"
+import { define } from "@nami/plugin/v2/promise"
 
 export const Plugin = define({
   id: "example",

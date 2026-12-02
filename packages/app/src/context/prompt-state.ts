@@ -1,5 +1,5 @@
-import { checksum } from "@rsmrtk/core/util/encode"
-import type { FilePartSource } from "@rsmrtk/sdk/v2/client"
+import { checksum } from "@nami/core/util/encode"
+import type { FilePartSource } from "@nami/sdk/v2/client"
 import { batch, createMemo, type Accessor } from "solid-js"
 import { createStore, type SetStoreFunction } from "solid-js/store"
 import type { FileSelection } from "@/context/file"

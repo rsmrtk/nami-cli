@@ -3,18 +3,18 @@ import fs from "fs/promises"
 import { describe, expect } from "bun:test"
 import { Effect, Layer, Schema } from "effect"
 import { FastCheck } from "effect/testing"
-import { Config } from "@rsmrtk/core/config"
-import { ConfigProvider } from "@rsmrtk/core/config/provider"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { ConfigMigrateV1 } from "@rsmrtk/core/v1/config/migrate"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { Global } from "@rsmrtk/core/global"
-import { Location } from "@rsmrtk/core/location"
-import { Policy } from "@rsmrtk/core/policy"
-import { Project } from "@rsmrtk/core/project"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { Config } from "@nami/core/config"
+import { ConfigProvider } from "@nami/core/config/provider"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { ConfigMigrateV1 } from "@nami/core/v1/config/migrate"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { FSUtil } from "@nami/core/fs-util"
+import { Global } from "@nami/core/global"
+import { Location } from "@nami/core/location"
+import { Policy } from "@nami/core/policy"
+import { Project } from "@nami/core/project"
+import { AbsolutePath } from "@nami/core/schema"
 import { location } from "../fixture/location"
 import { tmpdir } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
@@ -161,7 +161,7 @@ describe("Config", () => {
     ),
   )
 
-  it.live("loads rsmrtk JSON and JSONC files from lowest to highest priority", () =>
+  it.live("loads nami JSON and JSONC files from lowest to highest priority", () =>
     Effect.acquireRelease(
       Effect.promise(() => tmpdir()),
       (tmp) => Effect.promise(() => tmp[Symbol.asyncDispose]()),
@@ -171,11 +171,11 @@ describe("Config", () => {
           yield* Effect.promise(() =>
             Promise.all([
               fs.writeFile(
-                path.join(tmp.path, "rsmrtk.json"),
+                path.join(tmp.path, "nami.json"),
                 JSON.stringify({ $schema: "base", providers: { base: provider } }),
               ),
               fs.writeFile(
-                path.join(tmp.path, "rsmrtk.jsonc"),
+                path.join(tmp.path, "nami.jsonc"),
                 `{
                   // Later global files override scalar fields while retaining providers.
                   "$schema": "last",
@@ -192,11 +192,11 @@ describe("Config", () => {
             expect(documents.map((document) => document.type)).toEqual(["document", "document"])
             expect(documents.map((document) => document.info.$schema)).toEqual(["base", "last"])
             expect(documents[0]).toBeInstanceOf(Config.Document)
-            expect(documents[0]?.path).toBe(path.join(tmp.path, "rsmrtk.json"))
+            expect(documents[0]?.path).toBe(path.join(tmp.path, "nami.json"))
             expect(documents[1]?.info.providers?.last).toBeInstanceOf(ConfigProvider.Info)
 
             yield* Effect.promise(() =>
-              fs.writeFile(path.join(tmp.path, "rsmrtk.jsonc"), JSON.stringify({ $schema: "changed" })),
+              fs.writeFile(path.join(tmp.path, "nami.jsonc"), JSON.stringify({ $schema: "changed" })),
             )
             expect(
               (yield* config.entries())
@@ -238,7 +238,7 @@ describe("Config", () => {
     ).pipe(
       Effect.flatMap((tmp) =>
         Effect.gen(function* () {
-          const file = path.join(tmp.path, "rsmrtk.json")
+          const file = path.join(tmp.path, "nami.json")
           const contents = JSON.stringify({
             shell: "/bin/zsh",
             experimental: { policies: [{ effect: "deny", action: "provider.use", resource: "openai" }] },
@@ -273,7 +273,7 @@ describe("Config", () => {
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             fs.writeFile(
-              path.join(tmp.path, "rsmrtk.json"),
+              path.join(tmp.path, "nami.json"),
               JSON.stringify({
                 shell: "/bin/bash",
                 model: "anthropic/claude",
@@ -349,7 +349,7 @@ describe("Config", () => {
                   shorthand: "github.com/example/docs",
                 },
                 plugins: [
-                  "rsmrtk-helicone-session",
+                  "nami-helicone-session",
                   { package: "@my-org/audit-plugin", options: { endpoint: "https://audit.example.com" } },
                 ],
               }),
@@ -443,7 +443,7 @@ describe("Config", () => {
               shorthand: "github.com/example/docs",
             })
             expect(documents[0]?.info.plugins).toEqual([
-              "rsmrtk-helicone-session",
+              "nami-helicone-session",
               { package: "@my-org/audit-plugin", options: { endpoint: "https://audit.example.com" } },
             ])
           }).pipe(Effect.provide(testLayer(tmp.path)))
@@ -461,7 +461,7 @@ describe("Config", () => {
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             fs.writeFile(
-              path.join(tmp.path, "rsmrtk.json"),
+              path.join(tmp.path, "nami.json"),
               JSON.stringify({
                 reference: {
                   local: { path: "../library" },
@@ -497,7 +497,7 @@ describe("Config", () => {
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             fs.writeFile(
-              path.join(tmp.path, "rsmrtk.json"),
+              path.join(tmp.path, "nami.json"),
               JSON.stringify({
                 shell: "/bin/zsh",
                 default_agent: "reviewer",
@@ -517,7 +517,7 @@ describe("Config", () => {
                   },
                 },
                 plugin: [
-                  "rsmrtk-helicone-session",
+                  "nami-helicone-session",
                   ["@my-org/audit-plugin", { endpoint: "https://audit.example.com" }],
                 ],
                 skills: { paths: ["./skills"], urls: ["https://example.com/.well-known/skills/"] },
@@ -596,7 +596,7 @@ describe("Config", () => {
               permissions: [{ action: "read", resource: "*", effect: "allow" }],
             })
             expect(documents[0]?.info.plugins).toEqual([
-              "rsmrtk-helicone-session",
+              "nami-helicone-session",
               { package: "@my-org/audit-plugin", options: { endpoint: "https://audit.example.com" } },
             ])
             expect(documents[0]?.info.skills).toEqual(["./skills", "https://example.com/.well-known/skills/"])
@@ -675,8 +675,8 @@ describe("Config", () => {
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             Promise.all([
-              fs.writeFile(path.join(tmp.path, "rsmrtk.json"), JSON.stringify({ $schema: "base" })),
-              fs.writeFile(path.join(tmp.path, "rsmrtk.jsonc"), "{ invalid"),
+              fs.writeFile(path.join(tmp.path, "nami.json"), JSON.stringify({ $schema: "base" })),
+              fs.writeFile(path.join(tmp.path, "nami.jsonc"), "{ invalid"),
             ]),
           )
           return yield* Effect.gen(function* () {
@@ -701,13 +701,13 @@ describe("Config", () => {
           yield* Effect.promise(async () => {
             await fs.mkdir(global, { recursive: true })
             await fs.writeFile(
-              path.join(global, "rsmrtk.json"),
+              path.join(global, "nami.json"),
               JSON.stringify({
                 experimental: { policies: [{ effect: "deny", action: "provider.use", resource: "openai" }] },
               }),
             )
             await fs.writeFile(
-              path.join(tmp.path, "rsmrtk.json"),
+              path.join(tmp.path, "nami.json"),
               JSON.stringify({
                 experimental: { policies: [{ effect: "allow", action: "provider.use", resource: "openai" }] },
               }),
@@ -724,7 +724,7 @@ describe("Config", () => {
     ),
   )
 
-  it.live("loads global, ancestor, and .rsmrtk configuration up to the project boundary", () =>
+  it.live("loads global, ancestor, and .nami configuration up to the project boundary", () =>
     Effect.acquireRelease(
       Effect.promise(() => tmpdir()),
       (tmp) => Effect.promise(() => tmp[Symbol.asyncDispose]()),
@@ -738,17 +738,17 @@ describe("Config", () => {
           yield* Effect.promise(async () => {
             await fs.mkdir(global, { recursive: true })
             await fs.mkdir(directory, { recursive: true })
-            await fs.mkdir(path.join(root, ".rsmrtk"), { recursive: true })
-            await fs.mkdir(path.join(directory, ".rsmrtk"), { recursive: true })
+            await fs.mkdir(path.join(root, ".nami"), { recursive: true })
+            await fs.mkdir(path.join(directory, ".nami"), { recursive: true })
             await Promise.all([
-              fs.writeFile(path.join(tmp.path, "rsmrtk.json"), JSON.stringify({ $schema: "outside" })),
-              fs.writeFile(path.join(global, "rsmrtk.json"), JSON.stringify({ $schema: "global" })),
-              fs.writeFile(path.join(root, "rsmrtk.json"), JSON.stringify({ $schema: "root" })),
-              fs.writeFile(path.join(parent, "rsmrtk.jsonc"), JSON.stringify({ $schema: "parent" })),
-              fs.writeFile(path.join(directory, "rsmrtk.json"), JSON.stringify({ $schema: "directory" })),
-              fs.writeFile(path.join(root, ".rsmrtk", "rsmrtk.json"), JSON.stringify({ $schema: "root-dot" })),
+              fs.writeFile(path.join(tmp.path, "nami.json"), JSON.stringify({ $schema: "outside" })),
+              fs.writeFile(path.join(global, "nami.json"), JSON.stringify({ $schema: "global" })),
+              fs.writeFile(path.join(root, "nami.json"), JSON.stringify({ $schema: "root" })),
+              fs.writeFile(path.join(parent, "nami.jsonc"), JSON.stringify({ $schema: "parent" })),
+              fs.writeFile(path.join(directory, "nami.json"), JSON.stringify({ $schema: "directory" })),
+              fs.writeFile(path.join(root, ".nami", "nami.json"), JSON.stringify({ $schema: "root-dot" })),
               fs.writeFile(
-                path.join(directory, ".rsmrtk", "rsmrtk.jsonc"),
+                path.join(directory, ".nami", "nami.jsonc"),
                 JSON.stringify({ $schema: "directory-dot" }),
               ),
             ])
@@ -761,8 +761,8 @@ describe("Config", () => {
 
             expect(entries.filter((entry) => entry.type === "directory").map((entry) => entry.path)).toEqual([
               AbsolutePath.make(global),
-              AbsolutePath.make(path.join(root, ".rsmrtk")),
-              AbsolutePath.make(path.join(directory, ".rsmrtk")),
+              AbsolutePath.make(path.join(root, ".nami")),
+              AbsolutePath.make(path.join(directory, ".nami")),
             ])
             expect(documents.map((document) => document.info.$schema)).toEqual([
               "global",
@@ -779,9 +779,9 @@ describe("Config", () => {
               "parent",
               "directory",
               "root-dot",
-              AbsolutePath.make(path.join(root, ".rsmrtk")),
+              AbsolutePath.make(path.join(root, ".nami")),
               "directory-dot",
-              AbsolutePath.make(path.join(directory, ".rsmrtk")),
+              AbsolutePath.make(path.join(directory, ".nami")),
             ])
           }).pipe(
             Effect.provide(

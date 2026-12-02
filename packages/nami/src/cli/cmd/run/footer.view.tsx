@@ -10,8 +10,8 @@
 /** @jsxImportSource @opentui/solid */
 import { useTerminalDimensions } from "@opentui/solid"
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal, onCleanup } from "solid-js"
-import { registerRsmrtkSpinner } from "@rsmrtk/tui/component/register-spinner"
-import { createColors, createFrames } from "@rsmrtk/tui/ui/spinner"
+import { registerNamiSpinner } from "@nami/tui/component/register-spinner"
+import { createColors, createFrames } from "@nami/tui/ui/spinner"
 import {
   RUN_SUBAGENT_PANEL_ROWS,
   RunCommandMenuBody,
@@ -28,13 +28,13 @@ import { RunPermissionBody } from "./footer.permission"
 import { RunQuestionBody } from "./footer.question"
 import { footerWidthPolicy } from "./footer.width"
 import {
-  RSMRTK_BASE_MODE,
+  NAMI_BASE_MODE,
   formatKeyBindings,
   formatKeySequence,
   useBindings,
   useKeymapSelector,
   type OpenTuiKeymap,
-} from "@rsmrtk/tui/keymap"
+} from "@nami/tui/keymap"
 import type {
   FooterPromptRoute,
   FooterQueuedPrompt,
@@ -56,7 +56,7 @@ import type {
 import type { RunTheme } from "./theme"
 import { modelInfo } from "./variant.shared"
 
-registerRsmrtkSpinner()
+registerNamiSpinner()
 
 const EMPTY_BORDER = {
   topLeft: "",
@@ -498,7 +498,7 @@ export function RunFooterView(props: RunFooterViewProps) {
   })
 
   useBindings(() => ({
-    mode: RSMRTK_BASE_MODE,
+    mode: NAMI_BASE_MODE,
     enabled: active().type === "prompt" && route().type === "composer" && !composer.visible(),
     commands: [
       {
@@ -521,7 +521,7 @@ export function RunFooterView(props: RunFooterViewProps) {
   }))
 
   useBindings(() => ({
-    mode: RSMRTK_BASE_MODE,
+    mode: NAMI_BASE_MODE,
     enabled: active().type === "prompt" && route().type === "composer" && foregroundSubagents(),
     priority: 1,
     commands: [
@@ -536,7 +536,7 @@ export function RunFooterView(props: RunFooterViewProps) {
   }))
 
   useBindings(() => ({
-    mode: RSMRTK_BASE_MODE,
+    mode: NAMI_BASE_MODE,
     enabled: active().type === "prompt" && route().type === "composer" && tabs().length > 0,
     commands: [
       {
@@ -550,7 +550,7 @@ export function RunFooterView(props: RunFooterViewProps) {
   }))
 
   useBindings(() => ({
-    mode: RSMRTK_BASE_MODE,
+    mode: NAMI_BASE_MODE,
     enabled: active().type === "prompt" && route().type === "composer" && queuedPrompts().length > 0,
     commands: [
       {

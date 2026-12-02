@@ -1,6 +1,6 @@
 export * as Database from "./database"
 
-import { EffectDrizzleSqlite } from "@rsmrtk/effect-drizzle-sqlite"
+import { EffectDrizzleSqlite } from "@nami/effect-drizzle-sqlite"
 import { layer as sqliteLayer } from "#sqlite"
 import { Context, Effect, Layer } from "effect"
 import { Global } from "../global"
@@ -17,7 +17,7 @@ export interface Interface {
   db: DatabaseShape
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/v2/storage/Database") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/v2/storage/Database") {}
 
 const layer = Layer.effect(
   Service,
@@ -41,17 +41,17 @@ export function layerFromPath(filename: string) {
 }
 
 export function path() {
-  if (Flag.RSMRTK_DB) {
-    if (Flag.RSMRTK_DB === ":memory:" || isAbsolute(Flag.RSMRTK_DB)) return Flag.RSMRTK_DB
-    return join(Global.Path.data, Flag.RSMRTK_DB)
+  if (Flag.NAMI_DB) {
+    if (Flag.NAMI_DB === ":memory:" || isAbsolute(Flag.NAMI_DB)) return Flag.NAMI_DB
+    return join(Global.Path.data, Flag.NAMI_DB)
   }
   if (
     ["latest", "beta", "prod"].includes(InstallationChannel) ||
-    process.env.RSMRTK_DISABLE_CHANNEL_DB === "1" ||
-    process.env.RSMRTK_DISABLE_CHANNEL_DB === "true"
+    process.env.NAMI_DISABLE_CHANNEL_DB === "1" ||
+    process.env.NAMI_DISABLE_CHANNEL_DB === "true"
   )
-    return join(Global.Path.data, "rsmrtk.db")
-  return join(Global.Path.data, `rsmrtk-${InstallationChannel.replace(/[^a-zA-Z0-9._-]/g, "-")}.db`)
+    return join(Global.Path.data, "nami.db")
+  return join(Global.Path.data, `nami-${InstallationChannel.replace(/[^a-zA-Z0-9._-]/g, "-")}.db`)
 }
 
 export const node = makeGlobalNode({ service: Service, layer: layerFromPath(path()), deps: [] })

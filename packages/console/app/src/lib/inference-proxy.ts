@@ -1,8 +1,8 @@
-import { Resource } from "@rsmrtk/console-resource"
-import { and, Database, eq, isNotNull, isNull, sql } from "@rsmrtk/console-core/drizzle/index.js"
-import { KeyTable } from "@rsmrtk/console-core/schema/key.sql.js"
-import { ProviderTable } from "@rsmrtk/console-core/schema/provider.sql.js"
-import { WorkspaceTable } from "@rsmrtk/console-core/schema/workspace.sql.js"
+import { Resource } from "@nami/console-resource"
+import { and, Database, eq, isNotNull, isNull, sql } from "@nami/console-core/drizzle/index.js"
+import { KeyTable } from "@nami/console-core/schema/key.sql.js"
+import { ProviderTable } from "@nami/console-core/schema/provider.sql.js"
+import { WorkspaceTable } from "@nami/console-core/schema/workspace.sql.js"
 
 const paths: Record<string, string | undefined> = {
   "POST /zen/v1/chat/completions": "/openai/v1/chat/completions",

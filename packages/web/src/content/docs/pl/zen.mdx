@@ -167,7 +167,7 @@ Użyj klucza API Nami Zen z endpointem `https://nami.ai/zen/v1/systemone`. Ten p
 
 ```bash
 curl https://nami.ai/zen/v1/systemone \
-  -H "Authorization: Bearer $RSMRTK_API_KEY" \
+  -H "Authorization: Bearer $NAMI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.13",
@@ -185,7 +185,7 @@ W jednym żądaniu możesz zadać wiele pytań. Jev ocenia je równolegle i zwra
 
 ```bash
 curl https://nami.ai/zen/v1/systemone \
-  -H "Authorization: Bearer $RSMRTK_API_KEY" \
+  -H "Authorization: Bearer $NAMI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.13",

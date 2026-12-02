@@ -1,6 +1,6 @@
 import type {
   Event,
-  createRsmrtkClient,
+  createNamiClient,
   Project,
   Model,
   Provider,
@@ -9,8 +9,8 @@ import type {
   Message,
   Part,
   Config as SDKConfig,
-} from "@rsmrtk/sdk"
-import type { Provider as ProviderV2, Model as ModelV2, Auth } from "@rsmrtk/sdk/v2"
+} from "@nami/sdk"
+import type { Provider as ProviderV2, Model as ModelV2, Auth } from "@nami/sdk/v2"
 
 import type { BunShell } from "./shell.js"
 import { type ToolDefinition } from "./tool.js"
@@ -54,7 +54,7 @@ export type WorkspaceAdapter = {
 }
 
 export type PluginInput = {
-  client: ReturnType<typeof createRsmrtkClient>
+  client: ReturnType<typeof createNamiClient>
   project: Project
   directory: string
   worktree: string

@@ -7,7 +7,7 @@ const namiOrigin = /^https:\/\/([a-z0-9-]+\.)*nami\.ai$/
 
 export type CorsOptions = { readonly cors?: ReadonlyArray<string> }
 
-export const CorsConfig = Context.Reference<CorsOptions | undefined>("@rsmrtk/ServerCorsConfig", {
+export const CorsConfig = Context.Reference<CorsOptions | undefined>("@nami/ServerCorsConfig", {
   defaultValue: () => undefined,
 })
 

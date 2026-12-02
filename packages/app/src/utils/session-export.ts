@@ -1,6 +1,6 @@
-import type { Message, Part, Session } from "@rsmrtk/sdk/v2/client"
+import type { Message, Part, Session } from "@nami/sdk/v2/client"
 
-// Matches the exact `{ info, messages: [{ info, parts }] }` structure produced by `rsmrtk export` CLI
+// Matches the exact `{ info, messages: [{ info, parts }] }` structure produced by `nami export` CLI
 export type SessionExportData = {
   info: Session
   messages: {

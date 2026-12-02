@@ -1,5 +1,5 @@
-import type { AssistantMessage } from "@rsmrtk/sdk/v2"
-import type { TuiPlugin, TuiPluginApi } from "@rsmrtk/plugin/tui"
+import type { AssistantMessage } from "@nami/sdk/v2"
+import type { TuiPlugin, TuiPluginApi } from "@nami/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
 import { createMemo } from "solid-js"
 

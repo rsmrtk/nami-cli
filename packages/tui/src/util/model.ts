@@ -1,4 +1,4 @@
-import type { Provider } from "@rsmrtk/sdk/v2"
+import type { Provider } from "@nami/sdk/v2"
 
 export function parse(value: string) {
   const [providerID, ...modelID] = value.split("/")

@@ -1,4 +1,4 @@
-// Per-tool display rules shared across `rsmrtk run` output paths.
+// Per-tool display rules shared across `nami run` output paths.
 //
 // Each known tool (bash, edit, write, task, etc.) has a ToolRule that controls
 // five display hooks:
@@ -15,7 +15,7 @@
 import os from "os"
 import path from "path"
 import stripAnsi from "strip-ansi"
-import type { ToolPart } from "@rsmrtk/sdk/v2"
+import type { ToolPart } from "@nami/sdk/v2"
 import type * as Tool from "@/tool/tool"
 import type { ApplyPatchTool } from "@/tool/apply_patch"
 import type { ShellTool as BashTool } from "@/tool/shell"

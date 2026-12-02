@@ -6,7 +6,7 @@ import {
   parseDeepLink,
   parseNewSessionDeepLink,
 } from "./deep-links"
-import { type Session } from "@rsmrtk/sdk/v2/client"
+import { type Session } from "@nami/sdk/v2/client"
 import {
   childSessionOnPath,
   closeHomeProject,
@@ -40,24 +40,24 @@ const session = (input: Partial<Session> & Pick<Session, "id" | "directory">) =>
 
 describe("layout deep links", () => {
   test("parses open-project deep links", () => {
-    expect(parseDeepLink("rsmrtk://open-project?directory=/tmp/demo")).toBe("/tmp/demo")
+    expect(parseDeepLink("nami://open-project?directory=/tmp/demo")).toBe("/tmp/demo")
   })
 
   test("ignores non-project deep links", () => {
-    expect(parseDeepLink("rsmrtk://other?directory=/tmp/demo")).toBeUndefined()
+    expect(parseDeepLink("nami://other?directory=/tmp/demo")).toBeUndefined()
     expect(parseDeepLink("https://example.com")).toBeUndefined()
   })
 
   test("ignores malformed deep links safely", () => {
-    expect(() => parseDeepLink("rsmrtk://open-project/%E0%A4%A%")).not.toThrow()
-    expect(parseDeepLink("rsmrtk://open-project/%E0%A4%A%")).toBeUndefined()
+    expect(() => parseDeepLink("nami://open-project/%E0%A4%A%")).not.toThrow()
+    expect(parseDeepLink("nami://open-project/%E0%A4%A%")).toBeUndefined()
   })
 
   test("parses links when URL.canParse is unavailable", () => {
     const original = Object.getOwnPropertyDescriptor(URL, "canParse")
     Object.defineProperty(URL, "canParse", { configurable: true, value: undefined })
     try {
-      expect(parseDeepLink("rsmrtk://open-project?directory=/tmp/demo")).toBe("/tmp/demo")
+      expect(parseDeepLink("nami://open-project?directory=/tmp/demo")).toBe("/tmp/demo")
     } finally {
       if (original) Object.defineProperty(URL, "canParse", original)
       if (!original) Reflect.deleteProperty(URL, "canParse")
@@ -65,49 +65,49 @@ describe("layout deep links", () => {
   })
 
   test("ignores open-project deep links without directory", () => {
-    expect(parseDeepLink("rsmrtk://open-project")).toBeUndefined()
-    expect(parseDeepLink("rsmrtk://open-project?directory=")).toBeUndefined()
+    expect(parseDeepLink("nami://open-project")).toBeUndefined()
+    expect(parseDeepLink("nami://open-project?directory=")).toBeUndefined()
   })
 
   test("collects only valid open-project directories", () => {
     const result = collectOpenProjectDeepLinks([
-      "rsmrtk://open-project?directory=/a",
-      "rsmrtk://other?directory=/b",
-      "rsmrtk://open-project?directory=/c",
+      "nami://open-project?directory=/a",
+      "nami://other?directory=/b",
+      "nami://open-project?directory=/c",
     ])
     expect(result).toEqual(["/a", "/c"])
   })
 
   test("parses new-session deep links with optional prompt", () => {
-    expect(parseNewSessionDeepLink("rsmrtk://new-session?directory=/tmp/demo")).toEqual({ directory: "/tmp/demo" })
-    expect(parseNewSessionDeepLink("rsmrtk://new-session?directory=/tmp/demo&prompt=hello%20world")).toEqual({
+    expect(parseNewSessionDeepLink("nami://new-session?directory=/tmp/demo")).toEqual({ directory: "/tmp/demo" })
+    expect(parseNewSessionDeepLink("nami://new-session?directory=/tmp/demo&prompt=hello%20world")).toEqual({
       directory: "/tmp/demo",
       prompt: "hello world",
     })
   })
 
   test("ignores new-session deep links without directory", () => {
-    expect(parseNewSessionDeepLink("rsmrtk://new-session")).toBeUndefined()
-    expect(parseNewSessionDeepLink("rsmrtk://new-session?directory=")).toBeUndefined()
+    expect(parseNewSessionDeepLink("nami://new-session")).toBeUndefined()
+    expect(parseNewSessionDeepLink("nami://new-session?directory=")).toBeUndefined()
   })
 
   test("collects only valid new-session deep links", () => {
     const result = collectNewSessionDeepLinks([
-      "rsmrtk://new-session?directory=/a",
-      "rsmrtk://open-project?directory=/b",
-      "rsmrtk://new-session?directory=/c&prompt=ship%20it",
+      "nami://new-session?directory=/a",
+      "nami://open-project?directory=/b",
+      "nami://new-session?directory=/c&prompt=ship%20it",
     ])
     expect(result).toEqual([{ directory: "/a" }, { directory: "/c", prompt: "ship it" }])
   })
 
   test("drains global deep links once", () => {
     const target = {
-      __RSMRTK__: {
-        deepLinks: ["rsmrtk://open-project?directory=/a"],
+      __NAMI__: {
+        deepLinks: ["nami://open-project?directory=/a"],
       },
-    } as unknown as Window & { __RSMRTK__?: { deepLinks?: string[] } }
+    } as unknown as Window & { __NAMI__?: { deepLinks?: string[] } }
 
-    expect(drainPendingDeepLinks(target)).toEqual(["rsmrtk://open-project?directory=/a"])
+    expect(drainPendingDeepLinks(target)).toEqual(["nami://open-project?directory=/a"])
     expect(drainPendingDeepLinks(target)).toEqual([])
   })
 })

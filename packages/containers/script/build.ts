@@ -22,11 +22,11 @@ const images = ["base", "bun-node", "rust", "tauri-linux", "publish"]
 const setup = async () => {
   if (!push) return
   const list = await $`docker buildx ls`.text()
-  if (list.includes("rsmrtk")) {
-    await $`docker buildx use rsmrtk`
+  if (list.includes("nami")) {
+    await $`docker buildx use nami`
     return
   }
-  await $`docker buildx create --name rsmrtk --use`
+  await $`docker buildx create --name nami --use`
 }
 
 await setup()

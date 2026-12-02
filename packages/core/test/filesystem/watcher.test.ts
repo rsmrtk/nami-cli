@@ -3,14 +3,14 @@ import { describe, expect } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
 import { ConfigProvider, Deferred, Duration, Effect, Fiber, Layer, Option, Stream } from "effect"
-import { Config } from "@rsmrtk/core/config"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { EventV2 } from "@rsmrtk/core/event"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { Watcher } from "@rsmrtk/core/filesystem/watcher"
-import { Location } from "@rsmrtk/core/location"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { Config } from "@nami/core/config"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { EventV2 } from "@nami/core/event"
+import { FSUtil } from "@nami/core/fs-util"
+import { Watcher } from "@nami/core/filesystem/watcher"
+import { Location } from "@nami/core/location"
+import { AbsolutePath } from "@nami/core/schema"
 import { location } from "../fixture/location"
 import { tmpdir } from "../fixture/tmpdir"
 import { testEffect } from "../lib/effect"
@@ -30,8 +30,8 @@ const configLayer = Layer.succeed(
 
 const flagsLayer = ConfigProvider.layer(
   ConfigProvider.fromUnknown({
-    RSMRTK_EXPERIMENTAL_FILEWATCHER: "true",
-    RSMRTK_EXPERIMENTAL_DISABLE_FILEWATCHER: "false",
+    NAMI_EXPERIMENTAL_FILEWATCHER: "true",
+    NAMI_EXPERIMENTAL_DISABLE_FILEWATCHER: "false",
   }),
 )
 
@@ -59,7 +59,7 @@ function withTmp<A, E, R>(
       await $`git init`.cwd(tmp.path).quiet()
       await $`git config core.fsmonitor false`.cwd(tmp.path).quiet()
       await $`git config commit.gpgsign false`.cwd(tmp.path).quiet()
-      await $`git config user.email test@rsmrtk.test`.cwd(tmp.path).quiet()
+      await $`git config user.email test@nami.test`.cwd(tmp.path).quiet()
       await $`git config user.name Test`.cwd(tmp.path).quiet()
       await $`git commit --allow-empty -m root`.cwd(tmp.path).quiet()
       await options.init?.(tmp.path)

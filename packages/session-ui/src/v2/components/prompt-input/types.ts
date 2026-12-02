@@ -1,4 +1,4 @@
-import type { FilePartSource } from "@rsmrtk/sdk/v2/client"
+import type { FilePartSource } from "@nami/sdk/v2/client"
 
 type PromptInputV2PartBase = {
   content: string

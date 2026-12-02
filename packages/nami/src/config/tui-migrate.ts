@@ -2,9 +2,9 @@ import path from "path"
 import { type ParseError as JsoncParseError, applyEdits, modify, parse as parseJsonc } from "jsonc-parser"
 import { unique } from "remeda"
 import { Option, Schema } from "effect"
-import { TuiConfig } from "@rsmrtk/tui/config"
-import { Flag } from "@rsmrtk/core/flag/flag"
-import { Global } from "@rsmrtk/core/global"
+import { TuiConfig } from "@nami/tui/config"
+import { Flag } from "@nami/core/flag/flag"
+import { Global } from "@nami/core/global"
 import { Filesystem } from "@/util/filesystem"
 import * as ConfigPaths from "@/config/paths"
 
@@ -22,13 +22,13 @@ interface MigrateInput {
 }
 
 /**
- * Migrates tui-specific keys (theme, keybinds, tui) from rsmrtk.json files
+ * Migrates tui-specific keys (theme, keybinds, tui) from nami.json files
  * into dedicated tui.json files. Migration is performed per-directory and
  * skips only locations where a tui.json already exists.
  */
 export async function migrateTuiConfig(input: MigrateInput) {
-  const rsmrtk = await rsmrtkFiles(input)
-  for (const file of rsmrtk) {
+  const nami = await namiFiles(input)
+  for (const file of nami) {
     const source = await Filesystem.readText(file).catch(() => undefined)
     if (!source) continue
     const errors: JsoncParseError[] = []
@@ -112,15 +112,15 @@ async function backupAndStripLegacy(file: string, source: string) {
     .catch(() => false)
 }
 
-async function rsmrtkFiles(input: { directories: string[]; cwd: string }) {
+async function namiFiles(input: { directories: string[]; cwd: string }) {
   const files = [
-    ...ConfigPaths.fileInDirectory(Global.Path.config, "rsmrtk"),
-    ...(await Filesystem.findUp(["rsmrtk.json", "rsmrtk.jsonc"], input.cwd, undefined, { rootFirst: true })),
+    ...ConfigPaths.fileInDirectory(Global.Path.config, "nami"),
+    ...(await Filesystem.findUp(["nami.json", "nami.jsonc"], input.cwd, undefined, { rootFirst: true })),
   ]
   for (const dir of unique(input.directories)) {
-    files.push(...ConfigPaths.fileInDirectory(dir, "rsmrtk"))
+    files.push(...ConfigPaths.fileInDirectory(dir, "nami"))
   }
-  if (Flag.RSMRTK_CONFIG) files.push(Flag.RSMRTK_CONFIG)
+  if (Flag.NAMI_CONFIG) files.push(Flag.NAMI_CONFIG)
 
   const existing = await Promise.all(
     unique(files).map(async (file) => {

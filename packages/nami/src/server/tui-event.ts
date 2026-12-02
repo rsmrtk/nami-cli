@@ -1,1 +1,1 @@
-export { TuiEvent } from "@rsmrtk/schema/tui-event"
+export { TuiEvent } from "@nami/schema/tui-event"

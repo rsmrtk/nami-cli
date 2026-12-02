@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { Schema } from "effect"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { ProviderV2 } from "@nami/core/provider"
 
 const decode = Schema.decodeUnknownSync(ModelV2.Ref)
 

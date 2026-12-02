@@ -1,5 +1,5 @@
-import { createSimpleContext } from "@rsmrtk/ui/context"
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { createSimpleContext } from "@nami/ui/context"
+import { base64Encode } from "@nami/core/util/encode"
 import { useParams } from "@solidjs/router"
 import { batch, createEffect, createMemo, startTransition } from "solid-js"
 import { createStore } from "solid-js/store"

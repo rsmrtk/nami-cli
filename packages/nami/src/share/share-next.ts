@@ -1,7 +1,7 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
-import type * as SDK from "@rsmrtk/sdk/v2"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { httpClient } from "@nami/core/effect/app-node-platform"
+import type * as SDK from "@nami/sdk/v2"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { Effect, Exit, Layer, Option, Schema, Scope, Context, Stream } from "effect"
 import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/unstable/http"
 import { Account } from "@/account/account"
@@ -12,15 +12,15 @@ import { Provider } from "@/provider/provider"
 import { Session } from "@/session/session"
 import { MessageV2 } from "@/session/message-v2"
 import type { SessionID } from "@/session/schema"
-import { Database } from "@rsmrtk/core/database/database"
+import { Database } from "@nami/core/database/database"
 import { eq } from "drizzle-orm"
 import { Config } from "@/config/config"
-import { SessionShareTable } from "@rsmrtk/core/share/sql"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { EventV2 } from "@rsmrtk/core/event"
+import { SessionShareTable } from "@nami/core/share/sql"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { EventV2 } from "@nami/core/event"
 
-const disabled = process.env["RSMRTK_DISABLE_SHARE"] === "true" || process.env["RSMRTK_DISABLE_SHARE"] === "1"
+const disabled = process.env["NAMI_DISABLE_SHARE"] === "true" || process.env["NAMI_DISABLE_SHARE"] === "1"
 
 export type Api = {
   create: string
@@ -78,7 +78,7 @@ export interface Interface {
   readonly remove: (sessionID: SessionID) => Effect.Effect<void, unknown>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ShareNext") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ShareNext") {}
 
 export const use = serviceUse(Service)
 

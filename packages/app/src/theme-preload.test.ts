@@ -20,23 +20,23 @@ beforeEach(() => {
 
 describe("theme preload", () => {
   test("migrates legacy oc-1 to oc-2 before mount", () => {
-    localStorage.setItem("rsmrtk-theme-id", "oc-1")
-    localStorage.setItem("rsmrtk-theme-css-light", "--background-base:#fff;")
-    localStorage.setItem("rsmrtk-theme-css-dark", "--background-base:#000;")
+    localStorage.setItem("nami-theme-id", "oc-1")
+    localStorage.setItem("nami-theme-css-light", "--background-base:#fff;")
+    localStorage.setItem("nami-theme-css-dark", "--background-base:#000;")
 
     run()
 
     expect(document.documentElement.dataset.theme).toBe("oc-2")
     expect(document.documentElement.dataset.colorScheme).toBe("light")
-    expect(localStorage.getItem("rsmrtk-theme-id")).toBe("oc-2")
-    expect(localStorage.getItem("rsmrtk-theme-css-light")).toBeNull()
-    expect(localStorage.getItem("rsmrtk-theme-css-dark")).toBeNull()
+    expect(localStorage.getItem("nami-theme-id")).toBe("oc-2")
+    expect(localStorage.getItem("nami-theme-css-light")).toBeNull()
+    expect(localStorage.getItem("nami-theme-css-dark")).toBeNull()
     expect(document.getElementById("oc-theme-preload")).toBeNull()
   })
 
   test("keeps cached css for non-default themes", () => {
-    localStorage.setItem("rsmrtk-theme-id", "nightowl")
-    localStorage.setItem("rsmrtk-theme-css-light", "--background-base:#fff;")
+    localStorage.setItem("nami-theme-id", "nightowl")
+    localStorage.setItem("nami-theme-css-light", "--background-base:#fff;")
 
     run()
 

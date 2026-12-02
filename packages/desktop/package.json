@@ -1,12 +1,12 @@
 {
-  "name": "@rsmrtk/desktop",
+  "name": "@nami/desktop",
   "private": true,
   "version": "1.18.34",
   "type": "module",
   "license": "MIT",
   "homepage": "https://nami.ai",
   "author": {
-    "name": "Rsmrtk",
+    "name": "Nami",
     "email": "hello@nami.ai"
   },
   "scripts": {
@@ -36,8 +36,8 @@
   "devDependencies": {
     "@actions/artifact": "4.0.0",
     "@lydell/node-pty": "catalog:",
-    "@rsmrtk/app": "workspace:*",
-    "@rsmrtk/ui": "workspace:*",
+    "@nami/app": "workspace:*",
+    "@nami/ui": "workspace:*",
     "@sentry/solid": "catalog:",
     "@sentry/vite-plugin": "catalog:",
     "@solid-primitives/i18n": "2.2.1",

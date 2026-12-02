@@ -1,8 +1,8 @@
 import { Component, createMemo, Show } from "solid-js"
 import { useSync } from "@/context/sync"
-import { Dialog } from "@rsmrtk/ui/dialog"
-import { List } from "@rsmrtk/ui/list"
-import { Switch } from "@rsmrtk/ui/switch"
+import { Dialog } from "@nami/ui/dialog"
+import { List } from "@nami/ui/list"
+import { Switch } from "@nami/ui/switch"
 import { useLanguage } from "@/context/language"
 import { useMcpToggle } from "@/context/mcp"
 

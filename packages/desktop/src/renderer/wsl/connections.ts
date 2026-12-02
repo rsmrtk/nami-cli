@@ -1,4 +1,4 @@
-import type { WslServersState } from "@rsmrtk/app/wsl/types"
+import type { WslServersState } from "@nami/app/wsl/types"
 
 export function readyWslConnections(state?: WslServersState, label = "WSL") {
   return (state?.servers ?? []).flatMap((item) => {

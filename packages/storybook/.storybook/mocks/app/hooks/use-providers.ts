@@ -1,8 +1,8 @@
 const model_id = "claude-3-7-sonnet"
 
 export const popularProviders = [
-  "rsmrtk",
-  "rsmrtk-go",
+  "nami",
+  "nami-go",
   "anthropic",
   "github-copilot",
   "openai",
@@ -25,8 +25,8 @@ const provider = {
 }
 
 const popular = [
-  { id: "rsmrtk", name: "Rsmrtk Zen", models: {} },
-  { id: "rsmrtk-go", name: "Rsmrtk Go", models: {} },
+  { id: "nami", name: "Nami Zen", models: {} },
+  { id: "nami-go", name: "Nami Go", models: {} },
   { id: "openai", name: "OpenAI", models: {} },
   provider,
   { id: "google", name: "Google", models: {} },

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { Part as PartType } from "@rsmrtk/sdk/v2"
+import type { Part as PartType } from "@nami/sdk/v2"
 import { partDefaultOpen } from "./part-default-open"
 
 describe("partDefaultOpen", () => {

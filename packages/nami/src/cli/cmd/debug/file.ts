@@ -1,9 +1,9 @@
 import { EOL } from "os"
 import { Effect } from "effect"
-import { FileSystem } from "@rsmrtk/core/filesystem"
-import { LocationServiceMap, locationServiceMapLayer } from "@rsmrtk/core/location-services"
-import { Location } from "@rsmrtk/core/location"
-import { AbsolutePath, RelativePath } from "@rsmrtk/core/schema"
+import { FileSystem } from "@nami/core/filesystem"
+import { LocationServiceMap, locationServiceMapLayer } from "@nami/core/location-services"
+import { Location } from "@nami/core/location"
+import { AbsolutePath, RelativePath } from "@nami/core/schema"
 import { effectCmd } from "../../effect-cmd"
 import { cmd } from "../cmd"
 

@@ -18,7 +18,7 @@ Nami JS/TS SDK は、サーバーと対話するための型安全なクライ�
 npm から SDK をインストールします。
 
 ```bash
-npm install @rsmrtk/sdk
+npm install @nami/sdk
 ```
 
 ---
@@ -28,7 +28,7 @@ npm install @rsmrtk/sdk
 Nami のインスタンスを作成します。
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const { client } = await createNami()
 ```
@@ -52,7 +52,7 @@ const { client } = await createNami()
 設定オブジェクトを渡して動作をカスタマイズできます。インスタンスは引き続き `nami.json` を取得しますが、設定をインラインでオーバーライドまたは追加することができます。
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const nami = await createNami({
   hostname: "127.0.0.1",
@@ -72,7 +72,7 @@ nami.server.close()
 すでに実行中の Nami のインスタンスがある場合は、それに接続するためのクライアントインスタンスを作成できます。
 
 ```javascript
-import { createNamiClient } from "@rsmrtk/sdk"
+import { createNamiClient } from "@nami/sdk"
 
 const client = createNamiClient({
   baseUrl: "http://localhost:4096",
@@ -96,7 +96,7 @@ const client = createNamiClient({
 SDK には、すべての API タイプの TypeScript 定義が含まれています。それらを直接インポートします。
 
 ```typescript
-import type { Session, Message, Part } from "@rsmrtk/sdk"
+import type { Session, Message, Part } from "@nami/sdk"
 ```
 
 すべてのタイプはサーバーの OpenAPI 仕様から生成され、<a href={typesUrl}>タイプファイル</a> で使用できます。

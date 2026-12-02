@@ -1,5 +1,5 @@
-import type { Session } from "@rsmrtk/sdk/v2/client"
-import { createSimpleContext } from "@rsmrtk/ui/context"
+import type { Session } from "@nami/sdk/v2/client"
+import { createSimpleContext } from "@nami/ui/context"
 import { createStore, produce } from "solid-js/store"
 import { Persist, persisted, removePersisted, draftPersistedKeys } from "@/utils/persist"
 import { ServerConnection, useServer } from "./server"

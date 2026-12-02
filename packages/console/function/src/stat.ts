@@ -1,5 +1,5 @@
-import { and, Database, inArray } from "@rsmrtk/console-core/drizzle/index.js"
-import { ModelTpsRateLimitTable } from "@rsmrtk/console-core/schema/ip.sql.js"
+import { and, Database, inArray } from "@nami/console-core/drizzle/index.js"
+import { ModelTpsRateLimitTable } from "@nami/console-core/schema/ip.sql.js"
 
 type Result = Record<string, { interval: number; qualify: number; unqualify: number }[]>
 

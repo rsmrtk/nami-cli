@@ -35,7 +35,7 @@ Nami는 일반 GitLab 파이프라인에서 작동합니다. [CI component](http
      - component: $CI_SERVER_FQDN/nagyv/gitlab-nami/nami@2
        inputs:
          config_dir: ${CI_PROJECT_DIR}/nami-config
-         auth_json: $RSMRTK_AUTH_JSON # The variable name for your Nami authentication JSON
+         auth_json: $NAMI_AUTH_JSON # The variable name for your Nami authentication JSON
          command: optional-custom-command
          message: "Your prompt here"
    ```

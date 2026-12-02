@@ -1,4 +1,4 @@
-import type { WslDistroProbe, WslRsmrtkCheck, WslServerItem } from "../../preload/types"
+import type { WslDistroProbe, WslNamiCheck, WslServerItem } from "../../preload/types"
 
 export function wslServerIdToRestart(servers: WslServerItem[], distro: string) {
   return servers.find((item) => item.config.distro === distro)?.config.id
@@ -6,14 +6,14 @@ export function wslServerIdToRestart(servers: WslServerItem[], distro: string) {
 
 export function clearWslDistroState(
   distroProbes: Record<string, WslDistroProbe>,
-  rsmrtkChecks: Record<string, WslRsmrtkCheck>,
+  namiChecks: Record<string, WslNamiCheck>,
   distro: string,
 ) {
   const nextDistroProbes = { ...distroProbes }
-  const nextRsmrtkChecks = { ...rsmrtkChecks }
+  const nextNamiChecks = { ...namiChecks }
   delete nextDistroProbes[distro]
-  delete nextRsmrtkChecks[distro]
-  return { distroProbes: nextDistroProbes, rsmrtkChecks: nextRsmrtkChecks }
+  delete nextNamiChecks[distro]
+  return { distroProbes: nextDistroProbes, namiChecks: nextNamiChecks }
 }
 
 export function wslTerminalArgs(distro?: string | null) {

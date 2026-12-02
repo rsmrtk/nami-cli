@@ -1,9 +1,9 @@
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { Location } from "@rsmrtk/core/location"
-import { Policy } from "@rsmrtk/core/policy"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { Location } from "@nami/core/location"
+import { Policy } from "@nami/core/policy"
+import { AbsolutePath } from "@nami/core/schema"
 import { location } from "./fixture/location"
 import { testEffect } from "./lib/effect"
 

@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { settings } from "./_shared/settings"
 import { parseDuration } from "./_shared/prometheus"
 import { requestJson, describe as describeAuth } from "./_shared/metrics-auth"

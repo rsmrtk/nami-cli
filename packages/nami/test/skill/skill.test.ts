@@ -1,14 +1,14 @@
 import { describe, expect } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Effect, Layer } from "effect"
 import { Skill } from "../../src/skill"
 import { Discovery } from "../../src/skill/discovery"
 import { RuntimeFlags } from "../../src/effect/runtime-flags"
 import { EventV2Bridge } from "../../src/event-v2-bridge"
 import { Config } from "../../src/config/config"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { Global } from "@rsmrtk/core/global"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { FSUtil } from "@nami/core/fs-util"
+import { Global } from "@nami/core/global"
 import { provideInstance, provideTmpdirInstance, testInstanceStoreLayer, tmpdir } from "../fixture/fixture"
 import { testEffect } from "../lib/effect"
 import path from "path"
@@ -52,14 +52,14 @@ This skill is loaded from the global home directory.
 const withHome = <A, E, R>(home: string, self: Effect.Effect<A, E, R>) =>
   Effect.acquireUseRelease(
     Effect.sync(() => {
-      const prev = process.env.RSMRTK_TEST_HOME
-      process.env.RSMRTK_TEST_HOME = home
+      const prev = process.env.NAMI_TEST_HOME
+      process.env.NAMI_TEST_HOME = home
       return prev
     }),
     () => self,
     (prev) =>
       Effect.sync(() => {
-        process.env.RSMRTK_TEST_HOME = prev
+        process.env.NAMI_TEST_HOME = prev
       }),
   )
 
@@ -91,13 +91,13 @@ describe("skill", () => {
     }),
   )
 
-  it.live("discovers skills from .rsmrtk/skill/ directory", () =>
+  it.live("discovers skills from .nami/skill/ directory", () =>
     provideTmpdirInstance(
       (dir) =>
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             Bun.write(
-              path.join(dir, ".rsmrtk", "skill", "test-skill", "SKILL.md"),
+              path.join(dir, ".nami", "skill", "test-skill", "SKILL.md"),
               `---
 name: test-skill
 description: A test skill for verification.
@@ -130,7 +130,7 @@ Instructions here.
           Effect.gen(function* () {
             yield* Effect.promise(() =>
               Bun.write(
-                path.join(dir, ".rsmrtk", "skill", "dir-skill", "SKILL.md"),
+                path.join(dir, ".nami", "skill", "dir-skill", "SKILL.md"),
                 `---
 name: dir-skill
 description: Skill for dirs test.
@@ -143,7 +143,7 @@ description: Skill for dirs test.
 
             const skill = yield* Skill.Service
             const dirs = yield* skill.dirs()
-            expect(dirs).toContain(path.join(dir, ".rsmrtk", "skill", "dir-skill"))
+            expect(dirs).toContain(path.join(dir, ".nami", "skill", "dir-skill"))
             expect(dirs.length).toBe(1)
           }),
         ),
@@ -151,14 +151,14 @@ description: Skill for dirs test.
     ),
   )
 
-  it.live("discovers multiple skills from .rsmrtk/skill/ directory", () =>
+  it.live("discovers multiple skills from .nami/skill/ directory", () =>
     provideTmpdirInstance(
       (dir) =>
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             Promise.all([
               Bun.write(
-                path.join(dir, ".rsmrtk", "skill", "skill-one", "SKILL.md"),
+                path.join(dir, ".nami", "skill", "skill-one", "SKILL.md"),
                 `---
 name: skill-one
 description: First test skill.
@@ -168,7 +168,7 @@ description: First test skill.
 `,
               ),
               Bun.write(
-                path.join(dir, ".rsmrtk", "skill", "skill-two", "SKILL.md"),
+                path.join(dir, ".nami", "skill", "skill-two", "SKILL.md"),
                 `---
 name: skill-two
 description: Second test skill.
@@ -196,7 +196,7 @@ description: Second test skill.
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             Bun.write(
-              path.join(dir, ".rsmrtk", "skill", "no-frontmatter", "SKILL.md"),
+              path.join(dir, ".nami", "skill", "no-frontmatter", "SKILL.md"),
               `# No Frontmatter
 
 Just some content without YAML frontmatter.
@@ -217,7 +217,7 @@ Just some content without YAML frontmatter.
         Effect.gen(function* () {
           yield* Effect.promise(() =>
             Bun.write(
-              path.join(dir, ".rsmrtk", "skill", "manual-skill", "SKILL.md"),
+              path.join(dir, ".nami", "skill", "manual-skill", "SKILL.md"),
               `---
 name: manual-skill
 ---
@@ -507,13 +507,13 @@ description: A skill in the .agents/skills directory.
 `,
               ),
               Bun.write(
-                path.join(dir, ".rsmrtk", "skill", "rsmrtk-skill", "SKILL.md"),
+                path.join(dir, ".nami", "skill", "nami-skill", "SKILL.md"),
                 `---
-name: rsmrtk-skill
-description: A skill in the .rsmrtk/skill directory.
+name: nami-skill
+description: A skill in the .nami/skill directory.
 ---
 
-# Rsmrtk Skill
+# Nami Skill
 `,
               ),
             ]),
@@ -521,7 +521,7 @@ description: A skill in the .rsmrtk/skill directory.
 
           const skill = yield* Skill.Service
           const list = (yield* skill.all()).filter((s) => s.location !== "<built-in>")
-          expect(list.map((s) => s.name)).toEqual(["rsmrtk-skill"])
+          expect(list.map((s) => s.name)).toEqual(["nami-skill"])
         }),
       { git: true },
     ),
@@ -554,23 +554,23 @@ description: A skill in the .agents/skills directory.
 `,
               ),
               Bun.write(
-                path.join(dir, ".rsmrtk", "skill", "agent-skill", "SKILL.md"),
+                path.join(dir, ".nami", "skill", "agent-skill", "SKILL.md"),
                 `---
-name: rsmrtk-skill
-description: A skill in the .rsmrtk/skill directory.
+name: nami-skill
+description: A skill in the .nami/skill directory.
 ---
 
-# Rsmrtk Skill
+# Nami Skill
 `,
               ),
               Bun.write(
-                path.join(dir, ".rsmrtk", "skills", "agent-skill", "SKILL.md"),
+                path.join(dir, ".nami", "skills", "agent-skill", "SKILL.md"),
                 `---
-name: rsmrtk-skill
-description: A skill in the .rsmrtk/skills directory.
+name: nami-skill
+description: A skill in the .nami/skills directory.
 ---
 
-# Rsmrtk Skill
+# Nami Skill
 `,
               ),
             ]),

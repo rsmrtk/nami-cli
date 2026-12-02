@@ -1,13 +1,13 @@
 import { Component, For, Show, createMemo, lazy, onCleanup, onMount } from "solid-js"
 import { createStore } from "solid-js/store"
 import { makeEventListener } from "@solid-primitives/event-listener"
-import { Button } from "@rsmrtk/ui/button"
-import { Icon } from "@rsmrtk/ui/icon"
-import { IconButton } from "@rsmrtk/ui/icon-button"
-import { TextField } from "@rsmrtk/ui/text-field"
-import { ButtonV2 } from "@rsmrtk/ui/v2/button-v2"
-import { IconButtonV2 } from "@rsmrtk/ui/v2/icon-button-v2"
-import { TextInputV2 } from "@rsmrtk/ui/v2/text-input-v2"
+import { Button } from "@nami/ui/button"
+import { Icon } from "@nami/ui/icon"
+import { IconButton } from "@nami/ui/icon-button"
+import { TextField } from "@nami/ui/text-field"
+import { ButtonV2 } from "@nami/ui/v2/button-v2"
+import { IconButtonV2 } from "@nami/ui/v2/icon-button-v2"
+import { TextInputV2 } from "@nami/ui/v2/text-input-v2"
 import { showToast } from "@/utils/toast"
 import fuzzysort from "fuzzysort"
 import { DEFAULT_PALETTE_KEYBIND, formatKeybind, parseKeybind, useCommand } from "@/context/command"
@@ -16,7 +16,7 @@ import { useSettings } from "@/context/settings"
 import { SettingsList } from "./settings-list"
 import { SettingsListV2 } from "./settings-v2/parts/list"
 
-const IconV2 = lazy(() => import("@rsmrtk/ui/v2/icon").then((module) => ({ default: module.Icon })))
+const IconV2 = lazy(() => import("@nami/ui/v2/icon").then((module) => ({ default: module.Icon })))
 
 const IS_MAC = typeof navigator === "object" && /(Mac|iPod|iPhone|iPad)/.test(navigator.platform)
 const PALETTE_ID = "command.palette"

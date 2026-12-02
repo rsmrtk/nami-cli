@@ -1,2 +1,2 @@
 export * as SessionMessage from "./message"
-export * from "@rsmrtk/schema/session-message"
+export * from "@nami/schema/session-message"

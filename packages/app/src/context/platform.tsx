@@ -1,4 +1,4 @@
-import { createSimpleContext } from "@rsmrtk/ui/context"
+import { createSimpleContext } from "@nami/ui/context"
 import type { AsyncStorage, SyncStorage } from "@solid-primitives/storage"
 import type { Accessor } from "solid-js"
 import type { DesktopMenuAction } from "../desktop-menu"

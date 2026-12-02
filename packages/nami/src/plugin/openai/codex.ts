@@ -1,11 +1,11 @@
-import type { Hooks, PluginInput } from "@rsmrtk/plugin"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
+import type { Hooks, PluginInput } from "@nami/plugin"
+import { InstallationVersion } from "@nami/core/installation/version"
 import { OAUTH_DUMMY_KEY } from "../../auth"
 import os from "os"
 import { setTimeout as sleep } from "node:timers/promises"
 import { createServer } from "http"
 import { OpenAIWebSocketPool } from "./ws-pool"
-import { OauthCallbackPage } from "@rsmrtk/core/oauth/page"
+import { OauthCallbackPage } from "@nami/core/oauth/page"
 
 const CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann"
 const ISSUER = "https://auth.openai.com"
@@ -96,7 +96,7 @@ function buildAuthorizeUrl(redirectUri: string, pkce: PkceCodes, state: string):
     id_token_add_organizations: "true",
     codex_cli_simplified_flow: "true",
     state,
-    originator: "rsmrtk",
+    originator: "nami",
   })
   return `${ISSUER}/oauth/authorize?${params.toString()}`
 }
@@ -475,7 +475,7 @@ export async function CodexAuthPlugin(input: PluginInput, options: CodexAuthPlug
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
-                "User-Agent": `rsmrtk/${InstallationVersion}`,
+                "User-Agent": `nami/${InstallationVersion}`,
               },
               body: JSON.stringify({ client_id: CLIENT_ID }),
             })
@@ -499,7 +499,7 @@ export async function CodexAuthPlugin(input: PluginInput, options: CodexAuthPlug
                     method: "POST",
                     headers: {
                       "Content-Type": "application/json",
-                      "User-Agent": `rsmrtk/${InstallationVersion}`,
+                      "User-Agent": `nami/${InstallationVersion}`,
                     },
                     body: JSON.stringify({
                       device_auth_id: deviceData.device_auth_id,
@@ -558,8 +558,8 @@ export async function CodexAuthPlugin(input: PluginInput, options: CodexAuthPlug
     },
     "chat.headers": async (input, output) => {
       if (input.model.providerID !== "openai") return
-      output.headers.originator = "rsmrtk"
-      output.headers["User-Agent"] = `rsmrtk/${InstallationVersion} (${os.platform()} ${os.release()}; ${os.arch()})`
+      output.headers.originator = "nami"
+      output.headers["User-Agent"] = `nami/${InstallationVersion} (${os.platform()} ${os.release()}; ${os.arch()})`
       output.headers["session-id"] = input.sessionID
       // Temporary fetch-layer hack: title generation currently shares the conversation
       // session ID, so the OpenAI plugin marks it for HTTP fallback until transport

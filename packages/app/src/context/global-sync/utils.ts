@@ -4,10 +4,10 @@ import type {
   ModelListOutput,
   PermissionV2Request,
   ProviderListOutput,
-} from "@rsmrtk/client/promise"
-import type { Agent, PermissionRequest, Project, Provider, ProviderListResponse } from "@rsmrtk/sdk/v2/client"
-import type { Project as CurrentProject } from "@rsmrtk/client/promise"
-import { NormalizedProviderListResponse } from "@rsmrtk/session-ui/context"
+} from "@nami/client/promise"
+import type { Agent, PermissionRequest, Project, Provider, ProviderListResponse } from "@nami/sdk/v2/client"
+import type { Project as CurrentProject } from "@nami/client/promise"
+import { NormalizedProviderListResponse } from "@nami/session-ui/context"
 export { pathKey as directoryKey, type PathKey as DirectoryKey } from "@/utils/path-key"
 
 export const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)

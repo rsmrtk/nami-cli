@@ -1,4 +1,4 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Context, Effect, Layer } from "effect"
 
 import { InstanceState } from "@/effect/instance-state"
@@ -18,12 +18,12 @@ import type { Provider } from "@/provider/provider"
 import type { Agent } from "@/agent/agent"
 import { Permission } from "@/permission"
 import { Skill } from "@/skill"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { Location } from "@rsmrtk/core/location"
-import { LocationServiceMap, locationServiceMapLayer } from "@rsmrtk/core/location-services"
-import { Reference } from "@rsmrtk/core/reference"
+import { AbsolutePath } from "@nami/core/schema"
+import { Location } from "@nami/core/location"
+import { LocationServiceMap, locationServiceMapLayer } from "@nami/core/location-services"
+import { Reference } from "@nami/core/reference"
 import { MCP } from "@/mcp"
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
+import { PermissionV1 } from "@nami/core/v1/permission"
 
 export function provider(model: Provider.Model) {
   if (model.api.id.includes("muse")) {
@@ -56,7 +56,7 @@ export interface Interface {
   readonly mcp: (agent: Agent.Info, permission?: PermissionV1.Ruleset) => Effect.Effect<string | undefined>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/SystemPrompt") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/SystemPrompt") {}
 
 const layer = Layer.effect(
   Service,

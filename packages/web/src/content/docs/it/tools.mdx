@@ -156,7 +156,7 @@ Cerca file usando pattern glob come `**/*.js` o `src/**/*.ts`. Restituisce i per
 Interagisci con i server LSP configurati per ottenere funzionalita' di code intelligence come definizioni, riferimenti, hover info e call hierarchy.
 
 :::note
-Questo strumento e' disponibile solo quando `RSMRTK_EXPERIMENTAL_LSP_TOOL=true` (oppure `RSMRTK_EXPERIMENTAL=true`).
+Questo strumento e' disponibile solo quando `NAMI_EXPERIMENTAL_LSP_TOOL=true` (oppure `NAMI_EXPERIMENTAL=true`).
 :::
 
 ```json title="nami.json" {4}
@@ -253,12 +253,12 @@ Permette all'LLM di recuperare e leggere pagine web. Utile per consultare docume
 Cerca informazioni sul web.
 
 :::note
-Questo strumento e' disponibile solo quando usi il provider Nami o quando la variabile d'ambiente `RSMRTK_ENABLE_EXA` e' impostata a un valore truthy (ad esempio `true` o `1`).
+Questo strumento e' disponibile solo quando usi il provider Nami o quando la variabile d'ambiente `NAMI_ENABLE_EXA` e' impostata a un valore truthy (ad esempio `true` o `1`).
 
 Per abilitarlo all'avvio di Nami:
 
 ```bash
-RSMRTK_ENABLE_EXA=1 nami
+NAMI_ENABLE_EXA=1 nami
 ```
 
 :::

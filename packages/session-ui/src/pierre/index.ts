@@ -16,7 +16,7 @@ export type DiffProps<T = {}> = FileDiffOptions<T> & {
 
 const unsafeCSS = `
 :host {
-  --diffs-bg: var(--rsmrtk-diffs-bg, var(--color-background-stronger));
+  --diffs-bg: var(--nami-diffs-bg, var(--color-background-stronger));
 }
 
 [data-diff],
@@ -74,11 +74,11 @@ const unsafeCSS = `
   background-color: var(--diffs-bg-context-gutter);
 }
 
-::highlight(rsmrtk-find) {
+::highlight(nami-find) {
   background-color: rgb(from var(--surface-warning-base) r g b / 0.35);
 }
 
-::highlight(rsmrtk-find-current) {
+::highlight(nami-find-current) {
   background-color: rgb(from var(--surface-warning-strong) r g b / 0.55);
 }
 
@@ -187,7 +187,7 @@ ${lineCommentStyles}
 
 export function createDefaultOptions<T>(style: FileDiffOptions<T>["diffStyle"]) {
   return {
-    theme: "Rsmrtk",
+    theme: "Nami",
     themeType: "system",
     disableLineNumbers: false,
     overflow: "wrap",

@@ -1,4 +1,4 @@
-import { Location } from "@rsmrtk/core/location"
+import { Location } from "@nami/core/location"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Api } from "../api"

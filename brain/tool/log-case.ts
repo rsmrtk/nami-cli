@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import * as Cases from "./_shared/cases"
 
 // Ported from naki-cli (naki/agent/tools/log_case.py). Local ledger only.

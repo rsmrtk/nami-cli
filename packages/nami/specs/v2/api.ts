@@ -1,13 +1,13 @@
 // @ts-nocheck
 
-import { Rsmrtk } from "@rsmrtk/core"
-import { ReadTool } from "@rsmrtk/core/tools"
+import { Nami } from "@nami/core"
+import { ReadTool } from "@nami/core/tools"
 
-const rsmrtk = Rsmrtk.make({})
+const nami = Nami.make({})
 
-rsmrtk.tool.add(ReadTool)
+nami.tool.add(ReadTool)
 
-rsmrtk.tool.add({
+nami.tool.add({
   name: "bash",
   schema: {
     type: "object",
@@ -22,13 +22,13 @@ rsmrtk.tool.add({
   execute(input, ctx) {},
 })
 
-rsmrtk.auth.add({
+nami.auth.add({
   provider: "openai",
   type: "api",
   value: process.env.OPENAI_API_KEY,
 })
 
-rsmrtk.agent.add({
+nami.agent.add({
   name: "build",
   permissions: [],
   model: {
@@ -38,20 +38,20 @@ rsmrtk.agent.add({
   },
 })
 
-const sessionID = await rsmrtk.session.create({
+const sessionID = await nami.session.create({
   agent: "build",
 })
 
-rsmrtk.subscribe((event) => {
+nami.subscribe((event) => {
   console.log(event)
 })
 
-await rsmrtk.session.prompt({
+await nami.session.prompt({
   sessionID,
   text: "hey what is up",
 })
 
-await rsmrtk.session.prompt({
+await nami.session.prompt({
   sessionID,
   text: "what is up with this",
   files: [
@@ -62,6 +62,6 @@ await rsmrtk.session.prompt({
   ],
 })
 
-await rsmrtk.session.wait()
+await nami.session.wait()
 
-console.log(await rsmrtk.session.messages(sessionID))
+console.log(await nami.session.messages(sessionID))

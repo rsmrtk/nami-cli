@@ -1074,7 +1074,7 @@ function formatProvider(provider: string) {
     moonshot: "Moonshot",
     moonshotai: "Moonshot",
     nvidia: "NVIDIA",
-    rsmrtk: "rsmrtk",
+    nami: "nami",
     openai: "OpenAI",
     qwen: "Qwen",
     tencent: "Tencent",

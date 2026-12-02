@@ -1,13 +1,13 @@
 export * as PtyEnvironment from "./pty-environment"
 
 import { Context, Effect, Layer } from "effect"
-import { makeGlobalNode } from "@rsmrtk/core/effect/app-node"
+import { makeGlobalNode } from "@nami/core/effect/app-node"
 
 export interface Interface {
   readonly get: (input: { directory: string; cwd: string }) => Effect.Effect<Record<string, string>>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ServerPtyEnvironment") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ServerPtyEnvironment") {}
 
 export const layer = Layer.succeed(
   Service,

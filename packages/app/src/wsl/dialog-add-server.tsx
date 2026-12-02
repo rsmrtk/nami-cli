@@ -1,11 +1,11 @@
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { showToast } from "@rsmrtk/ui/toast"
-import { ButtonV2 } from "@rsmrtk/ui/v2/button-v2"
-import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitle } from "@rsmrtk/ui/v2/dialog-v2"
-import { DividerV2 } from "@rsmrtk/ui/v2/divider-v2"
-import { LoaderV2 } from "@rsmrtk/ui/v2/loader-v2"
-import { RadioGroupV2, RadioItemV2 } from "@rsmrtk/ui/v2/radio-v2"
-import { TextInputV2 } from "@rsmrtk/ui/v2/text-input-v2"
+import { useDialog } from "@nami/ui/context/dialog"
+import { showToast } from "@nami/ui/toast"
+import { ButtonV2 } from "@nami/ui/v2/button-v2"
+import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogTitle } from "@nami/ui/v2/dialog-v2"
+import { DividerV2 } from "@nami/ui/v2/divider-v2"
+import { LoaderV2 } from "@nami/ui/v2/loader-v2"
+import { RadioGroupV2, RadioItemV2 } from "@nami/ui/v2/radio-v2"
+import { TextInputV2 } from "@nami/ui/v2/text-input-v2"
 import { createMemo, For, Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useLanguage } from "@/context/language"
@@ -338,8 +338,8 @@ function useWslAddServerController(props: DialogWslServerProps) {
     const distro = model().selectedDistro
     const action = button.action
     if (!distro || !action) return
-    if (action === "install-rsmrtk") {
-      await run(() => api.installRsmrtk(distro))
+    if (action === "install-nami") {
+      await run(() => api.installNami(distro))
       return
     }
     setStore("adding", true)

@@ -1,5 +1,5 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { BackgroundJob as CoreBackgroundJob } from "@rsmrtk/core/background-job"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { BackgroundJob as CoreBackgroundJob } from "@nami/core/background-job"
 import { InstanceState } from "@/effect/instance-state"
 import { Effect, Layer } from "effect"
 
@@ -12,7 +12,7 @@ export {
   type Status,
   type WaitInput,
   type WaitResult,
-} from "@rsmrtk/core/background-job"
+} from "@nami/core/background-job"
 
 /** Keeps the legacy service instance-scoped while sharing the core registry engine. */
 const layer = Layer.effect(

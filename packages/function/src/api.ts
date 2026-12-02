@@ -260,7 +260,7 @@ export default new Hono<{ Bindings: Env }>()
    * Used by the GitHub action to get GitHub installation access token given the OIDC token
    */
   .post("/exchange_github_app_token", async (c) => {
-    const EXPECTED_AUDIENCE = "rsmrtk-github-action"
+    const EXPECTED_AUDIENCE = "nami-github-action"
     const GITHUB_ISSUER = "https://token.actions.githubusercontent.com"
     const JWKS_URL = `${GITHUB_ISSUER}/.well-known/jwks`
 
@@ -307,7 +307,7 @@ export default new Hono<{ Bindings: Env }>()
     }
   })
   /**
-   * Used by the GitHub action to get GitHub installation access token given user PAT token (used when testing `rsmrtk github run` locally)
+   * Used by the GitHub action to get GitHub installation access token given user PAT token (used when testing `nami github run` locally)
    */
   .post("/exchange_github_app_token_with_pat", async (c) => {
     const body = await c.req.json<{ owner: string; repo: string }>()
@@ -357,7 +357,7 @@ export default new Hono<{ Bindings: Env }>()
     }
   })
   /**
-   * Used by the rsmrtk CLI to check if the GitHub app is installed
+   * Used by the nami CLI to check if the GitHub app is installed
    */
   .get("/get_github_app_installation", async (c) => {
     const owner = c.req.query("owner")

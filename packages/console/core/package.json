@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@rsmrtk/console-core",
+  "name": "@nami/console-core",
   "version": "1.18.34",
   "private": true,
   "type": "module",
@@ -8,8 +8,8 @@
   "dependencies": {
     "@aws-sdk/client-sts": "3.782.0",
     "@jsx-email/render": "1.1.1",
-    "@rsmrtk/console-mail": "workspace:*",
-    "@rsmrtk/console-resource": "workspace:*",
+    "@nami/console-mail": "workspace:*",
+    "@nami/console-resource": "workspace:*",
     "@planetscale/database": "1.19.0",
     "aws4fetch": "1.0.20",
     "drizzle-orm": "catalog:",

@@ -1,6 +1,6 @@
-import type { Hooks, PluginInput } from "@rsmrtk/plugin"
+import type { Hooks, PluginInput } from "@nami/plugin"
 import { OAUTH_DUMMY_KEY } from "../auth"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
+import { InstallationVersion } from "@nami/core/installation/version"
 
 // Public Grok-CLI OAuth client.
 const CLIENT_ID = "b1a00492-073a-47ea-816f-4c329264a828"
@@ -47,7 +47,7 @@ function authHeaders() {
   return {
     "Content-Type": "application/x-www-form-urlencoded",
     Accept: "application/json",
-    "User-Agent": `rsmrtk/${InstallationVersion}`,
+    "User-Agent": `nami/${InstallationVersion}`,
   }
 }
 
@@ -112,7 +112,7 @@ export async function requestDeviceCode(options: XaiAuthPluginOptions = {}): Pro
     body: new URLSearchParams({
       client_id: CLIENT_ID,
       scope: SCOPE,
-      referrer: "rsmrtk",
+      referrer: "nami",
     }).toString(),
   })
   if (!response.ok) {
@@ -288,7 +288,7 @@ export async function XaiAuthPlugin(input: PluginInput, options: XaiAuthPluginOp
               }
             }
             headers.set("authorization", `Bearer ${currentAuth.access}`)
-            headers.set("User-Agent", `rsmrtk/${InstallationVersion}`)
+            headers.set("User-Agent", `nami/${InstallationVersion}`)
 
             return fetch(requestInput, { ...init, headers })
           },

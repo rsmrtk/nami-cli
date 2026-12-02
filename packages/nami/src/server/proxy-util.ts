@@ -14,8 +14,8 @@ const hop = new Set([
 function sanitize(out: Headers) {
   for (const key of hop) out.delete(key)
   out.delete("accept-encoding")
-  out.delete("x-rsmrtk-directory")
-  out.delete("x-rsmrtk-workspace")
+  out.delete("x-nami-directory")
+  out.delete("x-nami-workspace")
 }
 
 export function headers(input: Request | HeadersInit | Record<string, string>, extra?: HeadersInit) {

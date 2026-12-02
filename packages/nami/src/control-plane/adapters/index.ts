@@ -1,4 +1,4 @@
-import type { ProjectV2 } from "@rsmrtk/core/project"
+import type { ProjectV2 } from "@nami/core/project"
 import type { WorkspaceAdapter, WorkspaceAdapterEntry } from "../types"
 import { WorktreeAdapter } from "./worktree"
 

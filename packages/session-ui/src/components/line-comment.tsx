@@ -1,11 +1,11 @@
-import { useFilteredList } from "@rsmrtk/ui/hooks"
-import { getDirectory, getFilename } from "@rsmrtk/core/util/path"
+import { useFilteredList } from "@nami/ui/hooks"
+import { getDirectory, getFilename } from "@nami/core/util/path"
 import { createSignal, For, onMount, Show, splitProps, type JSX } from "solid-js"
-import { Button } from "@rsmrtk/ui/button"
-import { FileIcon } from "@rsmrtk/ui/file-icon"
-import { Icon } from "@rsmrtk/ui/icon"
+import { Button } from "@nami/ui/button"
+import { FileIcon } from "@nami/ui/file-icon"
+import { Icon } from "@nami/ui/icon"
 import { installLineCommentStyles } from "./line-comment-styles"
-import { useI18n } from "@rsmrtk/ui/context/i18n"
+import { useI18n } from "@nami/ui/context/i18n"
 
 installLineCommentStyles()
 

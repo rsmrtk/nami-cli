@@ -1,6 +1,6 @@
 import type { ServerApi } from "./server"
 import type { ServerProtocol } from "./server-protocol"
-import type { AgentPartInput, FilePartInput, RsmrtkClient, Session, TextPartInput } from "@rsmrtk/sdk/v2/client"
+import type { AgentPartInput, FilePartInput, NamiClient, Session, TextPartInput } from "@nami/sdk/v2/client"
 import type {
   Project,
   ProjectCurrent,
@@ -14,9 +14,9 @@ import type {
   SessionPromptOutput,
   SessionShellInput,
   SessionShellOutput,
-} from "@rsmrtk/client/promise"
+} from "@nami/client/promise"
 
-type LegacyClient = RsmrtkClient
+type LegacyClient = NamiClient
 type LegacyFor = (directory?: string) => LegacyClient
 type CompatibleSessionApi = Omit<
   SessionApi,

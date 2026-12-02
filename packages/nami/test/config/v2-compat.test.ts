@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { Npm } from "@rsmrtk/core/npm"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { httpClient } from "@nami/core/effect/app-node-platform"
+import { FSUtil } from "@nami/core/fs-util"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { Npm } from "@nami/core/npm"
 import { Effect, Layer, Logger } from "effect"
 import { HttpClient } from "effect/unstable/http"
 import path from "path"
@@ -288,7 +288,7 @@ describe("V2 configuration loading", () => {
     Effect.gen(function* () {
       const instance = yield* TestInstance
       const fs = yield* FSUtil.Service
-      const file = path.join(instance.directory, "rsmrtk.jsonc")
+      const file = path.join(instance.directory, "nami.jsonc")
       const text =
         '{\n  // Retain this comment\n  "$schema": "https://nami.ai/config.json",\n  "plugins": ["native-only"]\n}\n'
       yield* fs.writeWithDirs(file, text)
@@ -317,7 +317,7 @@ describe("V2 configuration loading", () => {
       const instance = yield* TestInstance
       const fs = yield* FSUtil.Service
       yield* fs.writeWithDirs(
-        path.join(instance.directory, "rsmrtk.json"),
+        path.join(instance.directory, "nami.json"),
         JSON.stringify({
           $schema: "https://nami.ai/config.json",
           model: { providerID: "anthropic", model: "claude-sonnet", variant: "fast" },
@@ -373,7 +373,7 @@ describe("V2 configuration loading", () => {
       const instance = yield* TestInstance
       const fs = yield* FSUtil.Service
       yield* fs.writeWithDirs(
-        path.join(instance.directory, "rsmrtk.json"),
+        path.join(instance.directory, "nami.json"),
         JSON.stringify({
           $schema: "https://nami.ai/config.json",
           model: { providerID: "openai", model: "gpt-4.1" },

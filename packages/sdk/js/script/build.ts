@@ -58,7 +58,7 @@ await createClient({
     },
     {
       name: "@hey-api/sdk",
-      instance: "RsmrtkClient",
+      instance: "NamiClient",
       exportFromIndex: false,
       auth: false,
       paramsStructure: "flat",

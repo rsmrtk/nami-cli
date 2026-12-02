@@ -1,7 +1,7 @@
-export const deepLinkEvent = "rsmrtk:deep-link"
+export const deepLinkEvent = "nami:deep-link"
 
 const parseUrl = (input: string) => {
-  if (!input.startsWith("rsmrtk://")) return
+  if (!input.startsWith("nami://")) return
   if (typeof URL.canParse === "function" && !URL.canParse(input)) return
   try {
     return new URL(input)
@@ -36,15 +36,15 @@ export const collectOpenProjectDeepLinks = (urls: string[]) =>
 export const collectNewSessionDeepLinks = (urls: string[]) =>
   urls.map(parseNewSessionDeepLink).filter((link): link is { directory: string; prompt?: string } => !!link)
 
-type RsmrtkWindow = Window & {
-  __RSMRTK__?: {
+type NamiWindow = Window & {
+  __NAMI__?: {
     deepLinks?: string[]
   }
 }
 
-export const drainPendingDeepLinks = (target: RsmrtkWindow) => {
-  const pending = target.__RSMRTK__?.deepLinks ?? []
+export const drainPendingDeepLinks = (target: NamiWindow) => {
+  const pending = target.__NAMI__?.deepLinks ?? []
   if (pending.length === 0) return []
-  if (target.__RSMRTK__) target.__RSMRTK__.deepLinks = []
+  if (target.__NAMI__) target.__NAMI__.deepLinks = []
   return pending
 }

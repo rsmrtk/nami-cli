@@ -1,17 +1,17 @@
-# @rsmrtk/sdk-next
+# @nami/sdk-next
 
-Effect-native scoped Nami host for in-process applications. This transitional package will replace the existing generated `@rsmrtk/sdk` after its consumers migrate.
+Effect-native scoped Nami host for in-process applications. This transitional package will replace the existing generated `@nami/sdk` after its consumers migrate.
 
 The SDK executes Server's assembled HTTP router in memory. It opens no listener and performs no network I/O, while preserving the same routing, middleware, handlers, codecs, and errors as the network client.
 
 ```ts
-import { Nami } from "@rsmrtk/sdk-next"
+import { Nami } from "@nami/sdk-next"
 
 const nami = yield * Nami.create()
 const session = yield * nami.sessions.get({ sessionID })
 ```
 
-It also exports `Tool` and exposes local-only `tools.register(...)`, replacing the former `@rsmrtk/core/public` facade. Registration uses Core's host-level `ApplicationTools` service shared by the host's Locations; each Location retains its own `ToolRegistry` for overlay, lookup, and settlement. Closing the owning Effect Scope releases router resources, location services, fibers, and scoped tool registrations.
+It also exports `Tool` and exposes local-only `tools.register(...)`, replacing the former `@nami/core/public` facade. Registration uses Core's host-level `ApplicationTools` service shared by the host's Locations; each Location retains its own `ToolRegistry` for overlay, lookup, and settlement. Closing the owning Effect Scope releases router resources, location services, fibers, and scoped tool registrations.
 
 `sessions.events({ sessionID, after })` replays durable events after the optional aggregate sequence, then emits newly committed durable events. `sessions.interrupt(...)` targets execution owned by this host, and `sessions.message(...)` retrieves one projected Session message.
 

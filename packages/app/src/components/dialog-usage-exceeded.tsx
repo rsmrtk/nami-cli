@@ -1,8 +1,8 @@
 import { usePlatform } from "@/context/platform"
 import { useLanguage } from "@/context/language"
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { Dialog } from "@rsmrtk/ui/dialog"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
+import { Dialog } from "@nami/ui/dialog"
 import { JSX } from "solid-js"
 
 export type DialogGoUpsellProps = {

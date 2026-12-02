@@ -1,6 +1,6 @@
-import { useI18n } from "@rsmrtk/ui/context/i18n"
+import { useI18n } from "@nami/ui/context/i18n"
 import morphdom from "morphdom"
-import { checksum } from "@rsmrtk/core/util/encode"
+import { checksum } from "@nami/core/util/encode"
 import {
   type Accessor,
   type ComponentProps,
@@ -13,9 +13,9 @@ import {
   splitProps,
 } from "solid-js"
 import { isServer, render } from "solid-js/web"
-import { Icon as IconV2 } from "@rsmrtk/ui/v2/icon"
-import { IconButtonV2 } from "@rsmrtk/ui/v2/icon-button-v2"
-import { TooltipV2 } from "@rsmrtk/ui/v2/tooltip-v2"
+import { Icon as IconV2 } from "@nami/ui/v2/icon"
+import { IconButtonV2 } from "@nami/ui/v2/icon-button-v2"
+import { TooltipV2 } from "@nami/ui/v2/tooltip-v2"
 import { canReusePendingBlock, completedProjection } from "./markdown-projection"
 import type { Block, Projection } from "./markdown-stream"
 import {
@@ -682,7 +682,7 @@ function updateCodeBlock(
   wrapper.setAttribute("data-component", "markdown-code")
   applyCodeMetadata(wrapper, block.language)
   const pre = document.createElement("pre")
-  pre.className = "shiki Rsmrtk"
+  pre.className = "shiki Nami"
   const codeElement = document.createElement("code")
   codeElement.className = `language-${block.language}`
   ;[...block.stable, ...block.unstable].map(createTokenSpan).forEach((span) => codeElement.appendChild(span))

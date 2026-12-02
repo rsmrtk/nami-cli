@@ -8,7 +8,7 @@ import { DialogPrompt } from "../ui/dialog-prompt"
 import { Link } from "../ui/link"
 import { useTheme } from "../context/theme"
 import { TextAttributes } from "@opentui/core"
-import type { ProviderAuthAuthorization, ProviderAuthMethod } from "@rsmrtk/sdk/v2"
+import type { ProviderAuthAuthorization, ProviderAuthMethod } from "@nami/sdk/v2"
 import { DialogModel } from "./dialog-model"
 import { useToast } from "../ui/toast"
 import { isConsoleManagedProvider } from "../util/provider-origin"
@@ -17,15 +17,15 @@ import { useBindings } from "../keymap"
 import { useClipboard } from "../context/clipboard"
 
 const PROVIDER_PRIORITY: Record<string, number> = {
-  rsmrtk: 0,
-  "rsmrtk-go": 1,
+  nami: 0,
+  "nami-go": 1,
   openai: 2,
   "github-copilot": 3,
   anthropic: 4,
   google: 5,
 }
 
-const CUSTOM_PROVIDER_OPTION_VALUE = "__rsmrtk_custom_provider__"
+const CUSTOM_PROVIDER_OPTION_VALUE = "__nami_custom_provider__"
 const CUSTOM_PROVIDER_ID = /^[a-z0-9][a-z0-9-_]*$/
 
 type ProviderOptionBase = {
@@ -59,10 +59,10 @@ export function providerOptions(list: { id: string; name: string }[]): ProviderO
         value: provider.id,
         providerID: provider.id,
         description: {
-          rsmrtk: "(Recommended)",
+          nami: "(Recommended)",
           anthropic: "(API key)",
           openai: "(ChatGPT Plus/Pro or API key)",
-          "rsmrtk-go": "Low cost subscription for everyone",
+          "nami-go": "Low cost subscription for everyone",
         }[provider.id],
         category: provider.id in PROVIDER_PRIORITY ? "Popular" : "Providers",
       })),
@@ -96,7 +96,7 @@ export function createDialogProviderOptions() {
       placeholder: "Provider id",
       description: () => (
         <text fg={theme.textMuted}>
-          This only stores a credential. Configure the provider in rsmrtk.json to use it.
+          This only stores a credential. Configure the provider in nami.json to use it.
         </text>
       ),
     })
@@ -368,10 +368,10 @@ function ApiMethod(props: ApiMethodProps) {
       placeholder="API key"
       description={() =>
         ({
-          rsmrtk: (
+          nami: (
             <box gap={1}>
               <text fg={theme.textMuted}>
-                Rsmrtk Zen gives you access to all the best coding models at the cheapest prices with a single API
+                Nami Zen gives you access to all the best coding models at the cheapest prices with a single API
                 key.
               </text>
               <text fg={theme.text}>
@@ -379,14 +379,14 @@ function ApiMethod(props: ApiMethodProps) {
               </text>
             </box>
           ),
-          "rsmrtk-go": (
+          "nami-go": (
             <box gap={1}>
               <text fg={theme.textMuted}>
-                Rsmrtk Go is a $10 per month subscription that provides reliable access to popular open coding models
+                Nami Go is a $10 per month subscription that provides reliable access to popular open coding models
                 with generous usage limits.
               </text>
               <text fg={theme.text}>
-                Go to <span style={{ fg: theme.primary }}>https://nami.ai/go</span> and enable Rsmrtk Go
+                Go to <span style={{ fg: theme.primary }}>https://nami.ai/go</span> and enable Nami Go
               </text>
             </box>
           ),
@@ -407,7 +407,7 @@ function ApiMethod(props: ApiMethodProps) {
         if (props.custom && !sync.data.provider_next.all.some((provider) => provider.id === props.providerID)) {
           toast.show({
             variant: "info",
-            message: `Saved credential for ${props.providerID}. Configure it in rsmrtk.json to use it.`,
+            message: `Saved credential for ${props.providerID}. Configure it in nami.json to use it.`,
           })
           dialog.clear()
           return

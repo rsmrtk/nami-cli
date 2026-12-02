@@ -1,5 +1,5 @@
-import { Glob } from "@rsmrtk/core/util/glob"
-import { ConfigPluginV1 } from "@rsmrtk/core/v1/config/plugin"
+import { Glob } from "@nami/core/util/glob"
+import { ConfigPluginV1 } from "@nami/core/v1/config/plugin"
 import { pathToFileURL } from "url"
 import { isPathPluginSpec, parsePluginSpecifier, resolvePathPluginTarget } from "@/plugin/shared"
 import path from "path"

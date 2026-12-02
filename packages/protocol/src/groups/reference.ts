@@ -1,5 +1,5 @@
-import { Location } from "@rsmrtk/schema/location"
-import { Reference } from "@rsmrtk/schema/reference"
+import { Location } from "@nami/schema/location"
+import { Reference } from "@nami/schema/reference"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
 import { LocationQuery, locationQueryOpenApi } from "./location"

@@ -37,11 +37,11 @@ nami serve --cors http://localhost:5173 --cors https://app.example.com
 
 ### Authentifizierung
 
-Setze `RSMRTK_SERVER_PASSWORD`, um den Server mit HTTP Basic Auth zu schuetzen.
-Der Benutzername ist standardmaessig `nami`, kann aber mit `RSMRTK_SERVER_USERNAME` ueberschrieben werden. Das gilt fuer `nami serve` und `nami web`.
+Setze `NAMI_SERVER_PASSWORD`, um den Server mit HTTP Basic Auth zu schuetzen.
+Der Benutzername ist standardmaessig `nami`, kann aber mit `NAMI_SERVER_USERNAME` ueberschrieben werden. Das gilt fuer `nami serve` und `nami web`.
 
 ```bash
-RSMRTK_SERVER_PASSWORD=your-password nami serve
+NAMI_SERVER_PASSWORD=your-password nami serve
 ```
 
 ---

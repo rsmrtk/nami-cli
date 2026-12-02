@@ -1,27 +1,27 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { and, eq, sql } from "drizzle-orm"
-import { Database } from "@rsmrtk/core/database/database"
-import { ProjectDirectoryTable, ProjectTable } from "@rsmrtk/core/project/sql"
-import { ProjectDirectories } from "@rsmrtk/core/project/directories"
-import { SessionTable } from "@rsmrtk/core/session/sql"
-import { WorkspaceTable } from "@rsmrtk/core/control-plane/workspace.sql"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Database } from "@nami/core/database/database"
+import { ProjectDirectoryTable, ProjectTable } from "@nami/core/project/sql"
+import { ProjectDirectories } from "@nami/core/project/directories"
+import { SessionTable } from "@nami/core/session/sql"
+import { WorkspaceTable } from "@nami/core/control-plane/workspace.sql"
+import { Flag } from "@nami/core/flag/flag"
 import { GlobalBus } from "@/bus/global"
-import { which } from "@rsmrtk/core/util/which"
+import { which } from "@nami/core/util/which"
 import { Command } from "@/command"
 import { InstanceState } from "@/effect/instance-state"
 import { Effect, Layer, Scope, Context, Stream, Types, Schema } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { AppProcess } from "@rsmrtk/core/process"
-import { ProjectV2 } from "@rsmrtk/core/project"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { FSUtil } from "@nami/core/fs-util"
+import { AppProcess } from "@nami/core/process"
+import { ProjectV2 } from "@nami/core/project"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { AbsolutePath } from "@nami/core/schema"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { EventV2Bridge } from "@/event-v2-bridge"
-import { EventV2 } from "@rsmrtk/core/event"
-import { Project } from "@rsmrtk/schema/project"
+import { EventV2 } from "@nami/core/event"
+import { Project } from "@nami/schema/project"
 
 export const Info = Project.Info
 export type Info = Types.DeepMutable<Schema.Schema.Type<typeof Info>>
@@ -99,7 +99,7 @@ export interface Interface {
   readonly removeSandbox: (id: ProjectV2.ID, directory: string) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Project") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Project") {}
 
 type GitResult = { code: number; text: string; stderr: string }
 
@@ -139,7 +139,7 @@ const layer = Layer.effect(
         }),
       )
 
-    const fakeVcs = Schema.decodeUnknownSync(Schema.optional(Project.Vcs))(Flag.RSMRTK_FAKE_VCS)
+    const fakeVcs = Schema.decodeUnknownSync(Schema.optional(Project.Vcs))(Flag.NAMI_FAKE_VCS)
 
     const scope = yield* Scope.Scope
 

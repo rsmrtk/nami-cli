@@ -125,19 +125,19 @@ beforeAll(async () => {
     useSearchParams: () => [search, () => undefined],
   }))
 
-  mock.module("@rsmrtk/sdk/v2/client", () => ({
-    createRsmrtkClient: (input: { directory: string }) => {
+  mock.module("@nami/sdk/v2/client", () => ({
+    createNamiClient: (input: { directory: string }) => {
       createdClients.push(input.directory)
       return clientFor(input.directory)
     },
   }))
 
-  mock.module("@rsmrtk/ui/toast", () => ({
+  mock.module("@nami/ui/toast", () => ({
     Toast: { Region: () => null },
     showToast: () => 0,
   }))
 
-  mock.module("@rsmrtk/core/util/encode", () => ({
+  mock.module("@nami/core/util/encode", () => ({
     base64Encode: (value: string) => value,
   }))
 

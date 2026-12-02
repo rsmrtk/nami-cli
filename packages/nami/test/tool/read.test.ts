@@ -1,15 +1,15 @@
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
+import { PermissionV1 } from "@nami/core/v1/permission"
 import { afterEach, describe, expect } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Cause, Effect, Exit, Layer, Stream } from "effect"
 import path from "path"
 import { Agent } from "../../src/agent/agent"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { Global } from "@rsmrtk/core/global"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { FSUtil } from "@nami/core/fs-util"
+import { Global } from "@nami/core/global"
 import { Config } from "@/config/config"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { Ripgrep } from "@rsmrtk/core/ripgrep"
+import { Ripgrep } from "@nami/core/ripgrep"
 import { LSP } from "@/lsp/lsp"
 import { Permission } from "../../src/permission"
 import { SessionID, MessageID } from "../../src/session/schema"
@@ -99,15 +99,15 @@ const glob = (p: string) =>
 const githubBase = <A, E, R>(url: string, self: Effect.Effect<A, E, R>) =>
   Effect.acquireUseRelease(
     Effect.sync(() => {
-      const previous = process.env.RSMRTK_REPO_CLONE_GITHUB_BASE_URL
-      process.env.RSMRTK_REPO_CLONE_GITHUB_BASE_URL = url
+      const previous = process.env.NAMI_REPO_CLONE_GITHUB_BASE_URL
+      process.env.NAMI_REPO_CLONE_GITHUB_BASE_URL = url
       return previous
     }),
     () => self,
     (previous) =>
       Effect.sync(() => {
-        if (previous) process.env.RSMRTK_REPO_CLONE_GITHUB_BASE_URL = previous
-        else delete process.env.RSMRTK_REPO_CLONE_GITHUB_BASE_URL
+        if (previous) process.env.NAMI_REPO_CLONE_GITHUB_BASE_URL = previous
+        else delete process.env.NAMI_REPO_CLONE_GITHUB_BASE_URL
       }),
   )
 const git = Effect.fn("ReadToolTest.git")(function* (cwd: string, args: string[]) {

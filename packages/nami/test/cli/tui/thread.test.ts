@@ -72,29 +72,29 @@ describe("tui thread", () => {
     expect(args.mdns).toBe(false)
   })
 
-  cliIt.live("rejects mini-only options without --mini", ({ rsmrtk }) =>
+  cliIt.live("rejects mini-only options without --mini", ({ nami }) =>
     Effect.gen(function* () {
-      const result = yield* rsmrtk.spawn(["--replay-limit", "10"])
+      const result = yield* nami.spawn(["--replay-limit", "10"])
 
-      rsmrtk.expectExit(result, 1)
+      nami.expectExit(result, 1)
       expect(result.stderr).toContain("--replay-limit requires --mini")
     }),
   )
 
-  cliIt.live("routes attached sessions to mini mode", ({ rsmrtk }) =>
+  cliIt.live("routes attached sessions to mini mode", ({ nami }) =>
     Effect.gen(function* () {
-      const result = yield* rsmrtk.spawn(["attach", "http://127.0.0.1:1", "--mini"])
+      const result = yield* nami.spawn(["attach", "http://127.0.0.1:1", "--mini"])
 
-      rsmrtk.expectExit(result, 1)
+      nami.expectExit(result, 1)
       expect(result.stderr).toContain("--mini requires a TTY stdout")
     }),
   )
 
-  cliIt.live("rejects network options in mini mode", ({ rsmrtk }) =>
+  cliIt.live("rejects network options in mini mode", ({ nami }) =>
     Effect.gen(function* () {
-      const result = yield* rsmrtk.spawn(["--mini", "--port", "4096"])
+      const result = yield* nami.spawn(["--mini", "--port", "4096"])
 
-      rsmrtk.expectExit(result, 1)
+      nami.expectExit(result, 1)
       expect(result.stderr).toContain("--port cannot be used with --mini")
     }),
   )

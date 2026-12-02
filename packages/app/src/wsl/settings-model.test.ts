@@ -6,7 +6,7 @@ import {
   autoProbePlan,
   createProbeFailureGate,
   runAddableProbePlan,
-  wslRsmrtkAction,
+  wslNamiAction,
   wslRuntimeRetryable,
 } from "./settings-model"
 import type { WslServersState } from "./types"
@@ -19,7 +19,7 @@ function readyState(input: Partial<WslServersState> = {}): WslServersState {
     installed: [],
     online: [],
     distroProbes: {},
-    rsmrtkChecks: {},
+    namiChecks: {},
     pendingRestart: false,
     servers: [],
     job: null,
@@ -37,10 +37,10 @@ describe("WSL server settings presentation", () => {
     expect(wslRuntimeRetryable({ kind: "stopped" })).toBe(true)
   })
 
-  test("offers install and update only when Rsmrtk needs attention", () => {
-    expect(wslRsmrtkAction(undefined)).toBeUndefined()
+  test("offers install and update only when Nami needs attention", () => {
+    expect(wslNamiAction(undefined)).toBeUndefined()
     expect(
-      wslRsmrtkAction({
+      wslNamiAction({
         distro: "Debian",
         resolvedPath: null,
         version: null,
@@ -48,21 +48,21 @@ describe("WSL server settings presentation", () => {
         matchesDesktop: null,
         error: null,
       }),
-    ).toBe("wsl.onboarding.installRsmrtk")
+    ).toBe("wsl.onboarding.installNami")
     expect(
-      wslRsmrtkAction({
+      wslNamiAction({
         distro: "Debian",
-        resolvedPath: "/usr/local/bin/rsmrtk",
+        resolvedPath: "/usr/local/bin/nami",
         version: "1.2.2",
         expectedVersion: "1.2.3",
         matchesDesktop: false,
         error: null,
       }),
-    ).toBe("wsl.onboarding.updateRsmrtk")
+    ).toBe("wsl.onboarding.updateNami")
     expect(
-      wslRsmrtkAction({
+      wslNamiAction({
         distro: "Debian",
-        resolvedPath: "/usr/local/bin/rsmrtk",
+        resolvedPath: "/usr/local/bin/nami",
         version: "1.2.3",
         expectedVersion: "1.2.3",
         matchesDesktop: true,
@@ -179,7 +179,7 @@ describe("WSL server settings presentation", () => {
     expect(model.busy).toBe(true)
   })
 
-  test("does not report ready when Rsmrtk is present but cannot run", () => {
+  test("does not report ready when Nami is present but cannot run", () => {
     const model = addServerViewModel({
       state: {
         ...readyWslState,
@@ -188,14 +188,14 @@ describe("WSL server settings presentation", () => {
         distroProbes: {
           Debian: { name: "Debian", canExecute: true, hasBash: true, hasCurl: true, error: null },
         },
-        rsmrtkChecks: {
+        namiChecks: {
           Debian: {
             distro: "Debian",
-            resolvedPath: "/home/me/.rsmrtk/bin/rsmrtk",
+            resolvedPath: "/home/me/.nami/bin/nami",
             version: null,
             expectedVersion: "1.2.3",
             matchesDesktop: null,
-            error: "rsmrtk is installed but could not run",
+            error: "nami is installed but could not run",
           },
         },
       },
@@ -208,10 +208,10 @@ describe("WSL server settings presentation", () => {
     })
 
     expect(model.distroStatuses.Debian).toEqual({
-      label: { key: "wsl.onboarding.installRsmrtk" },
+      label: { key: "wsl.onboarding.installNami" },
       tone: "warning",
     })
-    expect(model.primaryButton.action).toBe("install-rsmrtk")
+    expect(model.primaryButton.action).toBe("install-nami")
   })
 
   test("delegates addable probe plans to one batch command", async () => {

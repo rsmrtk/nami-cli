@@ -1,9 +1,9 @@
 import { For, Show } from "solid-js"
-import { MenuV2 } from "@rsmrtk/ui/v2/menu-v2"
-import { TooltipV2 } from "@rsmrtk/ui/v2/tooltip-v2"
-import { Icon } from "@rsmrtk/ui/icon"
-import { Icon as IconV2 } from "@rsmrtk/ui/v2/icon"
-import { getFilename } from "@rsmrtk/core/util/path"
+import { MenuV2 } from "@nami/ui/v2/menu-v2"
+import { TooltipV2 } from "@nami/ui/v2/tooltip-v2"
+import { Icon } from "@nami/ui/icon"
+import { Icon as IconV2 } from "@nami/ui/v2/icon"
+import { getFilename } from "@nami/core/util/path"
 import { useLanguage } from "@/context/language"
 
 export function PromptWorkspaceSelector(props: {

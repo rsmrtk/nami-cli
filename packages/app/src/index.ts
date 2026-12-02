@@ -17,7 +17,7 @@ export {
   type WslInstalledDistro,
   type WslJob,
   type WslOnlineDistro,
-  type WslRsmrtkCheck,
+  type WslNamiCheck,
   type WslRuntimeCheck,
   type WslServerConfig,
   type WslServerItem,

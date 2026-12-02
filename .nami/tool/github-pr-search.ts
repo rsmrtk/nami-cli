@@ -1,5 +1,5 @@
 /// <reference path="../env.d.ts" />
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 async function githubFetch(endpoint: string, options: RequestInit = {}) {
   const response = await fetch(`https://api.github.com${endpoint}`, {
     ...options,
@@ -24,7 +24,7 @@ interface PR {
 export default tool({
   description: `Use this tool to search GitHub pull requests by title and description.
 
-This tool searches PRs in the rsmrtk/nami-cli repository and returns LLM-friendly results including:
+This tool searches PRs in the nami/nami-cli repository and returns LLM-friendly results including:
 - PR number and title
 - Author
 - State (open/closed/merged)

@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { execFile } from "node:child_process"
 
 // Ported from naki-cli (naki/agent/blast_radius.py + tools/blast_radius.py).

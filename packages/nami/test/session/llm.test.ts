@@ -1,7 +1,7 @@
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
+import { PermissionV1 } from "@nami/core/v1/permission"
+import { ConfigV1 } from "@nami/core/v1/config/config"
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
+import { SessionV1 } from "@nami/core/v1/session"
 import path from "path"
 import { tool, type ModelMessage } from "ai"
 import { Cause, Effect, Exit, Fiber, Layer, Stream } from "effect"
@@ -9,10 +9,10 @@ import { InstanceRef } from "../../src/effect/instance-ref"
 import { HttpClientRequest, HttpClientResponse } from "effect/unstable/http"
 import z from "zod"
 import { LLM } from "../../src/session/llm"
-import { LLMClient, RequestExecutor } from "@rsmrtk/llm/route"
+import { LLMClient, RequestExecutor } from "@nami/llm/route"
 import { Provider } from "@/provider/provider"
 import { ProviderTransform } from "@/provider/transform"
-import { ModelsDev } from "@rsmrtk/core/models-dev"
+import { ModelsDev } from "@nami/core/models-dev"
 
 import { testEffect } from "../lib/effect"
 import type { Agent } from "../../src/agent/agent"
@@ -22,11 +22,11 @@ import { RuntimeFlags } from "@/effect/runtime-flags"
 import { Permission } from "@/permission"
 import { LLMAISDK } from "@/session/llm/ai-sdk"
 import { Session as SessionNs } from "@/session/session"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { LayerNodePlatform } from "@rsmrtk/core/effect/app-node-platform"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { LayerNodePlatform } from "@nami/core/effect/app-node-platform"
 import { ProviderError } from "@/provider/error"
 
 type ConfigModel = NonNullable<NonNullable<ConfigV1.Info["provider"]>[string]["models"]>[string]
@@ -754,11 +754,11 @@ function createEventResponse(chunks: unknown[], includeDone = false) {
 
 describe("session.llm.stream", () => {
   const vivgridFixture = { providerID: "vivgrid", modelID: "gemini-3.1-pro-preview" }
-  const rsmrtkFixture = { providerID: "rsmrtk-test", modelID: vivgridFixture.modelID }
+  const namiFixture = { providerID: "nami-test", modelID: vivgridFixture.modelID }
 
   const headerCases = [
-    { providerID: rsmrtkFixture.providerID, child: false },
-    { providerID: rsmrtkFixture.providerID, child: true },
+    { providerID: namiFixture.providerID, child: false },
+    { providerID: namiFixture.providerID, child: true },
     { providerID: "custom-test", child: false },
     { providerID: "custom-test", child: true },
   ]
@@ -777,7 +777,7 @@ describe("session.llm.stream", () => {
           )
           const resolved = yield* Provider.use.getModel(
             ProviderV2.ID.make(input.providerID),
-            ModelV2.ID.make(rsmrtkFixture.modelID),
+            ModelV2.ID.make(namiFixture.modelID),
           )
           const sessionID = SessionID.make("session-child")
           const parentSessionID = input.child ? SessionID.make("session-parent") : undefined
@@ -811,11 +811,11 @@ describe("session.llm.stream", () => {
           })
 
           const headers = (yield* Effect.promise(() => request)).headers
-          expect(headers.get("x-rsmrtk-session-id")).toBe(sessionID)
-          expect(headers.get("x-rsmrtk-parent-session-id")).toBe(parentSessionID ?? null)
+          expect(headers.get("x-nami-session-id")).toBe(sessionID)
+          expect(headers.get("x-nami-parent-session-id")).toBe(parentSessionID ?? null)
           expect(headers.get("x-parent-session-id")).toBe(parentSessionID ?? null)
-          if (input.providerID.startsWith("rsmrtk")) {
-            expect(headers.get("x-rsmrtk-session")).toBe(sessionID)
+          if (input.providerID.startsWith("nami")) {
+            expect(headers.get("x-nami-session")).toBe(sessionID)
             return
           }
           expect(headers.get("x-session-affinity")).toBe(sessionID)
@@ -828,7 +828,7 @@ describe("session.llm.stream", () => {
             enabled_providers: [input.providerID],
             provider: {
               [input.providerID]: {
-                name: "Rsmrtk Test",
+                name: "Nami Test",
                 npm: "@ai-sdk/openai-compatible",
                 models: { [fixture.model.id]: configModel(fixture.model) as ConfigModel },
                 options: { apiKey: "test-key", baseURL: `${state.server!.url.origin}/v1` },

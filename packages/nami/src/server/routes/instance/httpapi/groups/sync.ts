@@ -1,5 +1,5 @@
-import { NonNegativeInt } from "@rsmrtk/core/schema"
-import { EventV2 } from "@rsmrtk/core/event"
+import { NonNegativeInt } from "@nami/core/schema"
+import { EventV2 } from "@nami/core/event"
 import { SessionID } from "@/session/schema"
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiError, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
@@ -106,7 +106,7 @@ export const SyncApi = HttpApi.make("sync")
   )
   .annotateMerge(
     OpenApi.annotations({
-      title: "rsmrtk experimental HttpApi",
+      title: "nami experimental HttpApi",
       version: "0.0.1",
       description: "Experimental HttpApi surface for selected instance routes.",
     }),

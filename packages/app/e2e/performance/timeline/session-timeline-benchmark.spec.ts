@@ -254,7 +254,7 @@ async function installReviewPaneProbe(page: Page, input: { file: string }) {
       samples,
       start: () => {
         started = performance.now()
-        performance.mark("rsmrtk.review-pane.click")
+        performance.mark("nami.review-pane.click")
         sample()
       },
       stop: () => {

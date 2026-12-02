@@ -1,11 +1,11 @@
-import { Resource } from "@rsmrtk/console-resource"
-import { Actor } from "@rsmrtk/console-core/actor.js"
+import { Resource } from "@nami/console-resource"
+import { Actor } from "@nami/console-core/actor.js"
 import { action, json, query } from "@solidjs/router"
 import { withActor } from "~/context/auth.withActor"
-import { Billing } from "@rsmrtk/console-core/billing.js"
-import { and, Database, desc, eq, isNull } from "@rsmrtk/console-core/drizzle/index.js"
-import { WorkspaceTable } from "@rsmrtk/console-core/schema/workspace.sql.js"
-import { UserTable } from "@rsmrtk/console-core/schema/user.sql.js"
+import { Billing } from "@nami/console-core/billing.js"
+import { and, Database, desc, eq, isNull } from "@nami/console-core/drizzle/index.js"
+import { WorkspaceTable } from "@nami/console-core/schema/workspace.sql.js"
+import { UserTable } from "@nami/console-core/schema/user.sql.js"
 import { checkCheckoutRateLimit } from "~/routes/zen/util/redis"
 
 export function formatDateForTable(date: Date) {

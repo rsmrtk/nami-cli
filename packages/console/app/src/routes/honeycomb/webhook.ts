@@ -1,7 +1,7 @@
 import type { APIEvent } from "@solidjs/start/server"
 import { z } from "zod"
-import { Resource } from "@rsmrtk/console-resource"
-import { safeEqual } from "@rsmrtk/console-core/util/crypto.js"
+import { Resource } from "@nami/console-resource"
+import { safeEqual } from "@nami/console-core/util/crypto.js"
 
 const DISCORD_ALERT_ROLE_ID = "1520924666359713863"
 

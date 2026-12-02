@@ -1,11 +1,11 @@
 import { Meta, Title } from "@solidjs/meta"
-import { ProviderIcon } from "@rsmrtk/ui/provider-icon"
+import { ProviderIcon } from "@nami/ui/provider-icon"
 import {
   type LabUsageModelEntry,
   type MarketDay,
   type ModelUsagePoint,
   type StatsLabData,
-} from "@rsmrtk/stats-core/domain/home"
+} from "@nami/stats-core/domain/home"
 import { createAsync, query, useParams } from "@solidjs/router"
 import { createMemo, createSignal, createUniqueId, For, onMount, Show, type JSX } from "solid-js"
 import { getRequestEvent } from "solid-js/web"
@@ -122,7 +122,7 @@ export default function StatsLab() {
               <FormatLinks path={labPath()} />
               <LastModified value={stats()?.updatedAt} />
               <Meta property="og:type" content="website" />
-              <Meta property="og:site_name" content="Rsmrtk" />
+              <Meta property="og:site_name" content="Nami" />
               <Meta property="og:title" content={labTitle()} />
               <Meta property="og:description" content={labDescription()} />
               <Meta property="og:url" content={labUrl()} />
@@ -705,7 +705,7 @@ function LabModelTooltip(props: { state: LabModelTooltipState }) {
           </span>
           <strong>{props.state.model.name}</strong>
         </div>
-        <p>{props.state.model.description ?? "Recent Rsmrtk usage, share, context, and output limits."}</p>
+        <p>{props.state.model.description ?? "Recent Nami usage, share, context, and output limits."}</p>
       </div>
       <div data-slot="tooltip-divider" />
       <div data-slot="lab-model-tooltip-metrics">

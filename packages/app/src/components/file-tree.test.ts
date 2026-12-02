@@ -22,15 +22,15 @@ beforeAll(async () => {
       },
     }),
   }))
-  mock.module("@rsmrtk/ui/collapsible", () => ({
+  mock.module("@nami/ui/collapsible", () => ({
     Collapsible: {
       Trigger: (props: { children?: unknown }) => props.children,
       Content: (props: { children?: unknown }) => props.children,
     },
   }))
-  mock.module("@rsmrtk/ui/file-icon", () => ({ FileIcon: () => null }))
-  mock.module("@rsmrtk/ui/icon", () => ({ Icon: () => null }))
-  mock.module("@rsmrtk/ui/tooltip", () => ({ Tooltip: (props: { children?: unknown }) => props.children }))
+  mock.module("@nami/ui/file-icon", () => ({ FileIcon: () => null }))
+  mock.module("@nami/ui/icon", () => ({ Icon: () => null }))
+  mock.module("@nami/ui/tooltip", () => ({ Tooltip: (props: { children?: unknown }) => props.children }))
   const mod = await import("./file-tree")
   shouldListRoot = mod.shouldListRoot
   shouldListExpanded = mod.shouldListExpanded

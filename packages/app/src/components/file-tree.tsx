@@ -1,8 +1,8 @@
 import { useFile } from "@/context/file"
 import { encodeFilePath } from "@/context/file/path"
-import { Collapsible } from "@rsmrtk/ui/collapsible"
-import { FileIcon } from "@rsmrtk/ui/file-icon"
-import { Icon } from "@rsmrtk/ui/icon"
+import { Collapsible } from "@nami/ui/collapsible"
+import { FileIcon } from "@nami/ui/file-icon"
+import { Icon } from "@nami/ui/icon"
 import {
   createEffect,
   createMemo,
@@ -17,7 +17,7 @@ import {
   type ParentProps,
 } from "solid-js"
 import { Dynamic } from "solid-js/web"
-import type { FileNode } from "@rsmrtk/sdk/v2"
+import type { FileNode } from "@nami/sdk/v2"
 
 const MAX_DEPTH = 128
 

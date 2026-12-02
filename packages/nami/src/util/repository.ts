@@ -1,7 +1,7 @@
 import path from "path"
 import { fileURLToPath } from "url"
 import { Schema } from "effect"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 
 type BaseReference = {
   host: string
@@ -97,7 +97,7 @@ function withSlash(input: string) {
 }
 
 function githubRemote(pathname: string) {
-  const base = process.env.RSMRTK_REPO_CLONE_GITHUB_BASE_URL
+  const base = process.env.NAMI_REPO_CLONE_GITHUB_BASE_URL
   if (!base) return `https://github.com/${pathname}.git`
   return new URL(`${pathname}.git`, withSlash(base)).href
 }

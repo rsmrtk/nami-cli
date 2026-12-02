@@ -1,8 +1,8 @@
-import { QuestionV2 } from "@rsmrtk/core/question"
+import { QuestionV2 } from "@nami/core/question"
 import { Effect } from "effect"
 import { HttpApiBuilder, HttpApiSchema } from "effect/unstable/httpapi"
 import { Api } from "../api"
-import { QuestionNotFoundError } from "@rsmrtk/protocol/errors"
+import { QuestionNotFoundError } from "@nami/protocol/errors"
 import { response } from "../location"
 
 function missingRequest(id: QuestionV2.ID) {

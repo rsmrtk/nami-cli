@@ -6,7 +6,7 @@
     "provider": "anthropic",
     "protocol": "anthropic-messages",
     "route": "anthropic-messages",
-    "tags": ["rsmrtk", "native", "tool-loop"]
+    "tags": ["nami", "native", "tool-loop"]
   },
   "interactions": [
     {

@@ -1,15 +1,15 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Cause, Duration, Effect, Layer, Schedule, Schema, Semaphore, Context } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
 import { formatPatch, structuredPatch } from "diff"
 import path from "path"
-import { AppProcess } from "@rsmrtk/core/process"
+import { AppProcess } from "@nami/core/process"
 import { InstanceState } from "@/effect/instance-state"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { Hash } from "@rsmrtk/core/util/hash"
+import { FSUtil } from "@nami/core/fs-util"
+import { Hash } from "@nami/core/util/hash"
 import { Config } from "@/config/config"
-import { Global } from "@rsmrtk/core/global"
-import { Info } from "@rsmrtk/schema/file-diff"
+import { Global } from "@nami/core/global"
+import { Info } from "@nami/schema/file-diff"
 
 export const Patch = Schema.Struct({
   hash: Schema.String,
@@ -44,7 +44,7 @@ export interface Interface {
   readonly diffFull: (from: string, to: string) => Effect.Effect<FileDiff[]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Snapshot") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Snapshot") {}
 
 const layer: Layer.Layer<Service, never, FSUtil.Service | AppProcess.Service | Config.Service> = Layer.effect(
   Service,

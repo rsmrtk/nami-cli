@@ -1,9 +1,9 @@
-import type { Plugin } from "@rsmrtk/plugin"
+import type { Plugin } from "@nami/plugin"
 import { rename, writeFile } from "node:fs/promises"
 import { randomInt } from "node:crypto"
 import { setTimeout as sleep } from "node:timers/promises"
 
-const DEV_DATA_FILE = "/tmp/rsmrtk-workspace-dev-data.json"
+const DEV_DATA_FILE = "/tmp/nami-workspace-dev-data.json"
 const DEV_DATA_TEMP_FILE = `${DEV_DATA_FILE}.tmp`
 
 async function waitForHealth(port: number) {

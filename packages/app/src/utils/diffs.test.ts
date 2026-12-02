@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import type { SnapshotFileDiff } from "@rsmrtk/sdk/v2"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
-import type { Message } from "@rsmrtk/sdk/v2/client"
+import type { SnapshotFileDiff } from "@nami/sdk/v2"
+import type { FileDiffInfo } from "@nami/client/promise"
+import type { Message } from "@nami/sdk/v2/client"
 import { diffs, message } from "./diffs"
 
 const item = {

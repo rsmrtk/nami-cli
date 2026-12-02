@@ -1,10 +1,10 @@
 import { Component, For, Show } from "solid-js"
 import { Dynamic } from "solid-js/web"
-import { FileIcon } from "@rsmrtk/ui/file-icon"
-import { IconButton } from "@rsmrtk/ui/icon-button"
-import { Tooltip } from "@rsmrtk/ui/tooltip"
-import { TooltipV2 } from "@rsmrtk/ui/v2/tooltip-v2"
-import { getDirectory, getFilename, getFilenameTruncated } from "@rsmrtk/core/util/path"
+import { FileIcon } from "@nami/ui/file-icon"
+import { IconButton } from "@nami/ui/icon-button"
+import { Tooltip } from "@nami/ui/tooltip"
+import { TooltipV2 } from "@nami/ui/v2/tooltip-v2"
+import { getDirectory, getFilename, getFilenameTruncated } from "@nami/core/util/path"
 import type { ContextItem } from "@/context/prompt"
 
 type PromptContextItem = ContextItem & { key: string }

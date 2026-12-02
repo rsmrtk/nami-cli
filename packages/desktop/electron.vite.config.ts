@@ -1,14 +1,14 @@
 import { sentryVitePlugin } from "@sentry/vite-plugin"
 import { defineConfig } from "electron-vite"
-import appPlugin from "@rsmrtk/app/vite"
+import appPlugin from "@nami/app/vite"
 import * as fs from "node:fs/promises"
 
-const RSMRTK_SERVER_DIST = "../rsmrtk/dist/node"
+const NAMI_SERVER_DIST = "../nami/dist/node"
 
 const channel = (() => {
-  const raw = process.env.RSMRTK_CHANNEL
+  const raw = process.env.NAMI_CHANNEL
   if (raw === "dev" || raw === "beta" || raw === "prod") return raw
-  if (process.env.RSMRTK_CHANNEL === "latest") return "prod"
+  if (process.env.NAMI_CHANNEL === "latest") return "prod"
   return "dev"
 })()
 
@@ -34,7 +34,7 @@ const sentry =
 export default defineConfig({
   main: {
     define: {
-      "import.meta.env.RSMRTK_CHANNEL": JSON.stringify(channel),
+      "import.meta.env.NAMI_CHANNEL": JSON.stringify(channel),
     },
     build: {
       rollupOptions: {
@@ -55,25 +55,25 @@ const require = __cjs_mod__.createRequire(import.meta.url);
     },
     plugins: [
       {
-        name: "rsmrtk:node-pty-narrower",
+        name: "nami:node-pty-narrower",
         enforce: "pre",
         resolveId(s) {
           if (s === "@lydell/node-pty") return nodePtyPkg
         },
       },
       {
-        name: "rsmrtk:virtual-server-module",
+        name: "nami:virtual-server-module",
         enforce: "pre",
         resolveId(id) {
-          if (id === "virtual:rsmrtk-server") return this.resolve(`${RSMRTK_SERVER_DIST}/node.js`)
+          if (id === "virtual:nami-server") return this.resolve(`${NAMI_SERVER_DIST}/node.js`)
         },
       },
       {
-        name: "rsmrtk:copy-server-assets",
+        name: "nami:copy-server-assets",
         async writeBundle() {
-          for (const l of await fs.readdir(RSMRTK_SERVER_DIST)) {
+          for (const l of await fs.readdir(NAMI_SERVER_DIST)) {
             if (!l.endsWith(".wasm")) continue
-            await fs.writeFile(`./out/main/chunks/${l}`, await fs.readFile(`${RSMRTK_SERVER_DIST}/${l}`))
+            await fs.writeFile(`./out/main/chunks/${l}`, await fs.readFile(`${NAMI_SERVER_DIST}/${l}`))
           }
         },
       },

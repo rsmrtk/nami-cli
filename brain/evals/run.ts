@@ -51,7 +51,7 @@ for (const scenario of scenarios) {
   const run = spawnSync(
     "bun",
     ["run", "src/index.ts", "run", "--format", "json", "--dir", scratch, "-m", model, scenario.prompt],
-    { cwd: NAMI, encoding: "utf-8", timeout: 600_000, env: { ...process.env, RSMRTK_DISABLE_CLAUDE_CODE_SKILLS: "1" }, maxBuffer: 64 * 1024 * 1024 },
+    { cwd: NAMI, encoding: "utf-8", timeout: 600_000, env: { ...process.env, NAMI_DISABLE_CLAUDE_CODE_SKILLS: "1" }, maxBuffer: 64 * 1024 * 1024 },
   )
   const teardownError = shell(scenario.teardown, "teardown")
   const trace = parseTrace(run.stdout ?? "")

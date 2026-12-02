@@ -1,9 +1,9 @@
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { PtyID } from "@rsmrtk/core/pty/schema"
-import { PtyTicket } from "@rsmrtk/core/pty/ticket"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { PtyID } from "@nami/core/pty/schema"
+import { PtyTicket } from "@nami/core/pty/ticket"
+import { WorkspaceV2 } from "@nami/core/workspace"
 import { testEffect } from "../lib/effect"
 
 const it = testEffect(LayerNode.compile(PtyTicket.node))

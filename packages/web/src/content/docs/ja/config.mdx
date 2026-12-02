@@ -44,10 +44,10 @@ Nami は、**JSON** と **JSONC** (コメント付きの JSON) 形式の両方�
 
 1. **リモート設定** (`.well-known/nami` から) - 組織のデフォルト
 2. **グローバル設定** (`~/.config/nami/nami.json`) - ユーザー設定
-3. **カスタム設定** (`RSMRTK_CONFIG` 環境変数) - カスタムオーバーライド
+3. **カスタム設定** (`NAMI_CONFIG` 環境変数) - カスタムオーバーライド
 4. **プロジェクト設定** (プロジェクト内の `nami.json`) - プロジェクト固有の設定
 5. **`.nami` ディレクトリ** - エージェント、コマンド、プラグイン
-6. **インライン設定** (`RSMRTK_CONFIG_CONTENT` 環境変数) - ランタイムオーバーライド
+6. **インライン設定** (`NAMI_CONFIG_CONTENT` 環境変数) - ランタイムオーバーライド
 
 つまり、プロジェクト設定はグローバルのデフォルトをオーバーライドでき、グローバル設定はリモート組織のデフォルトをオーバーライドできます。
 
@@ -121,10 +121,10 @@ Nami が起動すると、現在のディレクトリで設定ファイルを検
 
 ### カスタムパス
 
-`RSMRTK_CONFIG` 環境変数を使用してカスタム設定ファイルのパスを指定します。
+`NAMI_CONFIG` 環境変数を使用してカスタム設定ファイルのパスを指定します。
 
 ```bash
-export RSMRTK_CONFIG=/path/to/my/custom-config.json
+export NAMI_CONFIG=/path/to/my/custom-config.json
 nami run "Hello world"
 ```
 
@@ -134,13 +134,13 @@ nami run "Hello world"
 
 ### カスタムディレクトリ
 
-`RSMRTK_CONFIG_DIR` を使用してカスタム設定ディレクトリを指定します。
+`NAMI_CONFIG_DIR` を使用してカスタム設定ディレクトリを指定します。
 環境変数。このディレクトリでは、エージェント、コマンド、
 モードとプラグインは標準の `.nami` ディレクトリと同様であり、次のようにする必要があります。
 同じ構造に従います。
 
 ```bash
-export RSMRTK_CONFIG_DIR=/path/to/my/config-directory
+export NAMI_CONFIG_DIR=/path/to/my/config-directory
 nami run "Hello world"
 ```
 
@@ -173,7 +173,7 @@ TUI 固有の設定には、専用の `tui.json` (または `tui.jsonc`) ファ�
 }
 ```
 
-カスタム TUI 設定ファイルを指定するには、`RSMRTK_TUI_CONFIG` を使用します。
+カスタム TUI 設定ファイルを指定するには、`NAMI_TUI_CONFIG` を使用します。
 
 `nami.json` 内の従来の `theme`、`keybinds`、および `tui` キーは非推奨となり、可能であれば自動的に移行されます。
 
@@ -638,7 +638,7 @@ Nami は起動時に新しいアップデートを自動的にダウンロード
 ```json title="nami.json"
 {
   "$schema": "https://nami.ai/config.json",
-  "model": "{env:RSMRTK_MODEL}",
+  "model": "{env:NAMI_MODEL}",
   "provider": {
     "anthropic": {
       "models": {},

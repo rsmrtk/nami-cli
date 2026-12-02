@@ -1,8 +1,8 @@
-import { UserMessage } from "@rsmrtk/sdk/v2"
+import { UserMessage } from "@nami/sdk/v2"
 import { HoverCard } from "@kobalte/core/hover-card"
 import { ComponentProps, For, Match, Show, createSignal, splitProps, Switch } from "solid-js"
-import { DiffChanges } from "@rsmrtk/ui/diff-changes"
-import { useI18n } from "@rsmrtk/ui/context/i18n"
+import { DiffChanges } from "@nami/ui/diff-changes"
+import { useI18n } from "@nami/ui/context/i18n"
 
 export function MessageNav(
   props: ComponentProps<"ul"> & {

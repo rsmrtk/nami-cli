@@ -1,4 +1,4 @@
-import type { FileSystemEntry } from "@rsmrtk/sdk/v2/types"
+import type { FileSystemEntry } from "@nami/sdk/v2/types"
 import type { Effect } from "effect"
 
 export interface FileSystem {

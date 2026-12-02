@@ -1,12 +1,12 @@
 import { Link, Meta, Title } from "@solidjs/meta"
-import { ProviderIcon } from "@rsmrtk/ui/provider-icon"
+import { ProviderIcon } from "@nami/ui/provider-icon"
 import {
   getStatsModelsComparisonData,
   type ModelUsagePoint,
   type RetentionEntry,
   type StatsModelComparisonInput,
   type StatsModelComparisonEntry,
-} from "@rsmrtk/stats-core/domain/home"
+} from "@nami/stats-core/domain/home"
 import { createAsync, query, useParams, useSearchParams } from "@solidjs/router"
 import { createEffect, createMemo, createSignal, For, onMount, Show } from "solid-js"
 import { getRequestEvent } from "solid-js/web"
@@ -255,7 +255,7 @@ export default function ModelCompareDetailPage(props: ModelCompareDetailPageProp
           <Meta name="robots" content={models().length > 2 ? "noindex,follow" : "index,follow"} />
           <Link rel="canonical" href={canonicalUrl()} />
           <Meta property="og:type" content="website" />
-          <Meta property="og:site_name" content="Rsmrtk" />
+          <Meta property="og:site_name" content="Nami" />
           <Meta property="og:title" content={title()} />
           <Meta property="og:description" content={description()} />
           <Meta property="og:url" content={canonicalUrl()} />

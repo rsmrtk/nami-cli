@@ -1,4 +1,4 @@
-import { Catalog } from "@rsmrtk/core/catalog"
+import { Catalog } from "@nami/core/catalog"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Api } from "../api"

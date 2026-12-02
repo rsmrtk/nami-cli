@@ -3,11 +3,11 @@ import type {
   Event,
   EventMessagePartDelta,
   EventMessagePartUpdated,
-  RsmrtkClient,
+  NamiClient,
   Part,
   SessionMessageResponse,
   ToolPart,
-} from "@rsmrtk/sdk/v2"
+} from "@nami/sdk/v2"
 import { Effect } from "effect"
 import { ACPSession } from "./session"
 import { ACPPermission } from "./permission"
@@ -30,7 +30,7 @@ type GlobalEventStream = {
   stream: AsyncIterable<GlobalEventEnvelope>
 }
 
-export function start(input: { sdk: RsmrtkClient; connection: Connection; session: ACPSession.Interface }) {
+export function start(input: { sdk: NamiClient; connection: Connection; session: ACPSession.Interface }) {
   const subscription = new Subscription(input)
   subscription.start()
   return subscription
@@ -48,7 +48,7 @@ export class Subscription {
 
   constructor(
     private readonly input: {
-      sdk: RsmrtkClient
+      sdk: NamiClient
       connection: Connection
       session: ACPSession.Interface
     },

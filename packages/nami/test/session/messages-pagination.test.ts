@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
-import { SessionProjector } from "@rsmrtk/core/session/projector"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { SessionV1 } from "@nami/core/v1/session"
+import { SessionProjector } from "@nami/core/session/projector"
 import { Effect, Option } from "effect"
 import { Session as SessionNs } from "@/session/session"
 import { MessageV2 } from "../../src/session/message-v2"
@@ -9,8 +9,8 @@ import { MessageID, PartID, type SessionID } from "../../src/session/schema"
 
 import { NotFoundError } from "@/storage/storage"
 import { testEffect } from "../lib/effect"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 
 const it = testEffect(LayerNode.compile(LayerNode.group([SessionNs.node, MessageV2.node, SessionProjector.node])))
 

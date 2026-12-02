@@ -1,10 +1,10 @@
-import { base64Encode } from "@rsmrtk/core/util/encode"
+import { base64Encode } from "@nami/core/util/encode"
 import { expect, test, type Page } from "@playwright/test"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { installSseTransport } from "../utils/sse-transport"
 import { expectSessionTitle } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/RequestDocks"
+const directory = "C:/Nami/RequestDocks"
 const projectID = "proj_request_docks"
 const sessionID = "ses_request_docks"
 const title = "Request dock regression"
@@ -172,7 +172,7 @@ async function mockServer(
     questions?: unknown[] | (() => unknown[])
   },
 ) {
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     protocol: "v2",
     directory,
     project: {
@@ -186,8 +186,8 @@ async function mockServer(
     provider: {
       all: [
         {
-          id: "rsmrtk",
-          name: "Rsmrtk",
+          id: "nami",
+          name: "Nami",
           models: {
             "claude-opus-4-6": {
               id: "claude-opus-4-6",
@@ -197,8 +197,8 @@ async function mockServer(
           },
         },
       ],
-      connected: ["rsmrtk"],
-      default: { providerID: "rsmrtk", modelID: "claude-opus-4-6" },
+      connected: ["nami"],
+      default: { providerID: "nami", modelID: "claude-opus-4-6" },
     },
     sessions: [
       {

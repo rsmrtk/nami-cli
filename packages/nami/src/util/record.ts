@@ -1,1 +1,1 @@
-export * from "@rsmrtk/tui/util/record"
+export * from "@nami/tui/util/record"

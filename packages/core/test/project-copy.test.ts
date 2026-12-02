@@ -4,16 +4,16 @@ import fs from "fs/promises"
 import path from "path"
 import { eq } from "drizzle-orm"
 import { Effect, Fiber, Stream } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { Git } from "@rsmrtk/core/git"
-import { Database } from "@rsmrtk/core/database/database"
-import { EventV2 } from "@rsmrtk/core/event"
-import { Project } from "@rsmrtk/core/project"
-import { ProjectDirectoryTable, ProjectTable } from "@rsmrtk/core/project/sql"
-import { ProjectCopy } from "@rsmrtk/core/project/copy"
-import { ProjectDirectories } from "@rsmrtk/core/project/directories"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { AbsolutePath } from "@nami/core/schema"
+import { Git } from "@nami/core/git"
+import { Database } from "@nami/core/database/database"
+import { EventV2 } from "@nami/core/event"
+import { Project } from "@nami/core/project"
+import { ProjectDirectoryTable, ProjectTable } from "@nami/core/project/sql"
+import { ProjectCopy } from "@nami/core/project/copy"
+import { ProjectDirectories } from "@nami/core/project/directories"
 import { tmpdir } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -31,7 +31,7 @@ async function initRepo(directory: string) {
   await $`git init`.cwd(directory).quiet()
   await $`git config core.fsmonitor false`.cwd(directory).quiet()
   await $`git config commit.gpgsign false`.cwd(directory).quiet()
-  await $`git config user.email test@rsmrtk.test`.cwd(directory).quiet()
+  await $`git config user.email test@nami.test`.cwd(directory).quiet()
   await $`git config user.name Test`.cwd(directory).quiet()
   await $`git commit --allow-empty -m root`.cwd(directory).quiet()
 }

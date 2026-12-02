@@ -18,7 +18,7 @@ Koristite ga za izradu integracija i programsko upravljanje nami-om.
 Instalirajte SDK sa npm-a:
 
 ```bash
-npm install @rsmrtk/sdk
+npm install @nami/sdk
 ```
 
 ---
@@ -28,7 +28,7 @@ npm install @rsmrtk/sdk
 Kreirajte instancu nami:
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const { client } = await createNami()
 ```
@@ -52,7 +52,7 @@ Ovo pokrece i server i klijent
 Mozete proslijediti konfiguracijski objekat za prilagodavanje ponasanja. Instanca i dalje ucitava `nami.json`, ali konfiguraciju mozete nadjacati ili dodati inline:
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const nami = await createNami({
   hostname: "127.0.0.1",
@@ -72,7 +72,7 @@ nami.server.close()
 Ako vec imate pokrenutu nami instancu, mozete napraviti klijentsku instancu i povezati se na nju:
 
 ```javascript
-import { createNamiClient } from "@rsmrtk/sdk"
+import { createNamiClient } from "@nami/sdk"
 
 const client = createNamiClient({
   baseUrl: "http://localhost:4096",
@@ -96,7 +96,7 @@ const client = createNamiClient({
 SDK ukljucuje TypeScript definicije za sve API tipove. Uvezite ih direktno:
 
 ```typescript
-import type { Session, Message, Part } from "@rsmrtk/sdk"
+import type { Session, Message, Part } from "@nami/sdk"
 ```
 
 Svi tipovi su generisani iz OpenAPI specifikacije servera i dostupni u <a href={typesUrl}>types datoteci</a>.

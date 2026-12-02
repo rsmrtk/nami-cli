@@ -1,4 +1,4 @@
-import { Reference } from "@rsmrtk/core/reference"
+import { Reference } from "@nami/core/reference"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Api } from "../api"
 import { response } from "../location"

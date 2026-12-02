@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
 import { Effect, Layer, Queue } from "effect"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flag } from "@nami/core/flag/flag"
 import { GlobalBus, type GlobalEvent } from "@/bus/global"
 import { Worktree } from "@/worktree"
 import { Server } from "../../src/server/server"
@@ -13,14 +13,14 @@ import { testEffect } from "../lib/effect"
 const stateLayer = Layer.effectDiscard(
   Effect.gen(function* () {
     const original = {
-      RSMRTK_EXPERIMENTAL_WORKSPACES: Flag.RSMRTK_EXPERIMENTAL_WORKSPACES,
+      NAMI_EXPERIMENTAL_WORKSPACES: Flag.NAMI_EXPERIMENTAL_WORKSPACES,
     }
 
-    Flag.RSMRTK_EXPERIMENTAL_WORKSPACES = true
+    Flag.NAMI_EXPERIMENTAL_WORKSPACES = true
 
     yield* Effect.addFinalizer(() =>
       Effect.promise(async () => {
-        Flag.RSMRTK_EXPERIMENTAL_WORKSPACES = original.RSMRTK_EXPERIMENTAL_WORKSPACES
+        Flag.NAMI_EXPERIMENTAL_WORKSPACES = original.NAMI_EXPERIMENTAL_WORKSPACES
         await resetDatabase()
       }),
     )

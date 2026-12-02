@@ -1,16 +1,16 @@
-import { Database } from "@rsmrtk/core/database/database"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { EventV2 } from "@rsmrtk/core/event"
-import { Credential } from "@rsmrtk/core/credential"
-import { PermissionSaved } from "@rsmrtk/core/permission/saved"
-import { PtyTicket } from "@rsmrtk/core/pty/ticket"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { SessionExecution } from "@rsmrtk/core/session/execution"
-import { LocationServiceMap } from "@rsmrtk/core/location-service-map"
-import { SessionExecutionLocal } from "@rsmrtk/core/session/execution/local"
-import { ToolOutputStore } from "@rsmrtk/core/tool-output-store"
+import { Database } from "@nami/core/database/database"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { httpClient } from "@nami/core/effect/app-node-platform"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { EventV2 } from "@nami/core/event"
+import { Credential } from "@nami/core/credential"
+import { PermissionSaved } from "@nami/core/permission/saved"
+import { PtyTicket } from "@nami/core/pty/ticket"
+import { SessionV2 } from "@nami/core/session"
+import { SessionExecution } from "@nami/core/session/execution"
+import { LocationServiceMap } from "@nami/core/location-service-map"
+import { SessionExecutionLocal } from "@nami/core/session/execution/local"
+import { ToolOutputStore } from "@nami/core/tool-output-store"
 import { HttpRouter, HttpServer } from "effect/unstable/http"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Layer, Option } from "effect"
@@ -39,13 +39,13 @@ const applicationServices = LayerNode.group([
 export function createRoutes(password?: string) {
   return makeRoutes(
     password
-      ? ServerAuth.Config.configLayer({ username: "rsmrtk", password: Option.some(password) })
+      ? ServerAuth.Config.configLayer({ username: "nami", password: Option.some(password) })
       : ServerAuth.Config.layer,
   )
 }
 
 export function createEmbeddedRoutes() {
-  return makeRoutes(ServerAuth.Config.configLayer({ username: "rsmrtk", password: Option.none() }))
+  return makeRoutes(ServerAuth.Config.configLayer({ username: "nami", password: Option.none() }))
 }
 
 function makeRoutes<AuthError, AuthServices>(auth: Layer.Layer<ServerAuth.Config, AuthError, AuthServices>) {

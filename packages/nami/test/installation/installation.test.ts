@@ -1,13 +1,13 @@
 import { describe, expect } from "bun:test"
-import { makeGlobalNode } from "@rsmrtk/core/effect/app-node"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
+import { makeGlobalNode } from "@nami/core/effect/app-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { httpClient } from "@nami/core/effect/app-node-platform"
 import { Effect, Layer, Stream } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/unstable/http"
 import { ChildProcess, ChildProcessSpawner } from "effect/unstable/process"
 import { Installation } from "../../src/installation"
-import { InstallationChannel } from "@rsmrtk/core/installation/version"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { InstallationChannel } from "@nami/core/installation/version"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { testEffect } from "../lib/effect"
 
 const encoder = new TextEncoder()
@@ -149,8 +149,8 @@ describe("installation", () => {
         () => jsonResponse({ versions: { stable: "2.0.0" } }),
         (cmd, args) => {
           // getBrewFormula: return core formula (no tap)
-          if (cmd === "brew" && args.includes("--formula") && args.includes("anomalyco/tap/rsmrtk")) return ""
-          if (cmd === "brew" && args.includes("--formula") && args.includes("rsmrtk")) return "rsmrtk"
+          if (cmd === "brew" && args.includes("--formula") && args.includes("anomalyco/tap/nami")) return ""
+          if (cmd === "brew" && args.includes("--formula") && args.includes("nami")) return "nami"
           return ""
         },
       ),
@@ -168,7 +168,7 @@ describe("installation", () => {
       testLayer(
         () => jsonResponse({}), // HTTP not used for tap formula
         (cmd, args) => {
-          if (cmd === "brew" && args.includes("anomalyco/tap/rsmrtk") && args.includes("--formula")) return "rsmrtk"
+          if (cmd === "brew" && args.includes("anomalyco/tap/nami") && args.includes("--formula")) return "nami"
           if (cmd === "brew" && args.includes("--json=v2")) return brewInfoJson
           return ""
         },

@@ -17,11 +17,11 @@ import {
   type SetSessionModeRequest,
 } from "@agentclientprotocol/sdk"
 import { Effect } from "effect"
-import type { RsmrtkClient } from "@rsmrtk/sdk/v2"
+import type { NamiClient } from "@nami/sdk/v2"
 import * as ACPError from "./error"
 import * as ACPService from "./service"
 
-export function init({ sdk: _sdk }: { sdk: RsmrtkClient }) {
+export function init({ sdk: _sdk }: { sdk: NamiClient }) {
   return {
     create: (connection: AgentSideConnection) => {
       return new Agent(ACPService.make({ sdk: _sdk, connection }))

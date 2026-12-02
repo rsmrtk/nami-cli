@@ -1,7 +1,7 @@
-import { Event } from "@rsmrtk/schema/event"
-import { EventManifest } from "@rsmrtk/schema/event-manifest"
-import { Location } from "@rsmrtk/schema/location"
-import type { Definition } from "@rsmrtk/schema/event"
+import { Event } from "@nami/schema/event"
+import { EventManifest } from "@nami/schema/event-manifest"
+import { Location } from "@nami/schema/location"
+import type { Definition } from "@nami/schema/event"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/unstable/httpapi"
 
@@ -51,6 +51,6 @@ export const makeEventGroup = <const Definitions extends ReadonlyArray<Definitio
 
 const event = make(EventManifest.ServerDefinitions)
 export const EventGroup = event.group
-export const RsmrtkEvent = event.schema
-export type RsmrtkEvent = typeof RsmrtkEvent.Type
-export type RsmrtkEventEncoded = typeof RsmrtkEvent.Encoded
+export const NamiEvent = event.schema
+export type NamiEvent = typeof NamiEvent.Type
+export type NamiEventEncoded = typeof NamiEvent.Encoded

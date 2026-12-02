@@ -1,9 +1,9 @@
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"
-import { CommandV2 } from "@rsmrtk/core/command"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { CommandV2 } from "@nami/core/command"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { ModelV2 } from "@nami/core/model"
+import { ProviderV2 } from "@nami/core/provider"
 import { testEffect } from "./lib/effect"
 
 const it = testEffect(AppNodeBuilder.build(CommandV2.node))

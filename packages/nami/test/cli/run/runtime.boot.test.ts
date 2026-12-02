@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, mock, spyOn, test } from "bun:test"
-import { RsmrtkClient, type Provider } from "@rsmrtk/sdk/v2"
-import type { Resolved } from "@rsmrtk/tui/config"
+import { NamiClient, type Provider } from "@nami/sdk/v2"
+import type { Resolved } from "@nami/tui/config"
 import { TuiConfig } from "@/config/tui"
 import { resolveDiffStyle, resolveModelInfo, resolveRunTuiConfig } from "@/cli/cmd/run/runtime.boot"
 import { createTuiResolvedConfig } from "../../fixture/tui-runtime"
@@ -161,7 +161,7 @@ describe("run runtime boot", () => {
   })
 
   test("prefers configured providers for model selector data", async () => {
-    const sdk = new RsmrtkClient()
+    const sdk = new NamiClient()
     const data: {
       all: Provider[]
       default: Record<string, string>
@@ -203,7 +203,7 @@ describe("run runtime boot", () => {
       Promise.resolve({
         data,
         error: undefined,
-        request: new Request("https://rsmrtk.test"),
+        request: new Request("https://nami.test"),
         response: new Response(),
       }),
     )
@@ -211,7 +211,7 @@ describe("run runtime boot", () => {
       Promise.resolve({
         data: configured,
         error: undefined,
-        request: new Request("https://rsmrtk.test"),
+        request: new Request("https://nami.test"),
         response: new Response(),
       }),
     )
@@ -227,7 +227,7 @@ describe("run runtime boot", () => {
   })
 
   test("falls back to provider list when configured providers are unavailable", async () => {
-    const sdk = new RsmrtkClient()
+    const sdk = new NamiClient()
     const data: {
       all: Provider[]
       default: Record<string, string>
@@ -266,7 +266,7 @@ describe("run runtime boot", () => {
       Promise.resolve({
         data,
         error: undefined,
-        request: new Request("https://rsmrtk.test"),
+        request: new Request("https://nami.test"),
         response: new Response(),
       }),
     )

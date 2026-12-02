@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flag } from "@nami/core/flag/flag"
 import { withTimeout } from "../../src/util/timeout"
 import { resetDatabase } from "../fixture/db"
 import { disposeAllInstances } from "../fixture/fixture"
@@ -26,22 +26,22 @@ void mock.module("bonjour-service", () => ({
 const { Server } = await import("../../src/server/server")
 
 const original = {
-  RSMRTK_SERVER_PASSWORD: Flag.RSMRTK_SERVER_PASSWORD,
-  RSMRTK_SERVER_USERNAME: Flag.RSMRTK_SERVER_USERNAME,
+  NAMI_SERVER_PASSWORD: Flag.NAMI_SERVER_PASSWORD,
+  NAMI_SERVER_USERNAME: Flag.NAMI_SERVER_USERNAME,
 }
 
 afterEach(async () => {
   events.length = 0
-  Flag.RSMRTK_SERVER_PASSWORD = original.RSMRTK_SERVER_PASSWORD
-  Flag.RSMRTK_SERVER_USERNAME = original.RSMRTK_SERVER_USERNAME
+  Flag.NAMI_SERVER_PASSWORD = original.NAMI_SERVER_PASSWORD
+  Flag.NAMI_SERVER_USERNAME = original.NAMI_SERVER_USERNAME
   await disposeAllInstances()
   await resetDatabase()
 })
 
 describe("HttpApi Server.listen mDNS", () => {
   test("skips publish for loopback hostnames", async () => {
-    Flag.RSMRTK_SERVER_PASSWORD = "mdns-secret"
-    Flag.RSMRTK_SERVER_USERNAME = "rsmrtk"
+    Flag.NAMI_SERVER_PASSWORD = "mdns-secret"
+    Flag.NAMI_SERVER_USERNAME = "nami"
     const listener = await Server.listen({ hostname: "127.0.0.1", port: 0, mdns: true })
     try {
       expect(events.filter((e) => e.kind === "publish")).toEqual([])
@@ -52,14 +52,14 @@ describe("HttpApi Server.listen mDNS", () => {
   })
 
   test("publishes for non-loopback hostnames and unpublishes on stop", async () => {
-    Flag.RSMRTK_SERVER_PASSWORD = "mdns-secret"
-    Flag.RSMRTK_SERVER_USERNAME = "rsmrtk"
+    Flag.NAMI_SERVER_PASSWORD = "mdns-secret"
+    Flag.NAMI_SERVER_USERNAME = "nami"
     const listener = await Server.listen({ hostname: "0.0.0.0", port: 0, mdns: true })
     try {
       const published = events.filter((e) => e.kind === "publish")
       expect(published.length).toBe(1)
       expect(published[0]!.port).toBe(listener.port)
-      expect(published[0]!.name).toBe(`rsmrtk-${listener.port}`)
+      expect(published[0]!.name).toBe(`nami-${listener.port}`)
     } finally {
       await withTimeout(listener.stop(true), 10_000, "timed out stopping mdns listener")
     }
@@ -68,8 +68,8 @@ describe("HttpApi Server.listen mDNS", () => {
   })
 
   test("scope finalizer unpublishes even if stop() is not called for force-close", async () => {
-    Flag.RSMRTK_SERVER_PASSWORD = "mdns-secret"
-    Flag.RSMRTK_SERVER_USERNAME = "rsmrtk"
+    Flag.NAMI_SERVER_PASSWORD = "mdns-secret"
+    Flag.NAMI_SERVER_USERNAME = "nami"
     const listener = await Server.listen({ hostname: "0.0.0.0", port: 0, mdns: true })
     expect(events.filter((e) => e.kind === "publish").length).toBe(1)
     // Plain (graceful) stop without close=true should still unpublish.

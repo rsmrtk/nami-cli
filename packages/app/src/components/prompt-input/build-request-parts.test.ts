@@ -40,8 +40,8 @@ describe("buildRequestParts", () => {
         (part) =>
           part.type === "text" &&
           part.synthetic &&
-          part.metadata?.rsmrtkComment &&
-          (part.metadata.rsmrtkComment as { comment?: string }).comment === "check this",
+          part.metadata?.namiComment &&
+          (part.metadata.namiComment as { comment?: string }).comment === "check this",
       ),
     ).toBe(true)
 
@@ -83,8 +83,8 @@ describe("buildRequestParts", () => {
         {
           type: "image",
           id: "img_external",
-          filename: "rsmrtk.global.dat",
-          sourcePath: "C:\\Users\\Luke\\AppData\\Roaming\\ai.rsmrtk.desktop.beta\\rsmrtk.global.dat",
+          filename: "nami.global.dat",
+          sourcePath: "C:\\Users\\Luke\\AppData\\Roaming\\ai.nami.desktop.beta\\nami.global.dat",
           mime: "text/plain",
           dataUrl: "data:text/plain;base64,AAA",
         },
@@ -92,11 +92,11 @@ describe("buildRequestParts", () => {
       text: "inspect this",
       messageID: "msg_external",
       sessionID: "ses_external",
-      sessionDirectory: "C:\\Repos\\sst\\rsmrtk",
+      sessionDirectory: "C:\\Repos\\sst\\nami",
     })
 
     expect(result.requestParts.find((part) => part.type === "file")?.filename).toBe(
-      "C:\\Users\\Luke\\AppData\\Roaming\\ai.rsmrtk.desktop.beta\\rsmrtk.global.dat",
+      "C:\\Users\\Luke\\AppData\\Roaming\\ai.nami.desktop.beta\\nami.global.dat",
     )
   })
 
@@ -268,7 +268,7 @@ describe("buildRequestParts", () => {
       text: "@README.md",
       messageID: "msg_mac_1",
       sessionID: "ses_mac_1",
-      sessionDirectory: "/Users/kelvin/Projects/rsmrtk",
+      sessionDirectory: "/Users/kelvin/Projects/nami",
     })
 
     const filePart = result.requestParts.find((part) => part.type === "file")
@@ -277,7 +277,7 @@ describe("buildRequestParts", () => {
       // URL should be parseable
       expect(() => new URL(filePart.url)).not.toThrow()
       // Should be a normal Unix path
-      expect(filePart.url).toBe("file:///Users/kelvin/Projects/rsmrtk/README.md")
+      expect(filePart.url).toBe("file:///Users/kelvin/Projects/nami/README.md")
     }
   })
 

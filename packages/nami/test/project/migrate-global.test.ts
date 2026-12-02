@@ -1,16 +1,16 @@
 import { describe, expect } from "bun:test"
 import { Project } from "@/project/project"
-import { Database } from "@rsmrtk/core/database/database"
+import { Database } from "@nami/core/database/database"
 import { eq } from "drizzle-orm"
-import { SessionTable } from "@rsmrtk/core/session/sql"
-import { ProjectTable } from "@rsmrtk/core/project/sql"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { ProjectV2 } from "@rsmrtk/core/project"
+import { SessionTable } from "@nami/core/session/sql"
+import { ProjectTable } from "@nami/core/project/sql"
+import { AbsolutePath } from "@nami/core/schema"
+import { ProjectV2 } from "@nami/core/project"
 import { SessionID } from "../../src/session/schema"
 import { $ } from "bun"
 import { tmpdirScoped } from "../fixture/fixture"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { Effect } from "effect"
 import { testEffect } from "../lib/effect"
 
@@ -65,7 +65,7 @@ describe("migrateFromGlobal", () => {
       const tmp = yield* tmpdirScoped()
       yield* Effect.promise(() => $`git init`.cwd(tmp).quiet())
       yield* Effect.promise(() => $`git config user.name "Test"`.cwd(tmp).quiet())
-      yield* Effect.promise(() => $`git config user.email "test@rsmrtk.test"`.cwd(tmp).quiet())
+      yield* Effect.promise(() => $`git config user.email "test@nami.test"`.cwd(tmp).quiet())
       yield* Effect.promise(() => $`git config commit.gpgsign false`.cwd(tmp).quiet())
       const projects = yield* Project.Service
       const { project: pre } = yield* projects.fromDirectory(tmp)

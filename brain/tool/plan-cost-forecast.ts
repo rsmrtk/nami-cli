@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { CloudError, runCli } from "./_shared/cloud"
 import { detectRegion, forecast, LOCATION, regionKnown, render, type PriceFn } from "./_shared/plan-cost"
 

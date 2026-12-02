@@ -1,5 +1,5 @@
-import { Agent } from "@rsmrtk/schema/agent"
-import { Location } from "@rsmrtk/schema/location"
+import { Agent } from "@nami/schema/agent"
+import { Location } from "@nami/schema/location"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
 import { LocationQuery, locationQueryOpenApi } from "./location"

@@ -37,4 +37,4 @@ export function breadcrumbList(items: { name: string; url: string }[]) {
   }
 }
 
-export const namiOrganization = { "@type": "Organization", name: "Rsmrtk", url: "https://nami.ai" }
+export const namiOrganization = { "@type": "Organization", name: "Nami", url: "https://nami.ai" }

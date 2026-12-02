@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
-import { BackgroundJob } from "@rsmrtk/core/background-job"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { BackgroundJob } from "@nami/core/background-job"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Deferred, Effect, Exit, Scope } from "effect"
 import { it } from "./lib/effect"
 

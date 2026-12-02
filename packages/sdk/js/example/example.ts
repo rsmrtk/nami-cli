@@ -1,8 +1,8 @@
-import { createRsmrtkClient, createRsmrtkServer } from "@rsmrtk/sdk"
+import { createNamiClient, createNamiServer } from "@nami/sdk"
 import { pathToFileURL } from "bun"
 
-const server = await createRsmrtkServer()
-const client = createRsmrtkClient({ baseUrl: server.url })
+const server = await createNamiServer()
+const client = createNamiClient({ baseUrl: server.url })
 
 const input = await Array.fromAsync(new Bun.Glob("packages/core/*.ts").scan())
 

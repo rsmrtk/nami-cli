@@ -17,10 +17,10 @@ export function TestTuiContexts(
   return (
     <TuiPathsProvider
       value={{
-        cwd: props.cwd ?? props.directory ?? "/tmp/rsmrtk/packages/tui",
-        home: "/tmp/rsmrtk/home",
-        state: "/tmp/rsmrtk/state",
-        worktree: "/tmp/rsmrtk",
+        cwd: props.cwd ?? props.directory ?? "/tmp/nami/packages/tui",
+        home: "/tmp/nami/home",
+        state: "/tmp/nami/state",
+        worktree: "/tmp/nami",
         ...props.paths,
       }}
     >

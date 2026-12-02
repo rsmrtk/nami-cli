@@ -1,2 +1,2 @@
-export * from "@rsmrtk/tui/util/locale"
-export { Locale } from "@rsmrtk/tui/util/locale"
+export * from "@nami/tui/util/locale"
+export { Locale } from "@nami/tui/util/locale"

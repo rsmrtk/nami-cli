@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@rsmrtk/sdk",
+  "name": "@nami/sdk",
   "version": "1.18.34",
   "type": "module",
   "license": "MIT",

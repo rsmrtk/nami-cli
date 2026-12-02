@@ -1,10 +1,10 @@
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { Dialog } from "@rsmrtk/ui/dialog"
-import { List, type ListRef } from "@rsmrtk/ui/list"
-import { ProviderIcon } from "@rsmrtk/ui/provider-icon"
-import { Tag } from "@rsmrtk/ui/tag"
-import { Tooltip } from "@rsmrtk/ui/tooltip"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
+import { Dialog } from "@nami/ui/dialog"
+import { List, type ListRef } from "@nami/ui/list"
+import { ProviderIcon } from "@nami/ui/provider-icon"
+import { Tag } from "@nami/ui/tag"
+import { Tooltip } from "@nami/ui/tooltip"
 import { type Component, Show } from "solid-js"
 import { useLocal } from "@/context/local"
 import { popularProviders, useProviders } from "@/hooks/use-providers"
@@ -61,7 +61,7 @@ export const DialogSelectModelUnpaid: Component<{ model?: ModelState }> = (props
                 <ModelTooltip
                   model={item}
                   latest={item.latest}
-                  free={item.provider.id === "rsmrtk" && (!item.cost || item.cost.input === 0)}
+                  free={item.provider.id === "nami" && (!item.cost || item.cost.input === 0)}
                 />
               }
             >
@@ -110,16 +110,16 @@ export const DialogSelectModelUnpaid: Component<{ model?: ModelState }> = (props
                   <div class="w-full flex items-center gap-x-3">
                     <ProviderIcon data-slot="list-item-extra-icon" id={i.id} />
                     <span>{i.name}</span>
-                    <Show when={i.id === "rsmrtk"}>
-                      <div class="text-14-regular text-text-weak">{language.t("dialog.provider.rsmrtk.tagline")}</div>
+                    <Show when={i.id === "nami"}>
+                      <div class="text-14-regular text-text-weak">{language.t("dialog.provider.nami.tagline")}</div>
                     </Show>
-                    <Show when={i.id === "rsmrtk"}>
+                    <Show when={i.id === "nami"}>
                       <Tag>{language.t("dialog.provider.tag.recommended")}</Tag>
                     </Show>
-                    <Show when={i.id === "rsmrtk-go"}>
+                    <Show when={i.id === "nami-go"}>
                       <>
                         <div class="text-14-regular text-text-weak">
-                          {language.t("dialog.provider.rsmrtkGo.tagline")}
+                          {language.t("dialog.provider.namiGo.tagline")}
                         </div>
                         <Tag>{language.t("dialog.provider.tag.recommended")}</Tag>
                       </>

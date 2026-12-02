@@ -5,7 +5,7 @@
 //
 // NAKI_* names are kept exactly as naki-cli used them: this is naki's own
 // domain config (which Prometheus/Loki/Kubecost to talk to), unrelated to
-// box/rsmrtk's own branding, so reusing the name means zero reconfiguration
+// box/nami's own branding, so reusing the name means zero reconfiguration
 // for anyone moving from naki-cli to box.
 export const settings = {
   get prometheusUrl(): string {

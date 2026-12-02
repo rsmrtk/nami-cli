@@ -8,10 +8,10 @@ import {
   type LineCommentShape,
   type LineCommentStateProps,
 } from "../../components/line-comment-annotations"
-import { useI18n } from "@rsmrtk/ui/context/i18n"
+import { useI18n } from "@nami/ui/context/i18n"
 import { cloneSelectedLineRange, formatSelectedLineLabel } from "../../pierre/selection-bridge"
-import { LineCommentEditorV2, LineCommentV2 } from "@rsmrtk/ui/v2/line-comment-v2"
-import type { LineCommentEditorV2Mention } from "@rsmrtk/ui/v2/line-comment-v2"
+import { LineCommentEditorV2, LineCommentV2 } from "@nami/ui/v2/line-comment-v2"
+import type { LineCommentEditorV2Mention } from "@nami/ui/v2/line-comment-v2"
 
 type LineCommentControllerV2Props<T extends LineCommentShape> = {
   comments: Accessor<T[]>

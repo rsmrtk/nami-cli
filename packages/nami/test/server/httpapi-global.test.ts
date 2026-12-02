@@ -6,7 +6,7 @@ import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Auth } from "../../src/auth"
 import { Config } from "../../src/config/config"
 import { Installation } from "../../src/installation"
-import { MoveSession } from "@rsmrtk/core/control-plane/move-session"
+import { MoveSession } from "@nami/core/control-plane/move-session"
 import { ServerAuth } from "../../src/server/auth"
 import { RootHttpApi } from "../../src/server/routes/instance/httpapi/api"
 import { GlobalPaths } from "../../src/server/routes/instance/httpapi/groups/global"
@@ -38,7 +38,7 @@ const apiLayer = HttpRouter.serve(
       upgrade: () => Effect.void,
     }),
   ),
-  Layer.provide(ServerAuth.Config.configLayer({ password: Option.none(), username: "rsmrtk" })),
+  Layer.provide(ServerAuth.Config.configLayer({ password: Option.none(), username: "nami" })),
 )
 const it = testEffect(apiLayer)
 

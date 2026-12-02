@@ -1,22 +1,22 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { path } from "@rsmrtk/core/effect/app-node-platform"
-import { Global } from "@rsmrtk/core/global"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { path } from "@nami/core/effect/app-node-platform"
+import { Global } from "@nami/core/global"
 import { InstanceStore } from "@/project/instance-store"
 import { Project } from "@/project/project"
-import { Database } from "@rsmrtk/core/database/database"
+import { Database } from "@nami/core/database/database"
 import { eq } from "drizzle-orm"
-import { ProjectTable } from "@rsmrtk/core/project/sql"
-import type { ProjectV2 } from "@rsmrtk/core/project"
-import { Slug } from "@rsmrtk/core/util/slug"
+import { ProjectTable } from "@nami/core/project/sql"
+import type { ProjectV2 } from "@nami/core/project"
+import { Slug } from "@nami/core/util/slug"
 import { errorMessage } from "../util/error"
 import { GlobalBus } from "@/bus/global"
 import { Git } from "@/git"
 import { Effect, Layer, Path, Schema, Scope, Context } from "effect"
 import { ChildProcess } from "effect/unstable/process"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { AppProcess } from "@rsmrtk/core/process"
+import { FSUtil } from "@nami/core/fs-util"
+import { AppProcess } from "@nami/core/process"
 import { InstanceState } from "@/effect/instance-state"
-import { WorktreeEvent } from "@rsmrtk/schema/worktree-event"
+import { WorktreeEvent } from "@nami/schema/worktree-event"
 
 export const Event = WorktreeEvent
 
@@ -125,7 +125,7 @@ export interface Interface {
   readonly reset: (input: ResetInput) => Effect.Effect<boolean, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Worktree") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Worktree") {}
 
 type GitResult = { code: number; text: string; stderr: string }
 
@@ -180,7 +180,7 @@ const layer: Layer.Layer<
       const ctx = yield* InstanceState.context
       for (const attempt of Array.from({ length: MAX_NAME_ATTEMPTS }, (_, i) => i)) {
         const name = input.name ? (attempt === 0 ? input.name : `${input.name}-${Slug.create()}`) : Slug.create()
-        const branch = input.detached ? undefined : `rsmrtk/${name}`
+        const branch = input.detached ? undefined : `nami/${name}`
         const directory = pathSvc.join(input.root, name)
 
         if (yield* fs.exists(directory).pipe(Effect.orDie)) continue

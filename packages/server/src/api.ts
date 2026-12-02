@@ -1,4 +1,4 @@
-import { makeDefaultApi } from "@rsmrtk/protocol/api"
+import { makeDefaultApi } from "@nami/protocol/api"
 import { LocationMiddleware } from "./location"
 import { SessionLocationMiddleware } from "./middleware/session-location"
 

@@ -2,7 +2,7 @@ import type { Argv } from "yargs"
 import { UI } from "../ui"
 import * as prompts from "@clack/prompts"
 import { Installation } from "../../installation"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import fs from "fs/promises"
 import path from "path"
 import os from "os"
@@ -24,7 +24,7 @@ interface RemovalTargets {
 
 export const UninstallCommand = {
   command: "uninstall",
-  describe: "uninstall rsmrtk and remove all related files",
+  describe: "uninstall nami and remove all related files",
   builder: (yargs: Argv) =>
     yargs
       .option("keep-config", {
@@ -55,7 +55,7 @@ export const UninstallCommand = {
     UI.empty()
     UI.println(UI.logo("  "))
     UI.empty()
-    prompts.intro("Uninstall Rsmrtk")
+    prompts.intro("Uninstall Nami")
 
     const method = await Installation.method()
     prompts.log.info(`Installation method: ${method}`)
@@ -133,9 +133,9 @@ async function showRemovalSummary(targets: RemovalTargets, method: Installation.
       pnpm: "pnpm uninstall -g nami-ai",
       bun: "bun remove -g nami-ai",
       yarn: "yarn global remove nami-ai",
-      brew: "brew uninstall rsmrtk",
-      choco: "choco uninstall rsmrtk",
-      scoop: "scoop uninstall rsmrtk",
+      brew: "brew uninstall nami",
+      choco: "choco uninstall nami",
+      scoop: "scoop uninstall nami",
     }
     prompts.log.info(`  ✓ Package: ${cmds[method] || method}`)
   }
@@ -184,15 +184,15 @@ async function executeUninstall(method: Installation.Method, targets: RemovalTar
       pnpm: ["pnpm", "uninstall", "-g", "nami-ai"],
       bun: ["bun", "remove", "-g", "nami-ai"],
       yarn: ["yarn", "global", "remove", "nami-ai"],
-      brew: ["brew", "uninstall", "rsmrtk"],
-      choco: ["choco", "uninstall", "rsmrtk"],
-      scoop: ["scoop", "uninstall", "rsmrtk"],
+      brew: ["brew", "uninstall", "nami"],
+      choco: ["choco", "uninstall", "nami"],
+      scoop: ["scoop", "uninstall", "nami"],
     }
 
     const cmd = cmds[method]
     if (cmd) {
       spinner.start(`Running ${cmd.join(" ")}...`)
-      const result = await Process.run(method === "choco" ? ["choco", "uninstall", "rsmrtk", "-y", "-r"] : cmd, {
+      const result = await Process.run(method === "choco" ? ["choco", "uninstall", "nami", "-y", "-r"] : cmd, {
         nothrow: true,
       })
       if (result.code !== 0) {
@@ -215,7 +215,7 @@ async function executeUninstall(method: Installation.Method, targets: RemovalTar
     prompts.log.info(`  rm "${targets.binary}"`)
 
     const binDir = path.dirname(targets.binary)
-    if (binDir.includes(".rsmrtk")) {
+    if (binDir.includes(".nami")) {
       prompts.log.info(`  rmdir "${binDir}" 2>/dev/null`)
     }
   }
@@ -229,7 +229,7 @@ async function executeUninstall(method: Installation.Method, targets: RemovalTar
   }
 
   UI.empty()
-  prompts.log.success("Thank you for using Rsmrtk!")
+  prompts.log.success("Thank you for using Nami!")
 }
 
 async function getShellConfigFile(): Promise<string | null> {
@@ -266,7 +266,7 @@ async function getShellConfigFile(): Promise<string | null> {
     if (!exists) continue
 
     const content = await Filesystem.readText(file).catch(() => "")
-    if (content.includes("# rsmrtk") || content.includes(".rsmrtk/bin")) {
+    if (content.includes("# nami") || content.includes(".nami/bin")) {
       return file
     }
   }
@@ -284,21 +284,21 @@ async function cleanShellConfig(file: string) {
   for (const line of lines) {
     const trimmed = line.trim()
 
-    if (trimmed === "# rsmrtk") {
+    if (trimmed === "# nami") {
       skip = true
       continue
     }
 
     if (skip) {
       skip = false
-      if (trimmed.includes(".rsmrtk/bin") || trimmed.includes("fish_add_path")) {
+      if (trimmed.includes(".nami/bin") || trimmed.includes("fish_add_path")) {
         continue
       }
     }
 
     if (
-      (trimmed.startsWith("export PATH=") && trimmed.includes(".rsmrtk/bin")) ||
-      (trimmed.startsWith("fish_add_path") && trimmed.includes(".rsmrtk"))
+      (trimmed.startsWith("export PATH=") && trimmed.includes(".nami/bin")) ||
+      (trimmed.startsWith("fish_add_path") && trimmed.includes(".nami"))
     ) {
       continue
     }

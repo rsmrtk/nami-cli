@@ -264,7 +264,7 @@ export async function installWslDistro(name: string, opts?: RunWslOptions) {
   )
 }
 
-export async function installWslRsmrtk(version: string, distro: string, opts?: RunWslOptions) {
+export async function installWslNami(version: string, distro: string, opts?: RunWslOptions) {
   return runInteractiveCommand(
     resolveSystem32Command("wsl.exe"),
     wslArgs(
@@ -307,11 +307,11 @@ export async function probeWslDistro(name: string, opts?: RunWslOptions): Promis
   }
 }
 
-export async function resolveWslRsmrtk(distro: string, opts?: RunWslOptions) {
+export async function resolveWslNami(distro: string, opts?: RunWslOptions) {
   return firstLine(
     (
       await runWslSh(
-        'if [ -x "$HOME/.rsmrtk/bin/rsmrtk" ]; then printf "%s\\n" "$HOME/.rsmrtk/bin/rsmrtk"; fi',
+        'if [ -x "$HOME/.nami/bin/nami" ]; then printf "%s\\n" "$HOME/.nami/bin/nami"; fi',
         distro,
         opts,
       )

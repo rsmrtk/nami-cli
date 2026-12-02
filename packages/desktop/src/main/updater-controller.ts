@@ -1,6 +1,6 @@
-import type { UpdaterState } from "@rsmrtk/app/updater"
+import type { UpdaterState } from "@nami/app/updater"
 
-export type { UpdaterState } from "@rsmrtk/app/updater"
+export type { UpdaterState } from "@nami/app/updater"
 
 export type UpdaterReadyRecord = { version: string }
 

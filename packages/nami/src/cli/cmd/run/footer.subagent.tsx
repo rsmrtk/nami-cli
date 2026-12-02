@@ -1,14 +1,14 @@
 /** @jsxImportSource @opentui/solid */
 import type { ScrollBoxRenderable } from "@opentui/core"
 import { useKeyboard } from "@opentui/solid"
-import { registerRsmrtkSpinner } from "@rsmrtk/tui/component/register-spinner"
+import { registerNamiSpinner } from "@nami/tui/component/register-spinner"
 import { Show, createMemo, indexArray } from "solid-js"
-import { SPINNER_FRAMES } from "@rsmrtk/tui/component/spinner"
+import { SPINNER_FRAMES } from "@nami/tui/component/spinner"
 import { RunEntryContent, separatorRows } from "./scrollback.writer"
 import type { FooterSubagentDetail, FooterSubagentTab, RunDiffStyle } from "./types"
 import type { RunFooterTheme, RunTheme } from "./theme"
 
-registerRsmrtkSpinner()
+registerNamiSpinner()
 
 export const SUBAGENT_INSPECTOR_ROWS = 14
 

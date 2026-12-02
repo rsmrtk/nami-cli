@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import path from "path"
-import { Shell } from "@rsmrtk/core/shell"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { which } from "@rsmrtk/core/util/which"
+import { Shell } from "@nami/core/shell"
+import { FSUtil } from "@nami/core/fs-util"
+import { which } from "@nami/core/util/which"
 
 const withShell = async (shell: string | undefined, fn: () => void | Promise<void>) => {
   const prev = process.env.SHELL
@@ -44,8 +44,8 @@ describe("shell", () => {
     await withShell(undefined, async () => {
       const preferred = Shell.preferred()
       const acceptable = Shell.acceptable()
-      expect(Shell.preferred("rsmrtk-missing-shell")).toBe(preferred)
-      expect(Shell.acceptable("rsmrtk-missing-shell")).toBe(acceptable)
+      expect(Shell.preferred("nami-missing-shell")).toBe(preferred)
+      expect(Shell.acceptable("nami-missing-shell")).toBe(acceptable)
     })
   })
 

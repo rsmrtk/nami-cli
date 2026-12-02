@@ -1,6 +1,6 @@
-import { AgentV2 } from "@rsmrtk/core/agent"
-import { SessionMessage } from "@rsmrtk/core/session/message"
-import { ToolRegistry } from "@rsmrtk/core/tool/registry"
+import { AgentV2 } from "@nami/core/agent"
+import { SessionMessage } from "@nami/core/session/message"
+import { ToolRegistry } from "@nami/core/tool/registry"
 import { Effect } from "effect"
 
 export const toolIdentity = {

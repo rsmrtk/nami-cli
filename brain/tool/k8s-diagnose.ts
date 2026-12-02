@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { execFile } from "node:child_process"
 
 // Ported from naki-cli (naki/agent/tools/k8s_diagnose.py) — naki's own
@@ -105,7 +105,7 @@ function interpretation(text: string): string {
     ([status, meaning]) => `${status}: ${meaning}`,
   )
   if (!found.length) return ""
-  return "=== what these statuses mean ===\n" + found.map((line) => `[rsmrtk] ${line}`).join("\n")
+  return "=== what these statuses mean ===\n" + found.map((line) => `[nami] ${line}`).join("\n")
 }
 
 async function diagnosePod(name: string, namespace: string): Promise<string[]> {

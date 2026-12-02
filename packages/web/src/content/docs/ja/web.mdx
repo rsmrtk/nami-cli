@@ -20,7 +20,7 @@ nami web
 これにより、利用可能なランダムなポートを使用して `127.0.0.1` でローカルサーバーが起動され、デフォルトのブラウザで Nami が自動的に開きます。
 
 :::caution
-`RSMRTK_SERVER_PASSWORD` が設定されていない場合、サーバーは保護されません。これはローカルで使用する場合には問題ありませんが、ネットワークアクセス用に設定する必要があります。
+`NAMI_SERVER_PASSWORD` が設定されていない場合、サーバーは保護されません。これはローカルで使用する場合には問題ありませんが、ネットワークアクセス用に設定する必要があります。
 :::
 :::tip[Windows ユーザー]
 最高のエクスペリエンスを得るには、PowerShell ではなく [WSL](/docs/windows-wsl) から `nami web` を実行します。これにより、ファイルシステムへの適切なアクセスとターミナルの統合が保証されます。
@@ -81,13 +81,13 @@ nami web --cors https://example.com
 
 ### 認証
 
-アクセスを保護するには、`RSMRTK_SERVER_PASSWORD` 環境変数を使用してパスワードを設定します。
+アクセスを保護するには、`NAMI_SERVER_PASSWORD` 環境変数を使用してパスワードを設定します。
 
 ```bash
-RSMRTK_SERVER_PASSWORD=secret nami web
+NAMI_SERVER_PASSWORD=secret nami web
 ```
 
-ユーザー名のデフォルトは `nami` ですが、`RSMRTK_SERVER_USERNAME` で変更できます。
+ユーザー名のデフォルトは `nami` ですが、`NAMI_SERVER_USERNAME` で変更できます。
 
 ---
 

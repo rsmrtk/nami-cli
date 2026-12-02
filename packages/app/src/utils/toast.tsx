@@ -1,12 +1,12 @@
-import { Icon, type IconProps } from "@rsmrtk/ui/icon"
+import { Icon, type IconProps } from "@nami/ui/icon"
 import {
   Toast,
   showToast as showLegacyToast,
   toaster as legacyToaster,
   type ToastOptions,
   type ToastVariant,
-} from "@rsmrtk/ui/toast"
-import { ToastV2, showToastV2, toasterV2 } from "@rsmrtk/ui/v2/toast-v2"
+} from "@nami/ui/toast"
+import { ToastV2, showToastV2, toasterV2 } from "@nami/ui/v2/toast-v2"
 
 let v2 = false
 

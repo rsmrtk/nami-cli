@@ -1,8 +1,8 @@
 import { Schema, Struct } from "effect"
-import { ProjectV2 } from "@rsmrtk/core/project"
+import { ProjectV2 } from "@nami/core/project"
 import type { InstanceContext } from "@/project/instance-context"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
-import type { DeepMutable } from "@rsmrtk/core/schema"
+import { WorkspaceV2 } from "@nami/core/workspace"
+import type { DeepMutable } from "@nami/core/schema"
 
 export const WorkspaceInfo = Schema.Struct({
   id: WorkspaceV2.ID,

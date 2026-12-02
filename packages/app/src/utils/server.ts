@@ -1,10 +1,10 @@
-import { createRsmrtkClient } from "@rsmrtk/sdk/v2/client"
-import { Nami, type NamiClient } from "@rsmrtk/client/promise"
+import { createNamiClient } from "@nami/sdk/v2/client"
+import { Nami, type NamiClient } from "@nami/client/promise"
 import type { ServerConnection } from "@/context/server"
 import { decode64 } from "@/utils/base64"
 
 export function authTokenFromCredentials(input: { username?: string; password: string }) {
-  return btoa(`${input.username ?? "rsmrtk"}:${input.password}`)
+  return btoa(`${input.username ?? "nami"}:${input.password}`)
 }
 
 export function authFromToken(token: string | null) {
@@ -13,7 +13,7 @@ export function authFromToken(token: string | null) {
   const separator = decoded.indexOf(":")
   if (separator === -1) return
   return {
-    username: decoded.slice(0, separator) || "rsmrtk",
+    username: decoded.slice(0, separator) || "nami",
     password: decoded.slice(separator + 1),
   }
 }
@@ -21,7 +21,7 @@ export function authFromToken(token: string | null) {
 export function createSdkForServer({
   server,
   ...config
-}: Omit<NonNullable<Parameters<typeof createRsmrtkClient>[0]>, "baseUrl"> & {
+}: Omit<NonNullable<Parameters<typeof createNamiClient>[0]>, "baseUrl"> & {
   server: ServerConnection.HttpBase
 }) {
   const auth = (() => {
@@ -31,7 +31,7 @@ export function createSdkForServer({
     }
   })()
 
-  return createRsmrtkClient({
+  return createNamiClient({
     ...config,
     headers: {
       ...(config.headers instanceof Headers ? Object.fromEntries(config.headers.entries()) : config.headers),

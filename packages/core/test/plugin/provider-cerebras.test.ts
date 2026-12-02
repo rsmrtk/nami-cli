@@ -1,12 +1,12 @@
-import { AISDK } from "@rsmrtk/core/aisdk"
+import { AISDK } from "@nami/core/aisdk"
 import { describe, expect, mock } from "bun:test"
 import { Effect } from "effect"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { PluginHost } from "@rsmrtk/core/plugin/host"
-import { CerebrasPlugin } from "@rsmrtk/core/plugin/provider/cerebras"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+import { Catalog } from "@nami/core/catalog"
+import { ModelV2 } from "@nami/core/model"
+import { PluginV2 } from "@nami/core/plugin"
+import { PluginHost } from "@nami/core/plugin/host"
+import { CerebrasPlugin } from "@nami/core/plugin/provider/cerebras"
+import { ProviderV2 } from "@nami/core/provider"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "./fixture"
 
@@ -43,7 +43,7 @@ describe("CerebrasPlugin", () => {
       yield* addPlugin()
       expect((yield* catalog.provider.get(ProviderV2.ID.make("cerebras")))?.request.headers).toEqual({
         Existing: "1",
-        "X-Cerebras-3rd-Party-Integration": "rsmrtk",
+        "X-Cerebras-3rd-Party-Integration": "nami",
       })
     }),
   )

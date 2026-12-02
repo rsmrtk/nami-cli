@@ -1,6 +1,6 @@
 import { bundledLanguagesInfo } from "shiki"
-import { getFilename } from "@rsmrtk/core/util/path"
-import type { FilePart } from "@rsmrtk/sdk/v2"
+import { getFilename } from "@nami/core/util/path"
+import type { FilePart } from "@nami/sdk/v2"
 
 export function attached(part: FilePart) {
   return part.url.startsWith("data:") && !inline(part)

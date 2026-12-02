@@ -65,18 +65,18 @@ describe("ProxyUtil", () => {
       expect(result.get("content-type")).toBe("application/json")
     })
 
-    test("strips rsmrtk-specific headers", () => {
+    test("strips nami-specific headers", () => {
       const req = new Request("http://localhost", {
         headers: {
-          "x-rsmrtk-directory": "/home/user/project",
-          "x-rsmrtk-workspace": "ws_123",
+          "x-nami-directory": "/home/user/project",
+          "x-nami-workspace": "ws_123",
           "accept-encoding": "gzip",
           "x-custom": "keep",
         },
       })
       const result = ProxyUtil.headers(req)
-      expect(result.get("x-rsmrtk-directory")).toBeNull()
-      expect(result.get("x-rsmrtk-workspace")).toBeNull()
+      expect(result.get("x-nami-directory")).toBeNull()
+      expect(result.get("x-nami-workspace")).toBeNull()
       expect(result.get("accept-encoding")).toBeNull()
       expect(result.get("x-custom")).toBe("keep")
     })

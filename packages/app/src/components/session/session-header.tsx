@@ -1,13 +1,13 @@
-import { AppIcon } from "@rsmrtk/ui/app-icon"
-import { Button } from "@rsmrtk/ui/button"
-import { DropdownMenu } from "@rsmrtk/ui/dropdown-menu"
-import { Icon } from "@rsmrtk/ui/icon"
-import { IconButton } from "@rsmrtk/ui/icon-button"
-import { Keybind } from "@rsmrtk/ui/keybind"
-import { Spinner } from "@rsmrtk/ui/spinner"
+import { AppIcon } from "@nami/ui/app-icon"
+import { Button } from "@nami/ui/button"
+import { DropdownMenu } from "@nami/ui/dropdown-menu"
+import { Icon } from "@nami/ui/icon"
+import { IconButton } from "@nami/ui/icon-button"
+import { Keybind } from "@nami/ui/keybind"
+import { Spinner } from "@nami/ui/spinner"
 import { showToast } from "@/utils/toast"
-import { Tooltip, TooltipKeybind } from "@rsmrtk/ui/tooltip"
-import { getFilename } from "@rsmrtk/core/util/path"
+import { Tooltip, TooltipKeybind } from "@nami/ui/tooltip"
+import { getFilename } from "@nami/core/util/path"
 import { createEffect, createMemo, createSignal, For, onMount, Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { createMediaQuery } from "@solid-primitives/media"
@@ -27,10 +27,10 @@ import { decode64 } from "@/utils/base64"
 import { fileManagerApp } from "@/utils/file-manager"
 import { Persist, persisted } from "@/utils/persist"
 import { StatusPopover, StatusPopoverV2 } from "../status-popover"
-import { IconButtonV2 } from "@rsmrtk/ui/v2/icon-button-v2"
-import { Icon as IconV2 } from "@rsmrtk/ui/v2/icon"
-import { KeybindV2 } from "@rsmrtk/ui/v2/keybind-v2"
-import { TooltipV2 } from "@rsmrtk/ui/v2/tooltip-v2"
+import { IconButtonV2 } from "@nami/ui/v2/icon-button-v2"
+import { Icon as IconV2 } from "@nami/ui/v2/icon"
+import { KeybindV2 } from "@nami/ui/v2/keybind-v2"
+import { TooltipV2 } from "@nami/ui/v2/tooltip-v2"
 import { reviewTooltipKeybind } from "../command-tooltip-keybind"
 import { useTitlebarRightMount } from "../titlebar"
 
@@ -284,7 +284,7 @@ export function SessionHeader() {
   const [centerMount, setCenterMount] = createSignal<HTMLElement | null>(null)
   const rightMount = useTitlebarRightMount()
   onMount(() => {
-    setCenterMount(document.getElementById("rsmrtk-titlebar-center"))
+    setCenterMount(document.getElementById("nami-titlebar-center"))
   })
 
   return (

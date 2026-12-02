@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test"
 import { setTimeout as sleep } from "node:timers/promises"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
 import { Effect, Layer } from "effect"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { McpAuth } from "../../src/mcp/auth"
 
 function authFile() {

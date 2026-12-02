@@ -1,6 +1,6 @@
-import { Global } from "@rsmrtk/core/global"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Global } from "@nami/core/global"
+import { InstallationVersion } from "@nami/core/installation/version"
+import { Flag } from "@nami/core/flag/flag"
 import os from "os"
 import { Duration, Effect } from "effect"
 import { effectCmd } from "../../effect-cmd"
@@ -58,11 +58,11 @@ const InfoCommand = effectCmd({
       : undefined
     const terminal = [termProgram, process.env.TERM].filter((item): item is string => Boolean(item)).join(" / ")
 
-    console.log(`rsmrtk version: ${InstallationVersion}`)
+    console.log(`nami version: ${InstallationVersion}`)
     console.log(`os: ${os.type()} ${os.release()} ${os.arch()}`)
     console.log(`terminal: ${terminal || "unknown"}`)
     console.log("plugins:")
-    if (Flag.RSMRTK_PURE) {
+    if (Flag.NAMI_PURE) {
       console.log("external plugins disabled (--pure)")
       return
     }

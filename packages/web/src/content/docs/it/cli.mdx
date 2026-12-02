@@ -84,8 +84,8 @@ nami attach http://10.20.30.40:4096
 | <nobr><code>{"--continue"}</code></nobr> | `-c`  | Continua l'ultima sessione                                                                      |
 | <nobr><code>{"--session"}</code></nobr>  | `-s`  | ID sessione da continuare                                                                       |
 | <nobr><code>{"--fork"}</code></nobr>     |       | Crea un fork della sessione durante la continuazione (usa con `--continue` o `--session`)       |
-| <nobr><code>{"--password"}</code></nobr> | `-p`  | Password per l'autenticazione di base (predefinita: `RSMRTK_SERVER_PASSWORD`)                 |
-| <nobr><code>{"--username"}</code></nobr> | `-u`  | Nome utente per l'autenticazione di base (predefinito: `RSMRTK_SERVER_USERNAME` o `nami`) |
+| <nobr><code>{"--password"}</code></nobr> | `-p`  | Password per l'autenticazione di base (predefinita: `NAMI_SERVER_PASSWORD`)                 |
+| <nobr><code>{"--username"}</code></nobr> | `-u`  | Nome utente per l'autenticazione di base (predefinito: `NAMI_SERVER_USERNAME` o `nami`) |
 
 ---
 
@@ -352,8 +352,8 @@ nami run --attach http://localhost:4096 "Explain async/await in JavaScript"
 | <nobr><code>{"--format"}</code></nobr>   |       | Formato: default (formattato) o json (eventi JSON grezzi)                                       |
 | <nobr><code>{"--title"}</code></nobr>    |       | Titolo sessione (usa prompt troncato se non viene fornito un valore)                            |
 | <nobr><code>{"--attach"}</code></nobr>   |       | Attach a un server nami in esecuzione (es. http://localhost:4096)                           |
-| <nobr><code>{"--password"}</code></nobr> | `-p`  | Password per l'autenticazione di base (predefinita: `RSMRTK_SERVER_PASSWORD`)                 |
-| <nobr><code>{"--username"}</code></nobr> | `-u`  | Nome utente per l'autenticazione di base (predefinito: `RSMRTK_SERVER_USERNAME` o `nami`) |
+| <nobr><code>{"--password"}</code></nobr> | `-p`  | Password per l'autenticazione di base (predefinita: `NAMI_SERVER_PASSWORD`)                 |
+| <nobr><code>{"--username"}</code></nobr> | `-u`  | Nome utente per l'autenticazione di base (predefinito: `NAMI_SERVER_USERNAME` o `nami`) |
 | <nobr><code>{"--dir"}</code></nobr>      |       | Directory di esecuzione, o percorso sul server remoto durante il collegamento                   |
 | <nobr><code>{"--variant"}</code></nobr>  |       | Variante del modello (sforzo di ragionamento specifico del provider)                            |
 | <nobr><code>{"--thinking"}</code></nobr> |       | Mostra blocchi di pensiero                                                                      |
@@ -369,7 +369,7 @@ Avvia un server Nami headless per accesso via API. Vedi le [server docs](/docs/s
 nami serve
 ```
 
-Avvia un server HTTP che espone accesso API alle funzionalità di nami senza la TUI. Imposta `RSMRTK_SERVER_PASSWORD` per abilitare HTTP basic auth (username di default `nami`).
+Avvia un server HTTP che espone accesso API alle funzionalità di nami senza la TUI. Imposta `NAMI_SERVER_PASSWORD` per abilitare HTTP basic auth (username di default `nami`).
 
 #### Flag
 
@@ -465,7 +465,7 @@ Avvia un server Nami headless con interfaccia web.
 nami web
 ```
 
-Avvia un server HTTP e apre un browser per accedere a Nami tramite interfaccia web. Imposta `RSMRTK_SERVER_PASSWORD` per abilitare HTTP basic auth (username di default `nami`).
+Avvia un server HTTP e apre un browser per accedere a Nami tramite interfaccia web. Imposta `NAMI_SERVER_PASSWORD` per abilitare HTTP basic auth (username di default `nami`).
 
 #### Flag
 
@@ -564,30 +564,30 @@ Nami può essere configurato tramite variabili d'ambiente.
 
 | Variabile                             | Tipo    | Descrizione                                                 |
 | ------------------------------------- | ------- | ----------------------------------------------------------- |
-| `RSMRTK_AUTO_SHARE`                 | boolean | Condivide automaticamente le sessioni                       |
-| `RSMRTK_GIT_BASH_PATH`              | string  | Percorso all'eseguibile Git Bash su Windows                 |
-| `RSMRTK_CONFIG`                     | string  | Percorso al file di configurazione                          |
-| `RSMRTK_TUI_CONFIG`                 | string  | Percorso al file di configurazione TUI                      |
-| `RSMRTK_CONFIG_DIR`                 | string  | Percorso alla directory di configurazione                   |
-| `RSMRTK_CONFIG_CONTENT`             | string  | Contenuto JSON di config inline                             |
-| `RSMRTK_DISABLE_AUTOUPDATE`         | boolean | Disabilita i controlli automatici di aggiornamento          |
-| `RSMRTK_DISABLE_PRUNE`              | boolean | Disabilita la potatura dei dati vecchi                      |
-| `RSMRTK_DISABLE_TERMINAL_TITLE`     | boolean | Disabilita aggiornamenti automatici del titolo terminale    |
-| `RSMRTK_PERMISSION`                 | string  | Config permessi JSON inline                                 |
-| `RSMRTK_DISABLE_DEFAULT_PLUGINS`    | boolean | Disabilita i plugin di default                              |
-| `RSMRTK_DISABLE_LSP_DOWNLOAD`       | boolean | Disabilita download automatico dei server LSP               |
-| `RSMRTK_ENABLE_EXPERIMENTAL_MODELS` | boolean | Abilita modelli sperimentali                                |
-| `RSMRTK_DISABLE_AUTOCOMPACT`        | boolean | Disabilita compaction automatica del contesto               |
-| `RSMRTK_DISABLE_CLAUDE_CODE`        | boolean | Disabilita lettura da `.claude` (prompt + skill)            |
-| `RSMRTK_DISABLE_CLAUDE_CODE_PROMPT` | boolean | Disabilita lettura di `~/.claude/CLAUDE.md`                 |
-| `RSMRTK_DISABLE_CLAUDE_CODE_SKILLS` | boolean | Disabilita caricamento di `.claude/skills`                  |
-| `RSMRTK_DISABLE_MODELS_FETCH`       | boolean | Disabilita fetch dei modelli da fonti remote                |
-| `RSMRTK_FAKE_VCS`                   | string  | Provider VCS finto per scopi di test                        |
-| `RSMRTK_CLIENT`                     | string  | Identificatore client (default `cli`)                       |
-| `RSMRTK_ENABLE_EXA`                 | boolean | Abilita gli strumenti di web search Exa                     |
-| `RSMRTK_SERVER_PASSWORD`            | string  | Abilita basic auth per `serve`/`web`                        |
-| `RSMRTK_SERVER_USERNAME`            | string  | Sovrascrive lo username basic auth (default `nami`)     |
-| `RSMRTK_MODELS_URL`                 | string  | URL personalizzato per recuperare la configurazione modelli |
+| `NAMI_AUTO_SHARE`                 | boolean | Condivide automaticamente le sessioni                       |
+| `NAMI_GIT_BASH_PATH`              | string  | Percorso all'eseguibile Git Bash su Windows                 |
+| `NAMI_CONFIG`                     | string  | Percorso al file di configurazione                          |
+| `NAMI_TUI_CONFIG`                 | string  | Percorso al file di configurazione TUI                      |
+| `NAMI_CONFIG_DIR`                 | string  | Percorso alla directory di configurazione                   |
+| `NAMI_CONFIG_CONTENT`             | string  | Contenuto JSON di config inline                             |
+| `NAMI_DISABLE_AUTOUPDATE`         | boolean | Disabilita i controlli automatici di aggiornamento          |
+| `NAMI_DISABLE_PRUNE`              | boolean | Disabilita la potatura dei dati vecchi                      |
+| `NAMI_DISABLE_TERMINAL_TITLE`     | boolean | Disabilita aggiornamenti automatici del titolo terminale    |
+| `NAMI_PERMISSION`                 | string  | Config permessi JSON inline                                 |
+| `NAMI_DISABLE_DEFAULT_PLUGINS`    | boolean | Disabilita i plugin di default                              |
+| `NAMI_DISABLE_LSP_DOWNLOAD`       | boolean | Disabilita download automatico dei server LSP               |
+| `NAMI_ENABLE_EXPERIMENTAL_MODELS` | boolean | Abilita modelli sperimentali                                |
+| `NAMI_DISABLE_AUTOCOMPACT`        | boolean | Disabilita compaction automatica del contesto               |
+| `NAMI_DISABLE_CLAUDE_CODE`        | boolean | Disabilita lettura da `.claude` (prompt + skill)            |
+| `NAMI_DISABLE_CLAUDE_CODE_PROMPT` | boolean | Disabilita lettura di `~/.claude/CLAUDE.md`                 |
+| `NAMI_DISABLE_CLAUDE_CODE_SKILLS` | boolean | Disabilita caricamento di `.claude/skills`                  |
+| `NAMI_DISABLE_MODELS_FETCH`       | boolean | Disabilita fetch dei modelli da fonti remote                |
+| `NAMI_FAKE_VCS`                   | string  | Provider VCS finto per scopi di test                        |
+| `NAMI_CLIENT`                     | string  | Identificatore client (default `cli`)                       |
+| `NAMI_ENABLE_EXA`                 | boolean | Abilita gli strumenti di web search Exa                     |
+| `NAMI_SERVER_PASSWORD`            | string  | Abilita basic auth per `serve`/`web`                        |
+| `NAMI_SERVER_USERNAME`            | string  | Sovrascrive lo username basic auth (default `nami`)     |
+| `NAMI_MODELS_URL`                 | string  | URL personalizzato per recuperare la configurazione modelli |
 
 ---
 
@@ -597,21 +597,21 @@ Queste variabili d'ambiente abilitano funzionalità sperimentali che potrebbero 
 
 | Variabile                                       | Tipo    | Descrizione                                             |
 | ----------------------------------------------- | ------- | ------------------------------------------------------- |
-| `RSMRTK_EXPERIMENTAL`                         | boolean | Abilita funzionalità sperimentali sotto il flag globale |
-| `RSMRTK_EXPERIMENTAL_ICON_DISCOVERY`          | boolean | Abilita icon discovery                                  |
-| `RSMRTK_EXPERIMENTAL_DISABLE_COPY_ON_SELECT`  | boolean | Disabilita copy on select nella TUI                     |
-| `RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS` | number  | Timeout di default per comandi bash in ms               |
-| `RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX`        | number  | Massimo token di output per risposte LLM                |
-| `RSMRTK_EXPERIMENTAL_FILEWATCHER`             | boolean | Abilita file watcher per l'intera dir                   |
-| `RSMRTK_EXPERIMENTAL_OXFMT`                   | boolean | Abilita formatter oxfmt                                 |
-| `RSMRTK_EXPERIMENTAL_LSP_TOOL`                | boolean | Abilita strumento LSP sperimentale                      |
-| `RSMRTK_EXPERIMENTAL_DISABLE_FILEWATCHER`     | boolean | Disabilita file watcher                                 |
-| `RSMRTK_EXPERIMENTAL_EXA`                     | boolean | Abilita funzionalità Exa sperimentali                   |
-| `RSMRTK_EXPERIMENTAL_LSP_TY`                  | boolean | Abilita TY LSP per i file python                        |
-| `RSMRTK_EXPERIMENTAL_PLAN_MODE`               | boolean | Abilita plan mode                                       |
-| `RSMRTK_EXPERIMENTAL_BACKGROUND_SUBAGENTS`    | boolean | Abilita task subagent in background                     |
-| `RSMRTK_EXPERIMENTAL_EVENT_SYSTEM`            | boolean | Abilita sistema eventi sperimentale                     |
-| `RSMRTK_EXPERIMENTAL_NATIVE_LLM`              | boolean | Abilita percorso nativo di richiesta LLM                |
-| `RSMRTK_EXPERIMENTAL_PARALLEL`                | boolean | Abilita esecuzione parallela della ricerca web          |
-| `RSMRTK_EXPERIMENTAL_SCOUT`                   | boolean | Abilita subagent Scout                                  |
-| `RSMRTK_EXPERIMENTAL_WORKSPACES`              | boolean | Abilita supporto workspace                              |
+| `NAMI_EXPERIMENTAL`                         | boolean | Abilita funzionalità sperimentali sotto il flag globale |
+| `NAMI_EXPERIMENTAL_ICON_DISCOVERY`          | boolean | Abilita icon discovery                                  |
+| `NAMI_EXPERIMENTAL_DISABLE_COPY_ON_SELECT`  | boolean | Disabilita copy on select nella TUI                     |
+| `NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS` | number  | Timeout di default per comandi bash in ms               |
+| `NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX`        | number  | Massimo token di output per risposte LLM                |
+| `NAMI_EXPERIMENTAL_FILEWATCHER`             | boolean | Abilita file watcher per l'intera dir                   |
+| `NAMI_EXPERIMENTAL_OXFMT`                   | boolean | Abilita formatter oxfmt                                 |
+| `NAMI_EXPERIMENTAL_LSP_TOOL`                | boolean | Abilita strumento LSP sperimentale                      |
+| `NAMI_EXPERIMENTAL_DISABLE_FILEWATCHER`     | boolean | Disabilita file watcher                                 |
+| `NAMI_EXPERIMENTAL_EXA`                     | boolean | Abilita funzionalità Exa sperimentali                   |
+| `NAMI_EXPERIMENTAL_LSP_TY`                  | boolean | Abilita TY LSP per i file python                        |
+| `NAMI_EXPERIMENTAL_PLAN_MODE`               | boolean | Abilita plan mode                                       |
+| `NAMI_EXPERIMENTAL_BACKGROUND_SUBAGENTS`    | boolean | Abilita task subagent in background                     |
+| `NAMI_EXPERIMENTAL_EVENT_SYSTEM`            | boolean | Abilita sistema eventi sperimentale                     |
+| `NAMI_EXPERIMENTAL_NATIVE_LLM`              | boolean | Abilita percorso nativo di richiesta LLM                |
+| `NAMI_EXPERIMENTAL_PARALLEL`                | boolean | Abilita esecuzione parallela della ricerca web          |
+| `NAMI_EXPERIMENTAL_SCOUT`                   | boolean | Abilita subagent Scout                                  |
+| `NAMI_EXPERIMENTAL_WORKSPACES`              | boolean | Abilita supporto workspace                              |

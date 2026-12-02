@@ -1,5 +1,5 @@
-import { Session } from "@rsmrtk/schema/session"
-import { SessionMessage } from "@rsmrtk/schema/session-message"
+import { Session } from "@nami/schema/session"
+import { SessionMessage } from "@nami/schema/session-message"
 import { Schema } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
 import { InvalidCursorError, SessionNotFoundError, UnknownError } from "../errors"

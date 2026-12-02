@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 
 import { Config } from "@/config/config"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { TuiConfig } from "@rsmrtk/tui/config"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { TuiConfig } from "@nami/tui/config"
 import { Schema } from "effect"
 
 type JsonSchema = Record<string, unknown>

@@ -1,5 +1,5 @@
-import type { SnapshotFileDiff, VcsFileDiff } from "@rsmrtk/sdk/v2"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
+import type { SnapshotFileDiff, VcsFileDiff } from "@nami/sdk/v2"
+import type { FileDiffInfo } from "@nami/client/promise"
 import type { Kind } from "@/components/file-tree-v2"
 import { normalizeFileTreeV2Path } from "@/components/file-tree-v2-model"
 

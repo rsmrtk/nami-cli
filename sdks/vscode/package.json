@@ -1,7 +1,7 @@
 {
-  "name": "rsmrtk",
-  "displayName": "rsmrtk",
-  "description": "rsmrtk for VS Code",
+  "name": "nami",
+  "displayName": "nami",
+  "description": "nami for VS Code",
   "version": "1.18.34",
   "publisher": "sst-dev",
   "repository": {
@@ -25,54 +25,54 @@
   "contributes": {
     "commands": [
       {
-        "command": "rsmrtk.openTerminal",
-        "title": "Open rsmrtk",
+        "command": "nami.openTerminal",
+        "title": "Open nami",
         "icon": {
           "light": "images/button-dark.svg",
           "dark": "images/button-light.svg"
         }
       },
       {
-        "command": "rsmrtk.openNewTerminal",
-        "title": "Open rsmrtk in new tab",
+        "command": "nami.openNewTerminal",
+        "title": "Open nami in new tab",
         "icon": {
           "light": "images/button-dark.svg",
           "dark": "images/button-light.svg"
         }
       },
       {
-        "command": "rsmrtk.addFilepathToTerminal",
+        "command": "nami.addFilepathToTerminal",
         "title": "Add Filepath to Terminal"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "rsmrtk.openNewTerminal",
+          "command": "nami.openNewTerminal",
           "group": "navigation"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "rsmrtk.openTerminal",
-        "title": "Run rsmrtk",
+        "command": "nami.openTerminal",
+        "title": "Run nami",
         "key": "cmd+escape",
         "mac": "cmd+escape",
         "win": "ctrl+escape",
         "linux": "ctrl+escape"
       },
       {
-        "command": "rsmrtk.openNewTerminal",
-        "title": "Run rsmrtk",
+        "command": "nami.openNewTerminal",
+        "title": "Run nami",
         "key": "cmd+shift+escape",
         "mac": "cmd+shift+escape",
         "win": "ctrl+shift+escape",
         "linux": "ctrl+shift+escape"
       },
       {
-        "command": "rsmrtk.addFilepathToTerminal",
-        "title": "rsmrtk: Insert At-Mentioned",
+        "command": "nami.addFilepathToTerminal",
+        "title": "nami: Insert At-Mentioned",
         "key": "cmd+alt+k",
         "mac": "cmd+alt+k",
         "win": "ctrl+alt+K",

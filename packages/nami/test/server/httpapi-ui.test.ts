@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto"
 import { describe, expect } from "bun:test"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flag } from "@nami/core/flag/flag"
 import { ConfigProvider, Effect, Layer, Option } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
 import {
   HttpClient,
   HttpClientRequest,
@@ -12,7 +12,7 @@ import {
   HttpServerRequest,
   HttpServerResponse,
 } from "effect/unstable/http"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { RuntimeFlags } from "../../src/effect/runtime-flags"
 import { ServerAuth } from "../../src/server/auth"
 import { authorizationRouterMiddleware } from "../../src/server/routes/instance/httpapi/middleware/authorization"
@@ -23,18 +23,18 @@ import { testEffect } from "../lib/effect"
 const testStateLayer = Layer.effectDiscard(
   Effect.gen(function* () {
     const original = {
-      RSMRTK_SERVER_PASSWORD: Flag.RSMRTK_SERVER_PASSWORD,
-      RSMRTK_SERVER_USERNAME: Flag.RSMRTK_SERVER_USERNAME,
-      envPassword: process.env.RSMRTK_SERVER_PASSWORD,
-      envUsername: process.env.RSMRTK_SERVER_USERNAME,
+      NAMI_SERVER_PASSWORD: Flag.NAMI_SERVER_PASSWORD,
+      NAMI_SERVER_USERNAME: Flag.NAMI_SERVER_USERNAME,
+      envPassword: process.env.NAMI_SERVER_PASSWORD,
+      envUsername: process.env.NAMI_SERVER_USERNAME,
     }
 
     yield* Effect.addFinalizer(() =>
       Effect.sync(() => {
-        Flag.RSMRTK_SERVER_PASSWORD = original.RSMRTK_SERVER_PASSWORD
-        Flag.RSMRTK_SERVER_USERNAME = original.RSMRTK_SERVER_USERNAME
-        restoreEnv("RSMRTK_SERVER_PASSWORD", original.envPassword)
-        restoreEnv("RSMRTK_SERVER_USERNAME", original.envUsername)
+        Flag.NAMI_SERVER_PASSWORD = original.NAMI_SERVER_PASSWORD
+        Flag.NAMI_SERVER_USERNAME = original.NAMI_SERVER_USERNAME
+        restoreEnv("NAMI_SERVER_PASSWORD", original.envPassword)
+        restoreEnv("NAMI_SERVER_USERNAME", original.envUsername)
       }),
     )
   }),
@@ -46,7 +46,7 @@ const it = testEffect(Layer.mergeAll(testStateLayer, fsUtilLayer, RuntimeFlags.l
 function authConfigLayer(input?: { password?: string; username?: string }) {
   return ServerAuth.Config.configLayer({
     password: input?.password === undefined ? Option.none() : Option.some(input.password),
-    username: input?.username ?? "rsmrtk",
+    username: input?.username ?? "nami",
   })
 }
 
@@ -64,8 +64,8 @@ function app(input?: { password?: string; username?: string }) {
       Layer.provide(
         ConfigProvider.layer(
           ConfigProvider.fromUnknown({
-            RSMRTK_SERVER_PASSWORD: input?.password,
-            RSMRTK_SERVER_USERNAME: input?.username,
+            NAMI_SERVER_PASSWORD: input?.password,
+            NAMI_SERVER_USERNAME: input?.username,
           }),
         ),
       ),
@@ -191,7 +191,7 @@ describe("HttpApi UI fallback", () => {
       const response = yield* uiApp({
         disableEmbeddedWebUi: true,
         client: httpClient(
-          new Response("<html>rsmrtk</html>", { headers: { "content-type": "text/html" } }),
+          new Response("<html>nami</html>", { headers: { "content-type": "text/html" } }),
           (request) => {
             proxiedUrl = request.url
           },
@@ -200,7 +200,7 @@ describe("HttpApi UI fallback", () => {
 
       expect(response.status).toBe(200)
       expect(response.headers.get("content-type")).toContain("text/html")
-      expect(yield* responseText(response)).toBe("<html>rsmrtk</html>")
+      expect(yield* responseText(response)).toBe("<html>nami</html>")
       expect(proxiedUrl).toBe("https://app.nami.ai/")
     }),
   )
@@ -278,7 +278,7 @@ describe("HttpApi UI fallback", () => {
                 Effect.succeed(
                   HttpClientResponse.fromWeb(
                     request,
-                    new Response("<html>rsmrtk</html>", {
+                    new Response("<html>nami</html>", {
                       headers: {
                         "transfer-encoding": "chunked",
                         "content-type": "text/html",
@@ -295,7 +295,7 @@ describe("HttpApi UI fallback", () => {
 
       expect(response.status).toBe(200)
       expect(response.headers.get("transfer-encoding")).toBeNull()
-      expect(yield* responseText(response)).toBe("<html>rsmrtk</html>")
+      expect(yield* responseText(response)).toBe("<html>nami</html>")
     }),
   )
 
@@ -370,7 +370,7 @@ describe("HttpApi UI fallback", () => {
     Effect.gen(function* () {
       const response = yield* uiApp({
         password: "secret",
-        username: "rsmrtk",
+        username: "nami",
         disableEmbeddedWebUi: true,
       }).request("/")
 
@@ -383,13 +383,13 @@ describe("HttpApi UI fallback", () => {
     Effect.gen(function* () {
       const response = yield* uiApp({
         password: "secret",
-        username: "rsmrtk",
+        username: "nami",
         disableEmbeddedWebUi: true,
-        client: httpClient(new Response("<html>rsmrtk</html>", { headers: { "content-type": "text/html" } })),
-      }).request(`/?auth_token=${btoa("rsmrtk:secret")}`)
+        client: httpClient(new Response("<html>nami</html>", { headers: { "content-type": "text/html" } })),
+      }).request(`/?auth_token=${btoa("nami:secret")}`)
 
       expect(response.status).toBe(200)
-      expect(yield* responseText(response)).toBe("<html>rsmrtk</html>")
+      expect(yield* responseText(response)).toBe("<html>nami</html>")
     }),
   )
 
@@ -397,10 +397,10 @@ describe("HttpApi UI fallback", () => {
     Effect.gen(function* () {
       const response = yield* uiApp({
         password: "secret",
-        username: "rsmrtk",
+        username: "nami",
         disableEmbeddedWebUi: true,
       }).request("/", {
-        headers: { authorization: `Basic ${btoa("rsmrtk:secret")}` },
+        headers: { authorization: `Basic ${btoa("nami:secret")}` },
       })
 
       expect(response.status).toBe(200)
@@ -411,10 +411,10 @@ describe("HttpApi UI fallback", () => {
     Effect.gen(function* () {
       const response = yield* uiApp({
         password: "sec:ret",
-        username: "rsmrtk",
+        username: "nami",
         disableEmbeddedWebUi: true,
       }).request("/", {
-        headers: { authorization: `Basic ${btoa("rsmrtk:sec:ret")}` },
+        headers: { authorization: `Basic ${btoa("nami:sec:ret")}` },
       })
 
       expect(response.status).toBe(200)
@@ -431,7 +431,7 @@ describe("HttpApi UI fallback", () => {
       for (const path of ["/site.webmanifest", "/web-app-manifest-192x192.png", "/web-app-manifest-512x512.png"]) {
         const response = yield* uiApp({
           password: "secret",
-          username: "rsmrtk",
+          username: "nami",
           disableEmbeddedWebUi: true,
           client: httpClient(new Response("ok")),
         }).request(path)
@@ -442,7 +442,7 @@ describe("HttpApi UI fallback", () => {
 
   it.live("allows web UI preflight without auth", () =>
     Effect.gen(function* () {
-      const response = yield* app({ password: "secret", username: "rsmrtk" }).request("/", {
+      const response = yield* app({ password: "secret", username: "nami" }).request("/", {
         method: "OPTIONS",
         headers: {
           origin: "http://localhost:3000",

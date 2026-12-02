@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { execFile } from "node:child_process"
 
 // Turns on the data sources FinOps needs. Every one of these changes the

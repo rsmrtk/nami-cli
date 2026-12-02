@@ -29,8 +29,8 @@ jobs:
         id: committer
         uses: ./.github/actions/setup-git-committer
         with:
-          nami-app-id: ${{ vars.RSMRTK_APP_ID }}
-          nami-app-secret: ${{ secrets.RSMRTK_APP_SECRET }}
+          nami-app-id: ${{ vars.NAMI_APP_ID }}
+          nami-app-secret: ${{ secrets.NAMI_APP_SECRET }}
 
       - name: Compute changed English docs
         id: changes
@@ -55,8 +55,8 @@ jobs:
       - name: Sync locale docs with Nami
         if: steps.changes.outputs.has_changes == 'true'
         env:
-          RSMRTK_API_KEY: ${{ secrets.RSMRTK_API_KEY }}
-          RSMRTK_CONFIG_CONTENT: |
+          NAMI_API_KEY: ${{ secrets.NAMI_API_KEY }}
+          NAMI_CONFIG_CONTENT: |
             {
               "permission": {
                 "*": "deny",

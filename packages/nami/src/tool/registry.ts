@@ -1,6 +1,6 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
-import { Ripgrep } from "@rsmrtk/core/ripgrep"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { httpClient } from "@nami/core/effect/app-node-platform"
+import { Ripgrep } from "@nami/core/ripgrep"
 import { PlanExitTool } from "./plan"
 import { Session } from "@/session/session"
 import { QuestionTool } from "./question"
@@ -10,7 +10,7 @@ import { GlobTool } from "./glob"
 import { GrepTool } from "./grep"
 import { ReadTool } from "./read"
 import { TaskTool } from "./task"
-import { Database } from "@rsmrtk/core/database/database"
+import { Database } from "@nami/core/database/database"
 import { TodoWriteTool } from "./todo"
 import { WebFetchTool } from "./webfetch"
 import { WriteTool } from "./write"
@@ -18,7 +18,7 @@ import { InvalidTool } from "./invalid"
 import { SkillTool } from "./skill"
 import * as Tool from "./tool"
 import { Config } from "@/config/config"
-import { type ToolContext as PluginToolContext, type ToolDefinition } from "@rsmrtk/plugin"
+import { type ToolContext as PluginToolContext, type ToolDefinition } from "@nami/plugin"
 import type { JSONSchema7, JSONSchema7Definition } from "@ai-sdk/provider"
 import { Schema } from "effect"
 import z from "zod"
@@ -29,12 +29,12 @@ import { WebSearchTool } from "./websearch"
 import { LspTool } from "./lsp"
 import * as Truncate from "./truncate"
 import { ApplyPatchTool } from "./apply_patch"
-import { Glob } from "@rsmrtk/core/util/glob"
+import { Glob } from "@nami/core/util/glob"
 import path from "path"
 import { pathToFileURL } from "url"
 import { Effect, Layer, Context } from "effect"
 import { ChildProcessSpawner } from "effect/unstable/process/ChildProcessSpawner"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { Format } from "../format"
 import { InstanceState } from "@/effect/instance-state"
 import { EffectBridge } from "@/effect/bridge"
@@ -42,23 +42,23 @@ import { Question } from "../question"
 import { Todo } from "../session/todo"
 import { LSP } from "@/lsp/lsp"
 import { Instruction } from "../session/instruction"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import { Agent } from "../agent/agent"
 import { Skill } from "../skill"
 import { Permission } from "@/permission"
 import { BackgroundJob } from "@/background/job"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 import { MCP } from "@/mcp"
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
+import { PermissionV1 } from "@nami/core/v1/permission"
 import { McpCatalog } from "@/mcp/catalog"
 
 export function webSearchEnabled(providerID: ProviderV2.ID, flags = { exa: false, parallel: false }) {
   return (
     providerID === ProviderV2.ID.nami ||
-    providerID === ProviderV2.ID.make("rsmrtk-go") ||
+    providerID === ProviderV2.ID.make("nami-go") ||
     flags.exa ||
     flags.parallel
   )
@@ -86,7 +86,7 @@ export interface Interface {
   }) => Effect.Effect<Tool.Def[]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/ToolRegistry") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/ToolRegistry") {}
 
 const layer = Layer.effect(
   Service,

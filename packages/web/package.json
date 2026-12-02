@@ -1,5 +1,5 @@
 {
-  "name": "@rsmrtk/web",
+  "name": "@nami/web",
   "type": "module",
   "license": "MIT",
   "version": "1.18.34",
@@ -36,7 +36,7 @@
     "vscode-languageserver-types": "3.17.5"
   },
   "devDependencies": {
-    "rsmrtk": "workspace:*",
+    "nami": "workspace:*",
     "@types/node": "catalog:",
     "@astrojs/check": "0.9.6",
     "typescript": "catalog:"

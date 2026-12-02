@@ -3,10 +3,10 @@ import path from "path"
 import { pathToFileURL } from "url"
 import { describe, expect, test } from "bun:test"
 import { Effect, Option } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { Global } from "@rsmrtk/core/global"
-import { Npm } from "@rsmrtk/core/npm"
-import { which } from "@rsmrtk/core/util/which"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { Global } from "@nami/core/global"
+import { Npm } from "@nami/core/npm"
+import { which } from "@nami/core/util/which"
 import { tmpdir } from "./fixture/tmpdir"
 
 const win = process.platform === "win32"
@@ -25,8 +25,8 @@ const npmLayer = (cache: string) =>
 
 describe("Npm.sanitize", () => {
   test("keeps normal scoped package specs unchanged", () => {
-    expect(Npm.sanitize("@rsmrtk/acme")).toBe("@rsmrtk/acme")
-    expect(Npm.sanitize("@rsmrtk/acme@1.0.0")).toBe("@rsmrtk/acme@1.0.0")
+    expect(Npm.sanitize("@nami/acme")).toBe("@nami/acme")
+    expect(Npm.sanitize("@nami/acme@1.0.0")).toBe("@nami/acme@1.0.0")
     expect(Npm.sanitize("prettier")).toBe("prettier")
   })
 

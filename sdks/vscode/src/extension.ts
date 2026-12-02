@@ -3,15 +3,15 @@ export function deactivate() {}
 
 import * as vscode from "vscode"
 
-const TERMINAL_NAME = "rsmrtk"
+const TERMINAL_NAME = "nami"
 
 export function activate(context: vscode.ExtensionContext) {
-  const openNewTerminalDisposable = vscode.commands.registerCommand("rsmrtk.openNewTerminal", async () => {
+  const openNewTerminalDisposable = vscode.commands.registerCommand("nami.openNewTerminal", async () => {
     await openTerminal()
   })
 
-  const openTerminalDisposable = vscode.commands.registerCommand("rsmrtk.openTerminal", async () => {
-    // An rsmrtk terminal already exists => focus it
+  const openTerminalDisposable = vscode.commands.registerCommand("nami.openTerminal", async () => {
+    // An nami terminal already exists => focus it
     const existingTerminal = vscode.window.terminals.find((t) => t.name === TERMINAL_NAME)
     if (existingTerminal) {
       existingTerminal.show()
@@ -21,7 +21,7 @@ export function activate(context: vscode.ExtensionContext) {
     await openTerminal()
   })
 
-  let addFilepathDisposable = vscode.commands.registerCommand("rsmrtk.addFilepathToTerminal", async () => {
+  let addFilepathDisposable = vscode.commands.registerCommand("nami.addFilepathToTerminal", async () => {
     const fileRef = getActiveFile()
     if (!fileRef) {
       return
@@ -34,7 +34,7 @@ export function activate(context: vscode.ExtensionContext) {
 
     if (terminal.name === TERMINAL_NAME) {
       // @ts-ignore
-      const port = terminal.creationOptions.env?.["_EXTENSION_RSMRTK_PORT"]
+      const port = terminal.creationOptions.env?.["_EXTENSION_NAMI_PORT"]
       port ? await appendPrompt(parseInt(port), fileRef) : terminal.sendText(fileRef, false)
       terminal.show()
     }
@@ -56,13 +56,13 @@ export function activate(context: vscode.ExtensionContext) {
         preserveFocus: false,
       },
       env: {
-        _EXTENSION_RSMRTK_PORT: port.toString(),
-        RSMRTK_CALLER: "vscode",
+        _EXTENSION_NAMI_PORT: port.toString(),
+        NAMI_CALLER: "vscode",
       },
     })
 
     terminal.show()
-    terminal.sendText(`rsmrtk --port ${port}`)
+    terminal.sendText(`nami --port ${port}`)
 
     const fileRef = getActiveFile()
     if (!fileRef) {

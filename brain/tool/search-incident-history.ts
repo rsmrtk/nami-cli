@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import * as Incidents from "./_shared/incidents"
 
 // Ported from naki-cli (naki/agent/tools/search_incident_history.py).

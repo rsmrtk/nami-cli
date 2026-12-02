@@ -3,8 +3,8 @@ import { resolveChannel } from "./utils"
 const arg = process.argv[2]
 const channel = arg === "dev" || arg === "beta" || arg === "prod" ? arg : resolveChannel()
 
-const appId = channel === "prod" ? "ai.rsmrtk.desktop" : `ai.rsmrtk.desktop.${channel}`
-const productName = channel === "prod" ? "Rsmrtk" : `Rsmrtk ${channel.charAt(0).toUpperCase() + channel.slice(1)}`
+const appId = channel === "prod" ? "ai.nami.desktop" : `ai.nami.desktop.${channel}`
+const productName = channel === "prod" ? "Nami" : `Nami ${channel.charAt(0).toUpperCase() + channel.slice(1)}`
 const summary = `Open source AI coding agent${channel !== "prod" ? ` (${channel})` : ""}`
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -23,7 +23,7 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 
   <description>
     <p>
-      Rsmrtk is an open source agent that helps you write and run code with any AI model.
+      Nami is an open source agent that helps you write and run code with any AI model.
     </p>
   </description>
 

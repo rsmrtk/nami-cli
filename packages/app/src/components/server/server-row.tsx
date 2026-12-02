@@ -1,4 +1,4 @@
-import { Tooltip } from "@rsmrtk/ui/tooltip"
+import { Tooltip } from "@nami/ui/tooltip"
 import { createResizeObserver } from "@solid-primitives/resize-observer"
 import {
   children,

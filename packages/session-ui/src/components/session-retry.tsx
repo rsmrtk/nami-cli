@@ -1,9 +1,9 @@
 import { createEffect, createMemo, createSignal, on, onCleanup, Show } from "solid-js"
-import type { SessionStatus } from "@rsmrtk/sdk/v2/client"
-import { useI18n } from "@rsmrtk/ui/context/i18n"
-import { Card } from "@rsmrtk/ui/card"
-import { Tooltip } from "@rsmrtk/ui/tooltip"
-import { Spinner } from "@rsmrtk/ui/spinner"
+import type { SessionStatus } from "@nami/sdk/v2/client"
+import { useI18n } from "@nami/ui/context/i18n"
+import { Card } from "@nami/ui/card"
+import { Tooltip } from "@nami/ui/tooltip"
+import { Spinner } from "@nami/ui/spinner"
 
 export function SessionRetry(props: { status: SessionStatus; show?: boolean }) {
   const i18n = useI18n()

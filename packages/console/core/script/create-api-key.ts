@@ -1,4 +1,4 @@
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 import { and, Database, eq, isNull } from "../src/drizzle/index.js"
 import { Identifier } from "../src/identifier.js"
 import { AccountTable } from "../src/schema/account.sql.js"

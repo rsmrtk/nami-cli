@@ -1,6 +1,6 @@
-import type { Message, Session, Part, SnapshotFileDiff, SessionStatus, Provider } from "@rsmrtk/sdk/v2"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
-import { createSimpleContext } from "@rsmrtk/ui/context"
+import type { Message, Session, Part, SnapshotFileDiff, SessionStatus, Provider } from "@nami/sdk/v2"
+import type { FileDiffInfo } from "@nami/client/promise"
+import { createSimpleContext } from "@nami/ui/context"
 import { PreloadMultiFileDiffResult } from "@pierre/diffs/ssr"
 
 export type NormalizedProviderListResponse = {

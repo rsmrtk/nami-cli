@@ -1,6 +1,6 @@
 import type { APIEvent } from "@solidjs/start/server"
-import { AWS } from "@rsmrtk/console-core/aws.js"
-import { Resource } from "@rsmrtk/console-resource"
+import { AWS } from "@nami/console-core/aws.js"
+import { Resource } from "@nami/console-resource"
 import { i18n } from "~/i18n"
 import { localeFromRequest } from "~/lib/language"
 import { createLead } from "~/lib/salesforce"

@@ -1,7 +1,7 @@
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { Ripgrep } from "@rsmrtk/core/ripgrep"
+import { PermissionV1 } from "@nami/core/v1/permission"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { Ripgrep } from "@nami/core/ripgrep"
 import { Cause, Effect, Exit, Layer } from "effect"
 import { afterEach, describe, expect } from "bun:test"
 import path from "path"
@@ -33,7 +33,7 @@ describe("tool.skill", () => {
   it.instance("execute returns skill content block with files", () =>
     Effect.gen(function* () {
       const dir = (yield* TestInstance).directory
-      const skill = path.join(dir, ".rsmrtk", "skill", "tool-skill")
+      const skill = path.join(dir, ".nami", "skill", "tool-skill")
       yield* Effect.promise(() =>
         Bun.write(
           path.join(skill, "SKILL.md"),
@@ -50,18 +50,18 @@ Use this skill.
       )
       yield* Effect.promise(() => Bun.write(path.join(skill, "scripts", "demo.txt"), "demo"))
 
-      const home = process.env.RSMRTK_TEST_HOME
-      process.env.RSMRTK_TEST_HOME = dir
+      const home = process.env.NAMI_TEST_HOME
+      process.env.NAMI_TEST_HOME = dir
       yield* Effect.addFinalizer(() =>
         Effect.sync(() => {
-          process.env.RSMRTK_TEST_HOME = home
+          process.env.NAMI_TEST_HOME = home
         }),
       )
 
       const registry = yield* ToolRegistry.Service
       const agent = { name: "build", mode: "primary" as const, permission: [], options: {} }
       const tool = (yield* registry.tools({
-        providerID: "rsmrtk" as any,
+        providerID: "nami" as any,
         modelID: "gpt-5" as any,
         agent,
       })).find((tool) => tool.id === SkillTool.id)
@@ -96,18 +96,18 @@ Use this skill.
   it.instance("execute preserves not found message", () =>
     Effect.gen(function* () {
       const dir = (yield* TestInstance).directory
-      const home = process.env.RSMRTK_TEST_HOME
-      process.env.RSMRTK_TEST_HOME = dir
+      const home = process.env.NAMI_TEST_HOME
+      process.env.NAMI_TEST_HOME = dir
       yield* Effect.addFinalizer(() =>
         Effect.sync(() => {
-          process.env.RSMRTK_TEST_HOME = home
+          process.env.NAMI_TEST_HOME = home
         }),
       )
 
       const registry = yield* ToolRegistry.Service
       const agent = { name: "build", mode: "primary" as const, permission: [], options: {} }
       const tool = (yield* registry.tools({
-        providerID: "rsmrtk" as any,
+        providerID: "nami" as any,
         modelID: "gpt-5" as any,
         agent,
       })).find((tool) => tool.id === SkillTool.id)

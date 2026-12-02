@@ -1,7 +1,7 @@
 export * as ApplyPatchTool from "./apply-patch"
 
-import { ToolFailure } from "@rsmrtk/llm"
-import { FileDiff } from "@rsmrtk/schema/file-diff"
+import { ToolFailure } from "@nami/llm"
+import { FileDiff } from "@nami/schema/file-diff"
 import { createTwoFilesPatch, diffLines } from "diff"
 import { Effect, Layer, Schema } from "effect"
 import { makeLocationNode } from "../effect/app-node"

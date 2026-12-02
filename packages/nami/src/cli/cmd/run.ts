@@ -1,14 +1,14 @@
-import type { PermissionV1 } from "@rsmrtk/core/v1/permission"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-// CLI entry point for `rsmrtk run` and `rsmrtk --mini`.
+import type { PermissionV1 } from "@nami/core/v1/permission"
+import { FSUtil } from "@nami/core/fs-util"
+// CLI entry point for `nami run` and `nami --mini`.
 //
 // Handles three modes:
 //   1. Non-interactive (default): sends a single prompt, streams events to
 //      stdout, and exits when the session goes idle.
-//   2. Interactive local (`rsmrtk --mini`): boots the split-footer direct mode
+//   2. Interactive local (`nami --mini`): boots the split-footer direct mode
 //      with an in-process server (no external HTTP).
-//   3. Interactive attach (`rsmrtk --mini --attach`): connects to a running
-//      rsmrtk server and runs interactive mode against it.
+//   3. Interactive attach (`nami --mini --attach`): connects to a running
+//      nami server and runs interactive mode against it.
 //
 // Also supports `--command` for slash-command execution, `--format json` for
 // raw event streaming, `--continue` / `--session` for session resumption,
@@ -22,11 +22,11 @@ import { UI } from "../ui"
 import { effectCmd } from "../effect-cmd"
 import { EOL } from "os"
 import { Filesystem } from "@/util/filesystem"
-import { createRsmrtkClient, type RsmrtkClient, type ToolPart } from "@rsmrtk/sdk/v2"
+import { createNamiClient, type NamiClient, type ToolPart } from "@nami/sdk/v2"
 import { FormatError, FormatUnknownError } from "../error"
 import { INTERACTIVE_INPUT_ERROR, resolveInteractiveStdin } from "./run/runtime.stdin"
 
-type ModelInput = Parameters<RsmrtkClient["session"]["prompt"]>[0]["model"]
+type ModelInput = Parameters<NamiClient["session"]["prompt"]>[0]["model"]
 
 function pick(value: string | undefined): ModelInput | undefined {
   if (!value) return undefined
@@ -125,7 +125,7 @@ async function toolError(part: ToolPart) {
 
 export const RunCommand = effectCmd({
   command: "run [message..]",
-  describe: "run rsmrtk with a message",
+  describe: "run nami with a message",
   // --attach connects to a remote server (no local instance needed); the
   // default path runs an in-process server and needs the project instance.
   instance: (args) => !args.attach,
@@ -189,17 +189,17 @@ export const RunCommand = effectCmd({
       })
       .option("attach", {
         type: "string",
-        describe: "attach to a running rsmrtk server (e.g., http://localhost:4096)",
+        describe: "attach to a running nami server (e.g., http://localhost:4096)",
       })
       .option("password", {
         alias: ["p"],
         type: "string",
-        describe: "basic auth password (defaults to RSMRTK_SERVER_PASSWORD)",
+        describe: "basic auth password (defaults to NAMI_SERVER_PASSWORD)",
       })
       .option("username", {
         alias: ["u"],
         type: "string",
-        describe: "basic auth username (defaults to RSMRTK_SERVER_USERNAME or 'rsmrtk')",
+        describe: "basic auth username (defaults to NAMI_SERVER_USERNAME or 'nami')",
       })
       .option("dir", {
         type: "string",
@@ -347,7 +347,7 @@ export const RunCommand = effectCmd({
         ? ServerAuth.headers({ password: args.password, username: args.username })
         : undefined
       const attachSDK = (dir?: string) => {
-        return createRsmrtkClient({
+        return createNamiClient({
           baseUrl: args.attach!,
           directory: dir,
           headers: attachHeaders,
@@ -453,7 +453,7 @@ export const RunCommand = effectCmd({
         return message.slice(0, 50) + (message.length > 50 ? "..." : "")
       }
 
-      async function session(sdk: RsmrtkClient): Promise<SessionInfo | undefined> {
+      async function session(sdk: NamiClient): Promise<SessionInfo | undefined> {
         if (args.session) {
           const current = await sdk.session
             .get({
@@ -532,7 +532,7 @@ export const RunCommand = effectCmd({
         }
       }
 
-      async function share(sdk: RsmrtkClient, sessionID: string) {
+      async function share(sdk: NamiClient, sessionID: string) {
         const cfg = await sdk.config.get()
         if (!cfg.data) return
         if (cfg.data.share !== "auto" && !flags.autoShare && !args.share) return
@@ -548,7 +548,7 @@ export const RunCommand = effectCmd({
       }
 
       async function createFreshSession(
-        sdk: RsmrtkClient,
+        sdk: NamiClient,
         input: { agent: string | undefined; model: ModelInput | undefined; variant: string | undefined },
       ): Promise<SessionInfo> {
         const result = await sdk.session.create({
@@ -575,7 +575,7 @@ export const RunCommand = effectCmd({
         }
       }
 
-      async function current(sdk: RsmrtkClient): Promise<string> {
+      async function current(sdk: NamiClient): Promise<string> {
         if (!args.attach) {
           return directory ?? root
         }
@@ -618,7 +618,7 @@ export const RunCommand = effectCmd({
         return name
       }
 
-      async function attachAgent(sdk: RsmrtkClient) {
+      async function attachAgent(sdk: NamiClient) {
         if (!args.agent) return undefined
         const name = args.agent
 
@@ -658,7 +658,7 @@ export const RunCommand = effectCmd({
         return name
       }
 
-      async function pickAgent(sdk: RsmrtkClient) {
+      async function pickAgent(sdk: NamiClient) {
         if (!args.agent) return undefined
         if (args.attach) {
           return attachAgent(sdk)
@@ -667,7 +667,7 @@ export const RunCommand = effectCmd({
         return localAgent()
       }
 
-      async function execute(sdk: RsmrtkClient) {
+      async function execute(sdk: NamiClient) {
         const sess = await session(sdk)
         if (!sess?.id) {
           UI.error("Session not found")
@@ -694,7 +694,7 @@ export const RunCommand = effectCmd({
         // to stdout/UI. `client` is passed explicitly because attach mode may
         // rebind the SDK to the session's directory after the subscription is
         // created, and replies issued from inside the loop must use that client.
-        async function loop(client: RsmrtkClient, events: Awaited<ReturnType<typeof sdk.event.subscribe>>) {
+        async function loop(client: NamiClient, events: Awaited<ReturnType<typeof sdk.event.subscribe>>) {
           const toggles = new Map<string, boolean>()
           const sessions = new Set([sessionID])
           let error: string | undefined
@@ -953,8 +953,8 @@ export const RunCommand = effectCmd({
         if (auth) headers.set("Authorization", auth)
         return Server.Default().app.fetch(new Request(request, { headers }))
       }) as typeof globalThis.fetch
-      const sdk = createRsmrtkClient({
-        baseUrl: "http://rsmrtk.internal",
+      const sdk = createNamiClient({
+        baseUrl: "http://nami.internal",
         fetch: fetchFn,
         directory,
       })
@@ -982,7 +982,7 @@ type MiniCommandInput = {
 export async function runMini(input: MiniCommandInput) {
   if (!RunCommand.handler) throw new Error("Mini command handler is unavailable")
   await RunCommand.handler({
-    $0: "rsmrtk",
+    $0: "nami",
     _: ["mini"],
     message: input.prompt ? [input.prompt] : [],
     command: undefined,

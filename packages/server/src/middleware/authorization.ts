@@ -1,8 +1,8 @@
 import { ServerAuth } from "../auth"
-import { UnauthorizedError } from "@rsmrtk/protocol/errors"
-import { Authorization } from "@rsmrtk/protocol/middleware/authorization"
-export { Authorization } from "@rsmrtk/protocol/middleware/authorization"
-import { hasPtyConnectTicketURL } from "@rsmrtk/protocol/groups/pty"
+import { UnauthorizedError } from "@nami/protocol/errors"
+import { Authorization } from "@nami/protocol/middleware/authorization"
+export { Authorization } from "@nami/protocol/middleware/authorization"
+import { hasPtyConnectTicketURL } from "@nami/protocol/groups/pty"
 import { Effect, Encoding, Layer, Redacted } from "effect"
 import { HttpEffect, HttpServerRequest, HttpServerResponse } from "effect/unstable/http"
 

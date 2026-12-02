@@ -1,9 +1,9 @@
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { Tag } from "@rsmrtk/ui/v2/badge-v2"
-import { ButtonV2 } from "@rsmrtk/ui/v2/button-v2"
-import { Icon as IconV2 } from "@rsmrtk/ui/v2/icon"
-import { IconButtonV2 } from "@rsmrtk/ui/v2/icon-button-v2"
-import { MenuV2 } from "@rsmrtk/ui/v2/menu-v2"
+import { useDialog } from "@nami/ui/context/dialog"
+import { Tag } from "@nami/ui/v2/badge-v2"
+import { ButtonV2 } from "@nami/ui/v2/button-v2"
+import { Icon as IconV2 } from "@nami/ui/v2/icon"
+import { IconButtonV2 } from "@nami/ui/v2/icon-button-v2"
+import { MenuV2 } from "@nami/ui/v2/menu-v2"
 import { useMutation } from "@tanstack/solid-query"
 import fuzzysort from "fuzzysort"
 import { type Accessor, For, Show, createMemo } from "solid-js"
@@ -15,7 +15,7 @@ import { ServerConnection } from "@/context/server"
 import { showToast } from "@/utils/toast"
 import { DialogAddWslServer } from "./dialog-add-server"
 import { useWslServers } from "./context"
-import { wslRsmrtkAction, wslRuntimeRetryable } from "./settings-model"
+import { wslNamiAction, wslRuntimeRetryable } from "./settings-model"
 
 type Controller = ReturnType<typeof useServerManagementController>
 
@@ -94,9 +94,9 @@ export function WslServerSettings(props: {
       <For each={props.servers()}>
         {(item) => {
           const key = ServerConnection.Key.make(item.config.id)
-          const check = () => wsl.data?.rsmrtkChecks[item.config.distro]
-          const rsmrtkAction = () => wslRsmrtkAction(check())
-          const busy = () => wsl.data?.job?.kind === "install-rsmrtk" && wsl.data.job.distro === item.config.distro
+          const check = () => wsl.data?.namiChecks[item.config.distro]
+          const namiAction = () => wslNamiAction(check())
+          const busy = () => wsl.data?.job?.kind === "install-nami" && wsl.data.job.distro === item.config.distro
           return (
             <div class="settings-v2-servers-row">
               <div class="settings-v2-servers-lead">
@@ -117,12 +117,12 @@ export function WslServerSettings(props: {
                 <Show when={props.controller.canDefault() && props.controller.defaultKey() === key}>
                   <Tag>{language.t("dialog.server.status.default")}</Tag>
                 </Show>
-                <Show when={rsmrtkAction()}>
+                <Show when={namiAction()}>
                   {(label) => (
                     <ButtonV2
                       size="small"
                       disabled={busy() || request.isPending}
-                      onClick={() => api && request.mutate(() => api.installRsmrtk(item.config.distro))}
+                      onClick={() => api && request.mutate(() => api.installNami(item.config.distro))}
                     >
                       {busy() ? language.t("wsl.server.updating") : language.t(label())}
                     </ButtonV2>

@@ -1,5 +1,5 @@
-import { getFilename } from "@rsmrtk/core/util/path"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
+import { getFilename } from "@nami/core/util/path"
+import { useDialog } from "@nami/ui/context/dialog"
 import { useMutation } from "@tanstack/solid-query"
 import { normalizeProjectInfo } from "@/context/global-sync/utils"
 import { createMemo } from "solid-js"

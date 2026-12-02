@@ -1,4 +1,4 @@
-import type { Hooks } from "@rsmrtk/plugin"
+import type { Hooks } from "@nami/plugin"
 import { ModalModels } from "./models"
 
 export async function ModalPlugin(): Promise<Hooks> {

@@ -9,33 +9,33 @@ import { HttpServer, HttpServerRequest, HttpServerResponse } from "effect/unstab
 import { eq } from "drizzle-orm"
 import { GlobalBus, type GlobalEvent } from "@/bus/global"
 import { Project } from "@/project/project"
-import { Database } from "@rsmrtk/core/database/database"
-import { ProjectV2 } from "@rsmrtk/core/project"
-import { ProjectTable } from "@rsmrtk/core/project/sql"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { Database } from "@nami/core/database/database"
+import { ProjectV2 } from "@nami/core/project"
+import { ProjectTable } from "@nami/core/project/sql"
+import { AbsolutePath } from "@nami/core/schema"
 import { Session as SessionNs } from "@/session/session"
 import { SessionID } from "@/session/schema"
-import { SessionTable } from "@rsmrtk/core/session/sql"
-import { SessionProjector } from "@rsmrtk/core/session/projector"
-import { EventSequenceTable } from "@rsmrtk/core/event/sql"
+import { SessionTable } from "@nami/core/session/sql"
+import { SessionProjector } from "@nami/core/session/projector"
+import { EventSequenceTable } from "@nami/core/event/sql"
 import { resetDatabase } from "../fixture/db"
 import { disposeAllInstances, provideTmpdirInstance, requireInstance, TestInstance } from "../fixture/fixture"
 import { testEffect } from "../lib/effect"
 import { registerAdapter } from "../../src/control-plane/adapters"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
-import { WorkspaceTable } from "@rsmrtk/core/control-plane/workspace.sql"
+import { WorkspaceV2 } from "@nami/core/workspace"
+import { WorkspaceTable } from "@nami/core/control-plane/workspace.sql"
 import type { Target, WorkspaceAdapter, WorkspaceInfo } from "../../src/control-plane/types"
 import * as Workspace from "../../src/control-plane/workspace"
 import { InstanceStore } from "@/project/instance-store"
 import { InstanceBootstrap } from "@/project/bootstrap"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { Ripgrep } from "@rsmrtk/core/ripgrep"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { Ripgrep } from "@nami/core/ripgrep"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
 
 const originalEnv = {
-  RSMRTK_AUTH_CONTENT: process.env.RSMRTK_AUTH_CONTENT,
-  RSMRTK_EXPERIMENTAL_WORKSPACES: process.env.RSMRTK_EXPERIMENTAL_WORKSPACES,
+  NAMI_AUTH_CONTENT: process.env.NAMI_AUTH_CONTENT,
+  NAMI_EXPERIMENTAL_WORKSPACES: process.env.NAMI_EXPERIMENTAL_WORKSPACES,
   OTEL_EXPORTER_OTLP_HEADERS: process.env.OTEL_EXPORTER_OTLP_HEADERS,
   OTEL_EXPORTER_OTLP_ENDPOINT: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
   OTEL_RESOURCE_ATTRIBUTES: process.env.OTEL_RESOURCE_ATTRIBUTES,
@@ -107,7 +107,7 @@ function restoreEnv() {
 
 beforeEach(() => {
   restoreEnv()
-  process.env.RSMRTK_EXPERIMENTAL_WORKSPACES = "true"
+  process.env.NAMI_EXPERIMENTAL_WORKSPACES = "true"
 })
 
 afterEach(async () => {
@@ -122,7 +122,7 @@ async function initGitRepo(dir: string) {
   await $`git init`.cwd(dir).quiet()
   await $`git config core.fsmonitor false`.cwd(dir).quiet()
   await $`git config commit.gpgsign false`.cwd(dir).quiet()
-  await $`git config user.email "test@rsmrtk.test"`.cwd(dir).quiet()
+  await $`git config user.email "test@nami.test"`.cwd(dir).quiet()
   await $`git config user.name "Test"`.cwd(dir).quiet()
   await fs.writeFile(path.join(dir, "tracked.txt"), "base\n")
   await $`git add tracked.txt`.cwd(dir).quiet()
@@ -439,10 +439,10 @@ describe("workspace CRUD", () => {
       Effect.gen(function* () {
         const instance = yield* requireInstance
         const workspace = yield* Workspace.Service
-        process.env.RSMRTK_AUTH_CONTENT = JSON.stringify({ test: { type: "api", key: "secret" } })
+        process.env.NAMI_AUTH_CONTENT = JSON.stringify({ test: { type: "api", key: "secret" } })
         process.env.OTEL_EXPORTER_OTLP_HEADERS = "authorization=otel"
         process.env.OTEL_EXPORTER_OTLP_ENDPOINT = "https://otel.test"
-        process.env.OTEL_RESOURCE_ATTRIBUTES = "service.name=rsmrtk-test"
+        process.env.OTEL_RESOURCE_ATTRIBUTES = "service.name=nami-test"
 
         const workspaceID = WorkspaceV2.ID.ascending("wrk_create_local")
         const type = unique("create-local")
@@ -498,14 +498,14 @@ describe("workspace CRUD", () => {
           extra: { configured: true },
           projectID: instance.project.id,
         })
-        expect(JSON.parse(recorded.calls.create[0].env.RSMRTK_AUTH_CONTENT ?? "{}")).toEqual({
+        expect(JSON.parse(recorded.calls.create[0].env.NAMI_AUTH_CONTENT ?? "{}")).toEqual({
           test: { type: "api", key: "secret" },
         })
-        expect(recorded.calls.create[0].env.RSMRTK_WORKSPACE_ID).toBe(workspaceID)
-        expect(recorded.calls.create[0].env.RSMRTK_EXPERIMENTAL_WORKSPACES).toBe("true")
+        expect(recorded.calls.create[0].env.NAMI_WORKSPACE_ID).toBe(workspaceID)
+        expect(recorded.calls.create[0].env.NAMI_EXPERIMENTAL_WORKSPACES).toBe("true")
         expect(recorded.calls.create[0].env.OTEL_EXPORTER_OTLP_HEADERS).toBe("authorization=otel")
         expect(recorded.calls.create[0].env.OTEL_EXPORTER_OTLP_ENDPOINT).toBe("https://otel.test")
-        expect(recorded.calls.create[0].env.OTEL_RESOURCE_ATTRIBUTES).toBe("service.name=rsmrtk-test")
+        expect(recorded.calls.create[0].env.OTEL_RESOURCE_ATTRIBUTES).toBe("service.name=nami-test")
         expect((yield* workspace.status()).find((item) => item.workspaceID === workspaceID)?.status).toBe("connected")
 
         yield* workspace.remove(workspaceID)

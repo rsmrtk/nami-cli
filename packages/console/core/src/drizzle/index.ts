@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/planetscale-serverless"
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 export * from "drizzle-orm"
 import { Client } from "@planetscale/database"
 

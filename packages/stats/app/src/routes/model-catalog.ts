@@ -1,4 +1,4 @@
-import { statModel } from "@rsmrtk/stats-core/domain/model-normalization"
+import { statModel } from "@nami/stats-core/domain/model-normalization"
 import { query } from "@solidjs/router"
 
 export const modelCatalogSourceUrl = "https://models.nami.ai/catalog.json"

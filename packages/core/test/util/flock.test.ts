@@ -3,8 +3,8 @@ import fs from "fs/promises"
 import { spawn } from "child_process"
 import path from "path"
 import os from "os"
-import { Flock } from "@rsmrtk/core/util/flock"
-import { Hash } from "@rsmrtk/core/util/hash"
+import { Flock } from "@nami/core/util/flock"
+import { Hash } from "@nami/core/util/hash"
 
 type Msg = {
   key: string

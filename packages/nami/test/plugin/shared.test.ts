@@ -17,15 +17,15 @@ describe("parsePluginSpecifier", () => {
   })
 
   test("parses scoped npm package without version", () => {
-    expect(parsePluginSpecifier("@rsmrtk/acme")).toEqual({
-      pkg: "@rsmrtk/acme",
+    expect(parsePluginSpecifier("@nami/acme")).toEqual({
+      pkg: "@nami/acme",
       version: "latest",
     })
   })
 
   test("parses scoped npm package with version", () => {
-    expect(parsePluginSpecifier("@rsmrtk/acme@1.0.0")).toEqual({
-      pkg: "@rsmrtk/acme",
+    expect(parsePluginSpecifier("@nami/acme@1.0.0")).toEqual({
+      pkg: "@nami/acme",
       version: "1.0.0",
     })
   })
@@ -38,8 +38,8 @@ describe("parsePluginSpecifier", () => {
   })
 
   test("parses scoped package with git+https url", () => {
-    expect(parsePluginSpecifier("@rsmrtk/acme@git+https://github.com/rsmrtk/acme.git")).toEqual({
-      pkg: "@rsmrtk/acme",
+    expect(parsePluginSpecifier("@nami/acme@git+https://github.com/rsmrtk/acme.git")).toEqual({
+      pkg: "@nami/acme",
       version: "git+https://github.com/rsmrtk/acme.git",
     })
   })
@@ -52,8 +52,8 @@ describe("parsePluginSpecifier", () => {
   })
 
   test("parses scoped package with git+ssh url containing another @", () => {
-    expect(parsePluginSpecifier("@rsmrtk/acme@git+ssh://git@github.com/rsmrtk/acme.git")).toEqual({
-      pkg: "@rsmrtk/acme",
+    expect(parsePluginSpecifier("@nami/acme@git+ssh://git@github.com/rsmrtk/acme.git")).toEqual({
+      pkg: "@nami/acme",
       version: "git+ssh://git@github.com/rsmrtk/acme.git",
     })
   })
@@ -66,22 +66,22 @@ describe("parsePluginSpecifier", () => {
   })
 
   test("parses npm alias using the alias name", () => {
-    expect(parsePluginSpecifier("acme@npm:@rsmrtk/acme@1.0.0")).toEqual({
+    expect(parsePluginSpecifier("acme@npm:@nami/acme@1.0.0")).toEqual({
       pkg: "acme",
-      version: "npm:@rsmrtk/acme@1.0.0",
+      version: "npm:@nami/acme@1.0.0",
     })
   })
 
   test("parses bare npm protocol specifier using the target package", () => {
-    expect(parsePluginSpecifier("npm:@rsmrtk/acme@1.0.0")).toEqual({
-      pkg: "@rsmrtk/acme",
+    expect(parsePluginSpecifier("npm:@nami/acme@1.0.0")).toEqual({
+      pkg: "@nami/acme",
       version: "1.0.0",
     })
   })
 
   test("parses unversioned npm protocol specifier", () => {
-    expect(parsePluginSpecifier("npm:@rsmrtk/acme")).toEqual({
-      pkg: "@rsmrtk/acme",
+    expect(parsePluginSpecifier("npm:@nami/acme")).toEqual({
+      pkg: "@nami/acme",
       version: "latest",
     })
   })

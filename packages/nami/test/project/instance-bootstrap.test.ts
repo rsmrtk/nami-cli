@@ -2,8 +2,8 @@ import { afterEach, expect } from "bun:test"
 import { existsSync } from "node:fs"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { Cause, Effect, Exit, Fiber } from "effect"
 import { bootstrap as cliBootstrap } from "../../src/cli/bootstrap"
 import { InstanceBootstrap } from "../../src/project/bootstrap"
@@ -50,7 +50,7 @@ const bootstrapFixture = Effect.gen(function* () {
   )
   yield* Effect.promise(() =>
     Bun.write(
-      path.join(dir, "rsmrtk.json"),
+      path.join(dir, "nami.json"),
       JSON.stringify({
         $schema: "https://nami.ai/config.json",
         plugin: [pathToFileURL(pluginFile).href],

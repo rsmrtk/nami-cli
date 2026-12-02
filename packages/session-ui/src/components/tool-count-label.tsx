@@ -1,6 +1,6 @@
 import { createMemo } from "solid-js"
-import { AnimatedNumber } from "@rsmrtk/ui/animated-number"
-import { pluralCategory, pluralKey, useI18n, type UiI18nPluralKey } from "@rsmrtk/ui/context/i18n"
+import { AnimatedNumber } from "@nami/ui/animated-number"
+import { pluralCategory, pluralKey, useI18n, type UiI18nPluralKey } from "@nami/ui/context/i18n"
 
 function split(text: string) {
   const match = /{{\s*count\s*}}/.exec(text)

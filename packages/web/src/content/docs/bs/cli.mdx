@@ -84,8 +84,8 @@ nami attach http://10.20.30.40:4096
 | <nobr><code>{"--continue"}</code></nobr> | `-c`   | Nastavi posljednju sesiju                                                                     |
 | <nobr><code>{"--session"}</code></nobr>  | `-s`   | ID sesije za nastavak                                                                         |
 | <nobr><code>{"--fork"}</code></nobr>     |        | Forkuj sesiju prilikom nastavka (koristite sa `--continue` ili `--session`)                   |
-| <nobr><code>{"--password"}</code></nobr> | `-p`   | Lozinka za osnovnu autentifikaciju (zadano: `RSMRTK_SERVER_PASSWORD`)                       |
-| <nobr><code>{"--username"}</code></nobr> | `-u`   | Korisničko ime za osnovnu autentifikaciju (zadano: `RSMRTK_SERVER_USERNAME` ili `nami`) |
+| <nobr><code>{"--password"}</code></nobr> | `-p`   | Lozinka za osnovnu autentifikaciju (zadano: `NAMI_SERVER_PASSWORD`)                       |
+| <nobr><code>{"--username"}</code></nobr> | `-u`   | Korisničko ime za osnovnu autentifikaciju (zadano: `NAMI_SERVER_USERNAME` ili `nami`) |
 
 ---
 
@@ -349,8 +349,8 @@ nami run --attach http://localhost:4096 "Explain async/await in JavaScript"
 | <nobr><code>{"--format"}</code></nobr>   |        | Format: default (formatiran) ili json (sirovi JSON događaji)                                  |
 | <nobr><code>{"--title"}</code></nobr>    |        | Naslov sesije (koristi skraćeni prompt ako nije navedena vrijednost)                          |
 | <nobr><code>{"--attach"}</code></nobr>   |        | Priključite na pokrenuti Nami server (npr. http://localhost:4096)                         |
-| <nobr><code>{"--password"}</code></nobr> | `-p`   | Lozinka za osnovnu autentifikaciju (zadano: `RSMRTK_SERVER_PASSWORD`)                       |
-| <nobr><code>{"--username"}</code></nobr> | `-u`   | Korisničko ime za osnovnu autentifikaciju (zadano: `RSMRTK_SERVER_USERNAME` ili `nami`) |
+| <nobr><code>{"--password"}</code></nobr> | `-p`   | Lozinka za osnovnu autentifikaciju (zadano: `NAMI_SERVER_PASSWORD`)                       |
+| <nobr><code>{"--username"}</code></nobr> | `-u`   | Korisničko ime za osnovnu autentifikaciju (zadano: `NAMI_SERVER_USERNAME` ili `nami`) |
 | <nobr><code>{"--dir"}</code></nobr>      |        | Direktorij za pokretanje, ili putanja na udaljenom serveru pri spajanju                       |
 | <nobr><code>{"--variant"}</code></nobr>  |        | Varijanta modela (napor zaključivanja specifičan za provajdera)                               |
 | <nobr><code>{"--thinking"}</code></nobr> |        | Prikaži blokove razmišljanja                                                                  |
@@ -366,7 +366,7 @@ Pokrenite Nami headless server za API pristup. Pogledajte [server docs](/docs/se
 nami serve
 ```
 
-Ovo pokreće HTTP server koji pruža API pristup funkcionalnosti Nami-a bez TUI interfejsa. Postavite `RSMRTK_SERVER_PASSWORD` da omogućite HTTP osnovnu auth (korisničko ime je zadano na `nami`).
+Ovo pokreće HTTP server koji pruža API pristup funkcionalnosti Nami-a bez TUI interfejsa. Postavite `NAMI_SERVER_PASSWORD` da omogućite HTTP osnovnu auth (korisničko ime je zadano na `nami`).
 
 #### Opcije
 
@@ -462,7 +462,7 @@ Pokrenite Nami headless server sa web interfejsom.
 nami web
 ```
 
-Ovo pokreće HTTP server i otvara web pretraživač za pristup Nami-u preko web interfejsa. Postavite `RSMRTK_SERVER_PASSWORD` da omogućite HTTP osnovnu auth (korisničko ime je zadano na `nami`).
+Ovo pokreće HTTP server i otvara web pretraživač za pristup Nami-u preko web interfejsa. Postavite `NAMI_SERVER_PASSWORD` da omogućite HTTP osnovnu auth (korisničko ime je zadano na `nami`).
 
 #### Opcije
 
@@ -561,30 +561,30 @@ Nami se može konfigurirati pomoću varijabli okruženja.
 
 | Varijabla                             | Tip     | Opis                                                               |
 | ------------------------------------- | ------- | ------------------------------------------------------------------ |
-| `RSMRTK_AUTO_SHARE`                 | boolean | Automatski dijeli sesije                                           |
-| `RSMRTK_GIT_BASH_PATH`              | string  | Putanja do Git Bash izvršne datoteke na Windows-u                  |
-| `RSMRTK_CONFIG`                     | string  | Putanja do konfiguracijskog fajla                                  |
-| `RSMRTK_TUI_CONFIG`                 | string  | Putanja do TUI konfiguracijskog fajla                              |
-| `RSMRTK_CONFIG_DIR`                 | string  | Putanja do konfiguracijskog direktorija                            |
-| `RSMRTK_CONFIG_CONTENT`             | string  | Inline json konfiguracijski sadržaj                                |
-| `RSMRTK_DISABLE_AUTOUPDATE`         | boolean | Onemogući automatske provjere ažuriranja                           |
-| `RSMRTK_DISABLE_PRUNE`              | boolean | Onemogući brisanje (pruning) starih podataka                       |
-| `RSMRTK_DISABLE_TERMINAL_TITLE`     | boolean | Onemogući automatsko ažuriranje naslova terminala                  |
-| `RSMRTK_PERMISSION`                 | string  | Inline json konfiguracija dozvola                                  |
-| `RSMRTK_DISABLE_DEFAULT_PLUGINS`    | boolean | Onemogući podrazumijevane dodatke (plugins)                        |
-| `RSMRTK_DISABLE_LSP_DOWNLOAD`       | boolean | Onemogući automatsko preuzimanje LSP servera                       |
-| `RSMRTK_ENABLE_EXPERIMENTAL_MODELS` | boolean | Omogući eksperimentalne modele                                     |
-| `RSMRTK_DISABLE_AUTOCOMPACT`        | boolean | Onemogući automatsko sažimanje konteksta                           |
-| `RSMRTK_DISABLE_CLAUDE_CODE`        | boolean | Onemogući čitanje iz `.claude` (prompt + vještine)                 |
-| `RSMRTK_DISABLE_CLAUDE_CODE_PROMPT` | boolean | Onemogući čitanje `~/.claude/CLAUDE.md`                            |
-| `RSMRTK_DISABLE_CLAUDE_CODE_SKILLS` | boolean | Onemogući učitavanje `.claude/skills`                              |
-| `RSMRTK_DISABLE_MODELS_FETCH`       | boolean | Onemogući dohvaćanje modela iz udaljenih izvora                    |
-| `RSMRTK_FAKE_VCS`                   | string  | Lažni VCS provajder za potrebe testiranja                          |
-| `RSMRTK_CLIENT`                     | string  | Identifikator klijenta (zadano na `cli`)                           |
-| `RSMRTK_ENABLE_EXA`                 | boolean | Omogući Exa alate za web pretraživanje                             |
-| `RSMRTK_SERVER_PASSWORD`            | string  | Omogući osnovnu autentifikaciju za `serve`/`web`                   |
-| `RSMRTK_SERVER_USERNAME`            | string  | Poništi osnovno korisničko ime autentifikacije (zadano `nami`) |
-| `RSMRTK_MODELS_URL`                 | string  | Prilagođeni URL za dohvaćanje konfiguracije modela                 |
+| `NAMI_AUTO_SHARE`                 | boolean | Automatski dijeli sesije                                           |
+| `NAMI_GIT_BASH_PATH`              | string  | Putanja do Git Bash izvršne datoteke na Windows-u                  |
+| `NAMI_CONFIG`                     | string  | Putanja do konfiguracijskog fajla                                  |
+| `NAMI_TUI_CONFIG`                 | string  | Putanja do TUI konfiguracijskog fajla                              |
+| `NAMI_CONFIG_DIR`                 | string  | Putanja do konfiguracijskog direktorija                            |
+| `NAMI_CONFIG_CONTENT`             | string  | Inline json konfiguracijski sadržaj                                |
+| `NAMI_DISABLE_AUTOUPDATE`         | boolean | Onemogući automatske provjere ažuriranja                           |
+| `NAMI_DISABLE_PRUNE`              | boolean | Onemogući brisanje (pruning) starih podataka                       |
+| `NAMI_DISABLE_TERMINAL_TITLE`     | boolean | Onemogući automatsko ažuriranje naslova terminala                  |
+| `NAMI_PERMISSION`                 | string  | Inline json konfiguracija dozvola                                  |
+| `NAMI_DISABLE_DEFAULT_PLUGINS`    | boolean | Onemogući podrazumijevane dodatke (plugins)                        |
+| `NAMI_DISABLE_LSP_DOWNLOAD`       | boolean | Onemogući automatsko preuzimanje LSP servera                       |
+| `NAMI_ENABLE_EXPERIMENTAL_MODELS` | boolean | Omogući eksperimentalne modele                                     |
+| `NAMI_DISABLE_AUTOCOMPACT`        | boolean | Onemogući automatsko sažimanje konteksta                           |
+| `NAMI_DISABLE_CLAUDE_CODE`        | boolean | Onemogući čitanje iz `.claude` (prompt + vještine)                 |
+| `NAMI_DISABLE_CLAUDE_CODE_PROMPT` | boolean | Onemogući čitanje `~/.claude/CLAUDE.md`                            |
+| `NAMI_DISABLE_CLAUDE_CODE_SKILLS` | boolean | Onemogući učitavanje `.claude/skills`                              |
+| `NAMI_DISABLE_MODELS_FETCH`       | boolean | Onemogući dohvaćanje modela iz udaljenih izvora                    |
+| `NAMI_FAKE_VCS`                   | string  | Lažni VCS provajder za potrebe testiranja                          |
+| `NAMI_CLIENT`                     | string  | Identifikator klijenta (zadano na `cli`)                           |
+| `NAMI_ENABLE_EXA`                 | boolean | Omogući Exa alate za web pretraživanje                             |
+| `NAMI_SERVER_PASSWORD`            | string  | Omogući osnovnu autentifikaciju za `serve`/`web`                   |
+| `NAMI_SERVER_USERNAME`            | string  | Poništi osnovno korisničko ime autentifikacije (zadano `nami`) |
+| `NAMI_MODELS_URL`                 | string  | Prilagođeni URL za dohvaćanje konfiguracije modela                 |
 
 ---
 
@@ -594,21 +594,21 @@ Ove varijable okruženja omogućavaju eksperimentalne karakteristike koje se mog
 
 | Varijabla                                       | Tip     | Opis                                                    |
 | ----------------------------------------------- | ------- | ------------------------------------------------------- |
-| `RSMRTK_EXPERIMENTAL`                         | boolean | Omogući eksperimentalne funkcije pod zbirnom zastavicom |
-| `RSMRTK_EXPERIMENTAL_ICON_DISCOVERY`          | boolean | Omogući otkrivanje ikona                                |
-| `RSMRTK_EXPERIMENTAL_DISABLE_COPY_ON_SELECT`  | boolean | Onemogući kopiranje pri odabiru u TUI                   |
-| `RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS` | number  | Zadano vremensko ograničenje za bash naredbe u ms       |
-| `RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX`        | number  | Maksimalni izlazni tokeni za LLM odgovore               |
-| `RSMRTK_EXPERIMENTAL_FILEWATCHER`             | boolean | Omogući praćenje datoteka za cijeli direktorij          |
-| `RSMRTK_EXPERIMENTAL_OXFMT`                   | boolean | Omogući oxfmt formatter                                 |
-| `RSMRTK_EXPERIMENTAL_LSP_TOOL`                | boolean | Omogući eksperimentalni LSP alat                        |
-| `RSMRTK_EXPERIMENTAL_DISABLE_FILEWATCHER`     | boolean | Onemogući praćenje datoteka                             |
-| `RSMRTK_EXPERIMENTAL_EXA`                     | boolean | Omogući eksperimentalne Exa funkcije                    |
-| `RSMRTK_EXPERIMENTAL_LSP_TY`                  | boolean | Omogući TY LSP za python datoteke                       |
-| `RSMRTK_EXPERIMENTAL_PLAN_MODE`               | boolean | Omogući Plan mod                                        |
-| `RSMRTK_EXPERIMENTAL_BACKGROUND_SUBAGENTS`    | boolean | Omogući pozadinske zadatke subagenata                   |
-| `RSMRTK_EXPERIMENTAL_EVENT_SYSTEM`            | boolean | Omogući eksperimentalni sistem događaja                 |
-| `RSMRTK_EXPERIMENTAL_NATIVE_LLM`              | boolean | Omogući nativnu putanju LLM zahtjeva                    |
-| `RSMRTK_EXPERIMENTAL_PARALLEL`                | boolean | Omogući paralelno izvršavanje web pretrage              |
-| `RSMRTK_EXPERIMENTAL_SCOUT`                   | boolean | Omogući Scout subagenta                                 |
-| `RSMRTK_EXPERIMENTAL_WORKSPACES`              | boolean | Omogući podršku za radne prostore                       |
+| `NAMI_EXPERIMENTAL`                         | boolean | Omogući eksperimentalne funkcije pod zbirnom zastavicom |
+| `NAMI_EXPERIMENTAL_ICON_DISCOVERY`          | boolean | Omogući otkrivanje ikona                                |
+| `NAMI_EXPERIMENTAL_DISABLE_COPY_ON_SELECT`  | boolean | Onemogući kopiranje pri odabiru u TUI                   |
+| `NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS` | number  | Zadano vremensko ograničenje za bash naredbe u ms       |
+| `NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX`        | number  | Maksimalni izlazni tokeni za LLM odgovore               |
+| `NAMI_EXPERIMENTAL_FILEWATCHER`             | boolean | Omogući praćenje datoteka za cijeli direktorij          |
+| `NAMI_EXPERIMENTAL_OXFMT`                   | boolean | Omogući oxfmt formatter                                 |
+| `NAMI_EXPERIMENTAL_LSP_TOOL`                | boolean | Omogući eksperimentalni LSP alat                        |
+| `NAMI_EXPERIMENTAL_DISABLE_FILEWATCHER`     | boolean | Onemogući praćenje datoteka                             |
+| `NAMI_EXPERIMENTAL_EXA`                     | boolean | Omogući eksperimentalne Exa funkcije                    |
+| `NAMI_EXPERIMENTAL_LSP_TY`                  | boolean | Omogući TY LSP za python datoteke                       |
+| `NAMI_EXPERIMENTAL_PLAN_MODE`               | boolean | Omogući Plan mod                                        |
+| `NAMI_EXPERIMENTAL_BACKGROUND_SUBAGENTS`    | boolean | Omogući pozadinske zadatke subagenata                   |
+| `NAMI_EXPERIMENTAL_EVENT_SYSTEM`            | boolean | Omogući eksperimentalni sistem događaja                 |
+| `NAMI_EXPERIMENTAL_NATIVE_LLM`              | boolean | Omogući nativnu putanju LLM zahtjeva                    |
+| `NAMI_EXPERIMENTAL_PARALLEL`                | boolean | Omogući paralelno izvršavanje web pretrage              |
+| `NAMI_EXPERIMENTAL_SCOUT`                   | boolean | Omogući Scout subagenta                                 |
+| `NAMI_EXPERIMENTAL_WORKSPACES`              | boolean | Omogući podršku za radne prostore                       |

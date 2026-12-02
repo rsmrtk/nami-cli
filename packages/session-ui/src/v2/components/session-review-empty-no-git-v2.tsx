@@ -1,6 +1,6 @@
-import { FileIcon } from "@rsmrtk/ui/file-icon"
-import { useI18n } from "@rsmrtk/ui/context/i18n"
-import { ButtonV2 } from "@rsmrtk/ui/v2/button-v2"
+import { FileIcon } from "@nami/ui/file-icon"
+import { useI18n } from "@nami/ui/context/i18n"
+import { ButtonV2 } from "@nami/ui/v2/button-v2"
 import "./session-review-v2.css"
 
 export type SessionReviewEmptyNoGitV2Props = {

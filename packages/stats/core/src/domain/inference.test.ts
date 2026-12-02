@@ -48,24 +48,24 @@ describe("inference stat normalization", () => {
     expect(modelAuthor("OMEN-ALPHA-free:global")).toBe("unknown")
   })
 
-  test("uses provider.model to resolve rsmrtk route providers", () => {
+  test("uses provider.model to resolve nami route providers", () => {
     expect(statModel("big-pickle", "claude-sonnet-4-5")).toBe("claude-sonnet-4-5")
     expect(statModel("big-pickle", "gpt-5-free")).toBe("gpt-5")
     expect(statModel("big-pickle", "xiaomi/mimo-v2.5")).toBe("mimo-v2.5")
     expect(statModel("big-pickle", "")).toBe("unknown")
-    expect(statProvider("big-pickle", "claude-sonnet-4-5", "rsmrtk")).toBe("anthropic")
-    expect(statProvider("big-pickle", "gpt-5", "rsmrtk")).toBe("openai")
-    expect(statProvider("big-pickle", "", "rsmrtk")).toBe("unknown")
+    expect(statProvider("big-pickle", "claude-sonnet-4-5", "nami")).toBe("anthropic")
+    expect(statProvider("big-pickle", "gpt-5", "nami")).toBe("openai")
+    expect(statProvider("big-pickle", "", "nami")).toBe("unknown")
     expect(statProvider("unknown", "", "custom-provider")).toBe("custom-provider")
   })
 
   test("attributes hy4 preview traffic to Tencent instead of the unknown provider", () => {
     expect(modelAuthor("hy4-preview")).toBe("tencent")
-    expect(toModelAggregate(aggregate("hy4-preview", "rsmrtk"))).toMatchObject([
+    expect(toModelAggregate(aggregate("hy4-preview", "nami"))).toMatchObject([
       { model: "hy4-preview", provider: "tencent" },
     ])
-    expect(toProviderAggregate(aggregate("hy4-preview", "rsmrtk"))).toMatchObject([{ provider: "tencent" }])
-    expect(toGeoAggregate({ ...aggregate("hy4-preview", "rsmrtk"), country: "US" })).toMatchObject([
+    expect(toProviderAggregate(aggregate("hy4-preview", "nami"))).toMatchObject([{ provider: "tencent" }])
+    expect(toGeoAggregate({ ...aggregate("hy4-preview", "nami"), country: "US" })).toMatchObject([
       { model: "hy4-preview", provider: "tencent" },
     ])
   })
@@ -103,7 +103,7 @@ describe("inference stat normalization", () => {
     expect(toRetentionAggregate({ ...row, cohort_date: "2026-08-10", eligible_users: "12" })).toMatchObject([
       { model: "omen-alpha", provider: "unknown", eligibleUsers: 12 },
     ])
-    ;["rsmrtk-go/union-alpha", "rsmrtk/union-alpha"].forEach((model) => {
+    ;["nami-go/union-alpha", "nami/union-alpha"].forEach((model) => {
       expect(statModel(model, "")).toBe("union-alpha")
       expect(statProvider(model, "gpt-test-model", "test-provider")).toBe("unknown")
 
@@ -170,7 +170,7 @@ describe("inference stat normalization", () => {
     ])
 
     expect(
-      toModelAggregate({ ...aggregate("big-pickle", "rsmrtk"), provider_model: "claude-sonnet-4-5" }),
+      toModelAggregate({ ...aggregate("big-pickle", "nami"), provider_model: "claude-sonnet-4-5" }),
     ).toMatchObject([
       {
         provider: "anthropic",
@@ -184,7 +184,7 @@ describe("inference stat normalization", () => {
     const catalog = catalogIdentity({
       models: { "meituan/longcat-2.5-preview": {}, "cohere/north-mini-code": {}, "zhipuai/glm-5.3": {} },
       providers: {
-        rsmrtk: {
+        nami: {
           models: {
             "longcat-2.5-preview-free": { canonical_model_id: "meituan/longcat-2.5-preview" },
             "north-mini-code": { canonical_model_id: "cohere/north-mini-code" },
@@ -205,7 +205,7 @@ describe("inference stat normalization", () => {
     )
 
     expect(query).toContain(
-      "WHEN lower(raw_provider) = 'rsmrtk' AND lower(raw_model) = 'longcat-2.5-preview-free' THEN 'meituan'",
+      "WHEN lower(raw_provider) = 'nami' AND lower(raw_model) = 'longcat-2.5-preview-free' THEN 'meituan'",
     )
     expect(query).toContain("WHEN lower(model) = 'longcat-2.5-preview' THEN 'meituan'")
     expect(query).toContain("WHEN lower(model) = 'north-mini-code' THEN 'cohere'")
@@ -219,18 +219,18 @@ describe("inference stat normalization", () => {
     ])
   })
 
-  test("provider aggregates never keep rsmrtk as the provider", () => {
-    expect(toProviderAggregate({ ...aggregate("big-pickle", "rsmrtk"), provider_model: "gpt-5" })).toMatchObject([
+  test("provider aggregates never keep nami as the provider", () => {
+    expect(toProviderAggregate({ ...aggregate("big-pickle", "nami"), provider_model: "gpt-5" })).toMatchObject([
       { provider: "openai" },
     ])
-    expect(toProviderAggregate(aggregate("big-pickle", "rsmrtk"))).toMatchObject([{ provider: "unknown" }])
+    expect(toProviderAggregate(aggregate("big-pickle", "nami"))).toMatchObject([{ provider: "unknown" }])
     expect(toProviderAggregate(aggregate("muse-spark-1.2-contributor", "unknown"))).toMatchObject([
       { provider: "meta" },
     ])
   })
 
-  test("geo aggregates never keep rsmrtk or big-pickle dimensions", () => {
-    expect(toGeoAggregate({ ...aggregate("big-pickle", "rsmrtk"), country: "US" })).toMatchObject([
+  test("geo aggregates never keep nami or big-pickle dimensions", () => {
+    expect(toGeoAggregate({ ...aggregate("big-pickle", "nami"), country: "US" })).toMatchObject([
       { provider: "unknown", model: "unknown", country: "US" },
     ])
   })
@@ -258,8 +258,8 @@ describe("inference stat normalization", () => {
       expect(query).toContain(
         "CASE\n      WHEN lower(model) IN ('omen-alpha', 'space-bunny', 'union-alpha') THEN 'unknown'\n",
       )
-      expect(query).toContain("= 'rsmrtk-go/union-alpha' THEN 'union-alpha'")
-      expect(query).toContain("= 'rsmrtk/union-alpha' THEN 'union-alpha'")
+      expect(query).toContain("= 'nami-go/union-alpha' THEN 'union-alpha'")
+      expect(query).toContain("= 'nami/union-alpha' THEN 'union-alpha'")
       expect(query).toContain("= 'deepseek-flash' THEN 'deepseek-v4.1-flash'")
     })
     expect(queries[0]).toContain("'week' AS grain")
@@ -331,8 +331,8 @@ describe("inference stat normalization", () => {
     expect(queries[0]?.query).toContain(
       "CASE\n      WHEN lower(model) IN ('omen-alpha', 'space-bunny', 'union-alpha') THEN 'unknown'\n",
     )
-    expect(queries[0]?.query).toContain("= 'rsmrtk-go/union-alpha' THEN 'union-alpha'")
-    expect(queries[0]?.query).toContain("= 'rsmrtk/union-alpha' THEN 'union-alpha'")
+    expect(queries[0]?.query).toContain("= 'nami-go/union-alpha' THEN 'union-alpha'")
+    expect(queries[0]?.query).toContain("= 'nami/union-alpha' THEN 'union-alpha'")
     expect(queries[0]?.query).toContain("COUNT(*) AS model_requests")
     expect(queries[0]?.query).toContain("SUM(model_requests) AS total_requests")
     expect(queries[0]?.query).toContain("MAX(model_requests) AS max_model_requests")

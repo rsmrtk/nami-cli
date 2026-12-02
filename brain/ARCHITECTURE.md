@@ -1,6 +1,6 @@
 # How nami's agents are built
 
-Everything here is in `brain/` and is loaded by nami from `~/.config/rsmrtk/{agent,tool,plugin}`
+Everything here is in `brain/` and is loaded by nami from `~/.config/nami/{agent,tool,plugin}`
 (`./install.sh` links them). Nothing in this folder is model-specific.
 
 ## 1. Three layers, and which one is allowed to be wrong

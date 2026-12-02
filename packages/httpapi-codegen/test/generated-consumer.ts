@@ -1,9 +1,9 @@
 import { Effect, Stream } from "effect"
 import { HttpClient } from "effect/unstable/http"
-import { ClientError, Rsmrtk } from "./generated"
+import { ClientError, Nami } from "./generated"
 import { Missing } from "./fixture"
 
-export const program = Rsmrtk.make().pipe(
+export const program = Nami.make().pipe(
   Effect.map((client) => {
     const health = client.session.health()
     const list = client.session.list()

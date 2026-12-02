@@ -1,12 +1,12 @@
 import path from "path"
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { AgentV2 } from "@rsmrtk/core/agent"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SkillV2 } from "@rsmrtk/core/skill"
-import { SystemContext } from "@rsmrtk/core/system-context"
-import { SkillGuidance } from "@rsmrtk/core/skill/guidance"
+import { AgentV2 } from "@nami/core/agent"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { AbsolutePath } from "@nami/core/schema"
+import { SkillV2 } from "@nami/core/skill"
+import { SystemContext } from "@nami/core/system-context"
+import { SkillGuidance } from "@nami/core/skill/guidance"
 import { it } from "../lib/effect"
 
 const build = AgentV2.ID.make("build")

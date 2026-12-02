@@ -1,5 +1,5 @@
 {
-  "name": "@rsmrtk/function",
+  "name": "@nami/function",
   "version": "1.18.34",
   "$schema": "https://json.schemastore.org/package.json",
   "private": true,

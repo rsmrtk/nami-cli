@@ -5,6 +5,6 @@ export async function markPluginDependenciesReady(dir: string) {
   await mkdir(path.join(dir, "node_modules"), { recursive: true })
   await Bun.write(
     path.join(dir, "package-lock.json"),
-    JSON.stringify({ packages: { "": { dependencies: { "@rsmrtk/plugin": "0.0.0" } } } }),
+    JSON.stringify({ packages: { "": { dependencies: { "@nami/plugin": "0.0.0" } } } }),
   )
 }

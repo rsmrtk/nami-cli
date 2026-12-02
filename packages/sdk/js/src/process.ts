@@ -1,7 +1,7 @@
 import { type ChildProcess, spawnSync } from "node:child_process"
 
-// Duplicated from `packages/rsmrtk/src/util/process.ts` because the SDK cannot
-// import `rsmrtk` without creating a cycle (`rsmrtk` depends on `@rsmrtk/sdk`).
+// Duplicated from `packages/nami/src/util/process.ts` because the SDK cannot
+// import `nami` without creating a cycle (`nami` depends on `@nami/sdk`).
 export function stop(proc: ChildProcess) {
   if (proc.exitCode !== null || proc.signalCode !== null) return
   if (process.platform === "win32" && proc.pid) {

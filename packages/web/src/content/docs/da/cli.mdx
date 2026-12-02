@@ -84,8 +84,8 @@ nami attach http://10.20.30.40:4096
 | <nobr><code>{"--continue"}</code></nobr> | `-c` | Fortsæt den seneste session                                                       |
 | <nobr><code>{"--session"}</code></nobr>  | `-s` | Sessions-id for at fortsætte                                                      |
 | <nobr><code>{"--fork"}</code></nobr>     |      | Forgren sessionen ved fortsættelse (brug med `--continue` eller `--session`)      |
-| <nobr><code>{"--password"}</code></nobr> | `-p` | Adgangskode til basic auth (standard: `RSMRTK_SERVER_PASSWORD`)                 |
-| <nobr><code>{"--username"}</code></nobr> | `-u` | Brugernavn til basic auth (standard: `RSMRTK_SERVER_USERNAME` eller `nami`) |
+| <nobr><code>{"--password"}</code></nobr> | `-p` | Adgangskode til basic auth (standard: `NAMI_SERVER_PASSWORD`)                 |
+| <nobr><code>{"--username"}</code></nobr> | `-u` | Brugernavn til basic auth (standard: `NAMI_SERVER_USERNAME` eller `nami`) |
 
 ---
 
@@ -352,8 +352,8 @@ nami run --attach http://localhost:4096 "Explain async/await in JavaScript"
 | <nobr><code>{"--format"}</code></nobr>   |      | Format: standard (formateret) eller json (rå JSON hændelser)                        |
 | <nobr><code>{"--title"}</code></nobr>    |      | Titel for sessionen (bruger trunkeret prompt, hvis der ikke er angivet nogen værdi) |
 | <nobr><code>{"--attach"}</code></nobr>   |      | Tilslut til en kørende nami-server (f.eks. http://localhost:4096)               |
-| <nobr><code>{"--password"}</code></nobr> | `-p` | Adgangskode til basic auth (standard: `RSMRTK_SERVER_PASSWORD`)                   |
-| <nobr><code>{"--username"}</code></nobr> | `-u` | Brugernavn til basic auth (standard: `RSMRTK_SERVER_USERNAME` eller `nami`)   |
+| <nobr><code>{"--password"}</code></nobr> | `-p` | Adgangskode til basic auth (standard: `NAMI_SERVER_PASSWORD`)                   |
+| <nobr><code>{"--username"}</code></nobr> | `-u` | Brugernavn til basic auth (standard: `NAMI_SERVER_USERNAME` eller `nami`)   |
 | <nobr><code>{"--dir"}</code></nobr>      |      | Mappe at køre i, eller sti på fjernserveren ved tilkobling                          |
 | <nobr><code>{"--variant"}</code></nobr>  |      | Modelvariant (udbyder-specifik ræsonneringsindsats)                                 |
 | <nobr><code>{"--thinking"}</code></nobr> |      | Vis tænkeblokke                                                                     |
@@ -369,7 +369,7 @@ Start en hovedløs Nami-server til API-adgang. Tjek [server docs](/docs/server) 
 nami serve
 ```
 
-Dette starter en HTTP-server, der giver API-adgang til nami-funktionalitet uden TUI-grænsefladen. Indstil `RSMRTK_SERVER_PASSWORD` for at aktivere HTTP grundlæggende godkendelse (brugernavn er standard til `nami`).
+Dette starter en HTTP-server, der giver API-adgang til nami-funktionalitet uden TUI-grænsefladen. Indstil `NAMI_SERVER_PASSWORD` for at aktivere HTTP grundlæggende godkendelse (brugernavn er standard til `nami`).
 
 #### Flag
 
@@ -465,7 +465,7 @@ Start en hovedløs Nami-server med en webgrænseflade.
 nami web
 ```
 
-Dette starter en HTTP-server og åbner en webbrowser for at få adgang til Nami via en webgrænseflade. Indstil `RSMRTK_SERVER_PASSWORD` for at aktivere HTTP grundlæggende godkendelse (brugernavn er standard til `nami`).
+Dette starter en HTTP-server og åbner en webbrowser for at få adgang til Nami via en webgrænseflade. Indstil `NAMI_SERVER_PASSWORD` for at aktivere HTTP grundlæggende godkendelse (brugernavn er standard til `nami`).
 
 #### Flag
 
@@ -564,30 +564,30 @@ Nami kan konfigureres ved hjælp af miljøvariabler.
 
 | Variabel                              | Skriv   | Beskrivelse                                                           |
 | ------------------------------------- | ------- | --------------------------------------------------------------------- |
-| `RSMRTK_AUTO_SHARE`                 | boolean | Del automatisk session                                                |
-| `RSMRTK_GIT_BASH_PATH`              | string  | Sti til Git Bash eksekverbar på Windows                               |
-| `RSMRTK_CONFIG`                     | string  | Sti til konfigurationsfil                                             |
-| `RSMRTK_TUI_CONFIG`                 | string  | Sti til TUI-konfigurationsfil                                         |
-| `RSMRTK_CONFIG_DIR`                 | string  | Sti til konfigurationsmappe                                           |
-| `RSMRTK_CONFIG_CONTENT`             | string  | Indbygget json-konfigurationsindhold                                  |
-| `RSMRTK_DISABLE_AUTOUPDATE`         | boolean | Deaktiver automatisk opdateringskontrol                               |
-| `RSMRTK_DISABLE_PRUNE`              | boolean | Deaktiver beskæring af gamle data                                     |
-| `RSMRTK_DISABLE_TERMINAL_TITLE`     | boolean | Deaktiver automatisk opdatering af terminaltitel                      |
-| `RSMRTK_PERMISSION`                 | string  | Indbygget json-tilladelseskonfiguration                               |
-| `RSMRTK_DISABLE_DEFAULT_PLUGINS`    | boolean | Deaktiver standard plugins                                            |
-| `RSMRTK_DISABLE_LSP_DOWNLOAD`       | boolean | Deaktiver automatisk LSP-serverdownloads                              |
-| `RSMRTK_ENABLE_EXPERIMENTAL_MODELS` | boolean | Aktive eksperimentelle modeller                                       |
-| `RSMRTK_DISABLE_AUTOCOMPACT`        | boolean | Deaktiver automatisk kontekstkomprimering                             |
-| `RSMRTK_DISABLE_CLAUDE_CODE`        | boolean | Deaktiver læsning fra `.claude` (prompt + færdigheder)                |
-| `RSMRTK_DISABLE_CLAUDE_CODE_PROMPT` | boolean | Deaktiver læsning `~/.claude/CLAUDE.md`                               |
-| `RSMRTK_DISABLE_CLAUDE_CODE_SKILLS` | boolean | Deaktiver indlæsning af `.claude/skills`                              |
-| `RSMRTK_DISABLE_MODELS_FETCH`       | boolean | Deaktivering af modeller fra eksterne kilder                          |
-| `RSMRTK_FAKE_VCS`                   | string  | Falsk VCS-udbyder til testformål                                      |
-| `RSMRTK_CLIENT`                     | string  | Klient-id (standard til `cli`)                                        |
-| `RSMRTK_ENABLE_EXA`                 | boolean | Aktiver Exa-websøgeværktøjer                                          |
-| `RSMRTK_SERVER_PASSWORD`            | string  | Aktiver grundlæggende godkendelse for `serve`/`web`                   |
-| `RSMRTK_SERVER_USERNAME`            | string  | Tilsidesæt grundlæggende godkendelsesbrugernavn (standard `nami`) |
-| `RSMRTK_MODELS_URL`                 | string  | Brugerdefineret URL til hentning af modelkonfiguration                |
+| `NAMI_AUTO_SHARE`                 | boolean | Del automatisk session                                                |
+| `NAMI_GIT_BASH_PATH`              | string  | Sti til Git Bash eksekverbar på Windows                               |
+| `NAMI_CONFIG`                     | string  | Sti til konfigurationsfil                                             |
+| `NAMI_TUI_CONFIG`                 | string  | Sti til TUI-konfigurationsfil                                         |
+| `NAMI_CONFIG_DIR`                 | string  | Sti til konfigurationsmappe                                           |
+| `NAMI_CONFIG_CONTENT`             | string  | Indbygget json-konfigurationsindhold                                  |
+| `NAMI_DISABLE_AUTOUPDATE`         | boolean | Deaktiver automatisk opdateringskontrol                               |
+| `NAMI_DISABLE_PRUNE`              | boolean | Deaktiver beskæring af gamle data                                     |
+| `NAMI_DISABLE_TERMINAL_TITLE`     | boolean | Deaktiver automatisk opdatering af terminaltitel                      |
+| `NAMI_PERMISSION`                 | string  | Indbygget json-tilladelseskonfiguration                               |
+| `NAMI_DISABLE_DEFAULT_PLUGINS`    | boolean | Deaktiver standard plugins                                            |
+| `NAMI_DISABLE_LSP_DOWNLOAD`       | boolean | Deaktiver automatisk LSP-serverdownloads                              |
+| `NAMI_ENABLE_EXPERIMENTAL_MODELS` | boolean | Aktive eksperimentelle modeller                                       |
+| `NAMI_DISABLE_AUTOCOMPACT`        | boolean | Deaktiver automatisk kontekstkomprimering                             |
+| `NAMI_DISABLE_CLAUDE_CODE`        | boolean | Deaktiver læsning fra `.claude` (prompt + færdigheder)                |
+| `NAMI_DISABLE_CLAUDE_CODE_PROMPT` | boolean | Deaktiver læsning `~/.claude/CLAUDE.md`                               |
+| `NAMI_DISABLE_CLAUDE_CODE_SKILLS` | boolean | Deaktiver indlæsning af `.claude/skills`                              |
+| `NAMI_DISABLE_MODELS_FETCH`       | boolean | Deaktivering af modeller fra eksterne kilder                          |
+| `NAMI_FAKE_VCS`                   | string  | Falsk VCS-udbyder til testformål                                      |
+| `NAMI_CLIENT`                     | string  | Klient-id (standard til `cli`)                                        |
+| `NAMI_ENABLE_EXA`                 | boolean | Aktiver Exa-websøgeværktøjer                                          |
+| `NAMI_SERVER_PASSWORD`            | string  | Aktiver grundlæggende godkendelse for `serve`/`web`                   |
+| `NAMI_SERVER_USERNAME`            | string  | Tilsidesæt grundlæggende godkendelsesbrugernavn (standard `nami`) |
+| `NAMI_MODELS_URL`                 | string  | Brugerdefineret URL til hentning af modelkonfiguration                |
 
 ---
 
@@ -597,21 +597,21 @@ Disse miljøvariabler muliggør eksperimentelle funktioner, der kan ændres elle
 
 | Variabel                                        | Skriv   | Beskrivelse                                          |
 | ----------------------------------------------- | ------- | ---------------------------------------------------- |
-| `RSMRTK_EXPERIMENTAL`                         | boolean | Aktiver eksperimentelle funktioner under samleflaget |
-| `RSMRTK_EXPERIMENTAL_ICON_DISCOVERY`          | boolean | Aktiver ikonopdagelse                                |
-| `RSMRTK_EXPERIMENTAL_DISABLE_COPY_ON_SELECT`  | boolean | Deaktiver kopi ved valg i TUI                        |
-| `RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS` | nummer  | Standard timeout for bash-kommandoer i ms            |
-| `RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX`        | nummer  | Maks. output-tokens for LLM-svar                     |
-| `RSMRTK_EXPERIMENTAL_FILEWATCHER`             | boolean | Aktiver filovervågning for hele dir                  |
-| `RSMRTK_EXPERIMENTAL_OXFMT`                   | boolean | Aktiver oxfmt formatter                              |
-| `RSMRTK_EXPERIMENTAL_LSP_TOOL`                | boolean | Aktive eksperimenter LSP værktøj                     |
-| `RSMRTK_EXPERIMENTAL_DISABLE_FILEWATCHER`     | boolean | Deaktiver filovervågning                             |
-| `RSMRTK_EXPERIMENTAL_EXA`                     | boolean | Aktive eksperimenter Exa-funktioner                  |
-| `RSMRTK_EXPERIMENTAL_LSP_TY`                  | boolean | Aktiver TY LSP for python-filer                      |
-| `RSMRTK_EXPERIMENTAL_PLAN_MODE`               | boolean | Aktiver plantilstand                                 |
-| `RSMRTK_EXPERIMENTAL_BACKGROUND_SUBAGENTS`    | boolean | Aktiver baggrundsopgaver for subagenter              |
-| `RSMRTK_EXPERIMENTAL_EVENT_SYSTEM`            | boolean | Aktiver eksperimentelt hændelsessystem               |
-| `RSMRTK_EXPERIMENTAL_NATIVE_LLM`              | boolean | Aktiver native LLM-anmodningssti                     |
-| `RSMRTK_EXPERIMENTAL_PARALLEL`                | boolean | Aktiver parallel udførelse af websøgning             |
-| `RSMRTK_EXPERIMENTAL_SCOUT`                   | boolean | Aktiver Scout-subagent                               |
-| `RSMRTK_EXPERIMENTAL_WORKSPACES`              | boolean | Aktiver workspace-understøttelse                     |
+| `NAMI_EXPERIMENTAL`                         | boolean | Aktiver eksperimentelle funktioner under samleflaget |
+| `NAMI_EXPERIMENTAL_ICON_DISCOVERY`          | boolean | Aktiver ikonopdagelse                                |
+| `NAMI_EXPERIMENTAL_DISABLE_COPY_ON_SELECT`  | boolean | Deaktiver kopi ved valg i TUI                        |
+| `NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS` | nummer  | Standard timeout for bash-kommandoer i ms            |
+| `NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX`        | nummer  | Maks. output-tokens for LLM-svar                     |
+| `NAMI_EXPERIMENTAL_FILEWATCHER`             | boolean | Aktiver filovervågning for hele dir                  |
+| `NAMI_EXPERIMENTAL_OXFMT`                   | boolean | Aktiver oxfmt formatter                              |
+| `NAMI_EXPERIMENTAL_LSP_TOOL`                | boolean | Aktive eksperimenter LSP værktøj                     |
+| `NAMI_EXPERIMENTAL_DISABLE_FILEWATCHER`     | boolean | Deaktiver filovervågning                             |
+| `NAMI_EXPERIMENTAL_EXA`                     | boolean | Aktive eksperimenter Exa-funktioner                  |
+| `NAMI_EXPERIMENTAL_LSP_TY`                  | boolean | Aktiver TY LSP for python-filer                      |
+| `NAMI_EXPERIMENTAL_PLAN_MODE`               | boolean | Aktiver plantilstand                                 |
+| `NAMI_EXPERIMENTAL_BACKGROUND_SUBAGENTS`    | boolean | Aktiver baggrundsopgaver for subagenter              |
+| `NAMI_EXPERIMENTAL_EVENT_SYSTEM`            | boolean | Aktiver eksperimentelt hændelsessystem               |
+| `NAMI_EXPERIMENTAL_NATIVE_LLM`              | boolean | Aktiver native LLM-anmodningssti                     |
+| `NAMI_EXPERIMENTAL_PARALLEL`                | boolean | Aktiver parallel udførelse af websøgning             |
+| `NAMI_EXPERIMENTAL_SCOUT`                   | boolean | Aktiver Scout-subagent                               |
+| `NAMI_EXPERIMENTAL_WORKSPACES`              | boolean | Aktiver workspace-understøttelse                     |

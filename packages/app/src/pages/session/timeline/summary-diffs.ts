@@ -1,4 +1,4 @@
-import type { SnapshotFileDiff } from "@rsmrtk/sdk/v2"
+import type { SnapshotFileDiff } from "@nami/sdk/v2"
 import type { SummaryDiff } from "./timeline-row"
 
 export function uniqueSummaryDiffs(diffs: SnapshotFileDiff[] | undefined) {

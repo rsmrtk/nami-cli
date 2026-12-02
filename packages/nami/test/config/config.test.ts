@@ -1,23 +1,23 @@
 import { test, expect, describe, afterEach, beforeEach, spyOn } from "bun:test"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { httpClient } from "@nami/core/effect/app-node-platform"
 import { Cause, Effect, Exit, Layer, Logger, Option } from "effect"
-import { NamedError } from "@rsmrtk/core/util/error"
+import { NamedError } from "@nami/core/util/error"
 import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/unstable/http"
 import { Config } from "@/config/config"
 import { ConfigManaged } from "@/config/managed"
 import { ConfigParse } from "../../src/config/parse"
 import { ConfigV2Compat } from "../../src/config/v2-compat"
 import { snapshot } from "./snapshot"
-import { Npm } from "@rsmrtk/core/npm"
+import { Npm } from "@nami/core/npm"
 
 import { InstanceRef } from "../../src/effect/instance-ref"
 import type { InstanceContext } from "../../src/project/instance-context"
 import { Auth } from "../../src/auth"
 import { Account } from "../../src/account/account"
 import { AccessToken, AccountID, OrgID } from "../../src/account/schema"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { Env } from "../../src/env"
 import {
   provideTmpdirInstance,
@@ -29,17 +29,17 @@ import {
   testInstanceStoreLayer,
 } from "../fixture/fixture"
 import { InstanceRuntime } from "@/project/instance-runtime"
-import { CrossSpawnSpawner } from "@rsmrtk/core/cross-spawn-spawner"
+import { CrossSpawnSpawner } from "@nami/core/cross-spawn-spawner"
 import { testEffect } from "../lib/effect"
 import path from "path"
 import fs from "fs/promises"
 import os from "os"
 import { pathToFileURL } from "url"
-import { Global } from "@rsmrtk/core/global"
-import { ProjectV2 } from "@rsmrtk/core/project"
+import { Global } from "@nami/core/global"
+import { ProjectV2 } from "@nami/core/project"
 import { Filesystem } from "@/util/filesystem"
 import { ConfigPlugin } from "@/config/plugin"
-import { ConfigPluginV1 } from "@rsmrtk/core/v1/config/plugin"
+import { ConfigPluginV1 } from "@nami/core/v1/config/plugin"
 import { AccountTest } from "../fake/account"
 import { AuthTest } from "../fake/auth"
 import { NpmTest } from "../fake/npm"
@@ -72,7 +72,7 @@ function remoteConfigClient(input: {
   seen: { wellKnown?: string; remote?: string; authorization?: string }
 }) {
   return HttpClient.make((request) => {
-    if (request.url.includes(".well-known/rsmrtk")) {
+    if (request.url.includes(".well-known/nami")) {
       input.seen.wellKnown = request.url
       return Effect.succeed(json(request, input.wellKnown))
     }
@@ -131,9 +131,9 @@ const clearEffect = (wait = false) =>
     )
 const clear = (wait = false) => Effect.runPromise(clearEffect(wait))
 // Get managed config directory from environment (set in preload.ts)
-const managedConfigDir = process.env.RSMRTK_TEST_MANAGED_CONFIG_DIR!
+const managedConfigDir = process.env.NAMI_TEST_MANAGED_CONFIG_DIR!
 const originalTestToken = process.env.TEST_TOKEN
-const originalConsoleToken = process.env.RSMRTK_CONSOLE_TOKEN
+const originalConsoleToken = process.env.NAMI_CONSOLE_TOKEN
 
 beforeEach(async () => {
   await clear(true)
@@ -143,19 +143,19 @@ afterEach(async () => {
   await fs.rm(managedConfigDir, { force: true, recursive: true }).catch(() => {})
   if (originalTestToken === undefined) delete process.env.TEST_TOKEN
   else process.env.TEST_TOKEN = originalTestToken
-  if (originalConsoleToken === undefined) delete process.env.RSMRTK_CONSOLE_TOKEN
-  else process.env.RSMRTK_CONSOLE_TOKEN = originalConsoleToken
+  if (originalConsoleToken === undefined) delete process.env.NAMI_CONSOLE_TOKEN
+  else process.env.NAMI_CONSOLE_TOKEN = originalConsoleToken
   await clear(true)
 })
 
 const writeManagedSettingsEffect = (settings: object, filename?: string) =>
-  FSUtil.use.writeWithDirs(path.join(managedConfigDir, filename ?? "rsmrtk.json"), JSON.stringify(settings))
+  FSUtil.use.writeWithDirs(path.join(managedConfigDir, filename ?? "nami.json"), JSON.stringify(settings))
 
-async function writeConfig(dir: string, config: object, name = "rsmrtk.json") {
+async function writeConfig(dir: string, config: object, name = "nami.json") {
   await Filesystem.write(path.join(dir, name), JSON.stringify(config))
 }
 
-const writeConfigEffect = (dir: string, config: object, name = "rsmrtk.json") =>
+const writeConfigEffect = (dir: string, config: object, name = "nami.json") =>
   FSUtil.use.writeWithDirs(path.join(dir, name), JSON.stringify(config))
 
 const withInstanceDir = <A, E, R>(dir: string, effect: Effect.Effect<A, E, R>) =>
@@ -204,7 +204,7 @@ const withConfigTree = <A, E, R>(
       [
         input.global ? writeConfigEffect(global, schemaConfig(input.global)) : undefined,
         input.project ? writeConfigEffect(directory, schemaConfig(input.project)) : undefined,
-        input.local ? writeConfigEffect(path.join(directory, ".rsmrtk"), schemaConfig(input.local)) : undefined,
+        input.local ? writeConfigEffect(path.join(directory, ".nami"), schemaConfig(input.local)) : undefined,
       ].filter((effect): effect is Effect.Effect<void, FSUtil.Error, FSUtil.Service> => effect !== undefined),
       { concurrency: "unbounded" },
     )
@@ -315,23 +315,23 @@ it.effect("creates global jsonc config with schema when no global configs exist"
     Effect.gen(function* () {
       yield* Config.use.get().pipe(provideInstanceEffect(dir))
 
-      const content = yield* FSUtil.use.readFileString(path.join(dir, "rsmrtk.jsonc"))
+      const content = yield* FSUtil.use.readFileString(path.join(dir, "nami.jsonc"))
       expect(content).toContain('"$schema": "https://nami.ai/config.json"')
     }).pipe(Effect.provide(testInstanceStoreLayer), Effect.provide(LayerNode.compile(CrossSpawnSpawner.node))),
   ),
 )
 
-it.effect("does not create global config when RSMRTK_CONFIG_DIR is set", () =>
+it.effect("does not create global config when NAMI_CONFIG_DIR is set", () =>
   Effect.gen(function* () {
     const custom = yield* tmpdirScoped()
     yield* withGlobalConfig({}, ({ dir }) =>
       withProcessEnv(
-        "RSMRTK_CONFIG_DIR",
+        "NAMI_CONFIG_DIR",
         custom,
         Effect.gen(function* () {
           yield* Config.use.get().pipe(provideInstanceEffect(dir))
 
-          expect(yield* FSUtil.use.existsSafe(path.join(dir, "rsmrtk.jsonc"))).toBe(false)
+          expect(yield* FSUtil.use.existsSafe(path.join(dir, "nami.jsonc"))).toBe(false)
         }).pipe(Effect.provide(testInstanceStoreLayer), Effect.provide(LayerNode.compile(CrossSpawnSpawner.node))),
       ),
     )
@@ -378,18 +378,18 @@ it.effect("updates global config and omits empty shell key in json", () =>
     Effect.gen(function* () {
       yield* Config.use.updateGlobal({ shell: "" })
 
-      const writtenConfig = yield* FSUtil.use.readJson(path.join(dir, "rsmrtk.json"))
+      const writtenConfig = yield* FSUtil.use.readJson(path.join(dir, "nami.json"))
       expect(writtenConfig).not.toHaveProperty("shell")
     }),
   ),
 )
 
 it.effect("updates global config and omits empty shell key in jsonc", () =>
-  withGlobalConfig({ config: { shell: "bash", model: "test/model" }, name: "rsmrtk.jsonc" }, ({ dir }) =>
+  withGlobalConfig({ config: { shell: "bash", model: "test/model" }, name: "nami.jsonc" }, ({ dir }) =>
     Effect.gen(function* () {
       yield* Config.use.updateGlobal({ shell: "" })
 
-      const file = path.join(dir, "rsmrtk.jsonc")
+      const file = path.join(dir, "nami.jsonc")
       const writtenConfig = yield* FSUtil.use.readFileString(file)
       const parsed = ConfigParse.schema(ConfigV1.Info, ConfigParse.jsonc(writtenConfig, file), file)
       expect(writtenConfig).not.toContain('"shell"')
@@ -425,7 +425,7 @@ it.effect("logs global update diagnostics once without exposing values", () =>
           [
             "configuration compatibility diagnostic",
             expect.objectContaining({
-              source: path.join(dir, "rsmrtk.json"),
+              source: path.join(dir, "nami.json"),
               kind: "unsupported",
               path: ["providers"],
             }),
@@ -448,7 +448,7 @@ for (const input of globalInputs) {
     withGlobalConfig({}, ({ dir }) =>
       Effect.gen(function* () {
         const fs = yield* FSUtil.Service
-        const file = path.join(dir, `rsmrtk${extension}`)
+        const file = path.join(dir, `nami${extension}`)
         yield* fs.writeFileString(file, yield* fs.readFileString(path.join(updateFixtures, input)))
         const patch = ConfigParse.schema(ConfigV1.Info, yield* fs.readJson(`${prefix}-patch.json`), input)
         const updated = yield* Config.use.updateGlobal(patch)
@@ -485,7 +485,7 @@ for (const input of projectInputs) {
   )
 }
 
-for (const name of ["rsmrtk.json", "rsmrtk.jsonc"]) {
+for (const name of ["nami.json", "nami.jsonc"]) {
   it.live(`rejects updating ${name} with native permissions without writing it`, () =>
     withGlobalConfig(
       { name, config: { permissions: [{ action: "read", resource: "secret-resource", effect: "deny" }] } },
@@ -573,9 +573,9 @@ it.effect("rejects native project permissions even with inherited V1 rules", () 
       if (Exit.isFailure(exit))
         expect(Cause.squash(exit.cause)).toMatchObject({
           data: {
-            path: expect.stringContaining(path.join("project", "rsmrtk.json")),
+            path: expect.stringContaining(path.join("project", "nami.json")),
             issues: [
-              { path: ["permissions"], message: expect.stringContaining('Use V1 "permission" rules or run rsmrtk2') },
+              { path: ["permissions"], message: expect.stringContaining('Use V1 "permission" rules or run nami2') },
               { path: ["agents", "reviewer", "permissions"], message: expect.stringContaining("not supported") },
             ],
           },
@@ -619,7 +619,7 @@ test("loads project config from Cygwin paths on Windows", async () => {
   })
 })
 
-it.instance("ignores legacy tui keys in rsmrtk config", () =>
+it.instance("ignores legacy tui keys in nami config", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* writeConfigEffect(test.directory, {
@@ -640,7 +640,7 @@ it.instance("loads JSONC config file", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, "rsmrtk.jsonc"),
+      path.join(test.directory, "nami.jsonc"),
       `{
         // This is a comment
         "$schema": "https://nami.ai/config.json",
@@ -664,7 +664,7 @@ it.instance("jsonc overrides json in the same directory", () =>
         model: "base",
         username: "base",
       },
-      "rsmrtk.jsonc",
+      "nami.jsonc",
     )
     yield* writeConfigEffect(test.directory, {
       $schema: "https://nami.ai/config.json",
@@ -700,14 +700,14 @@ it.instance("preserves env variables when adding $schema to config", () =>
       const test = yield* TestInstance
       // Config without $schema - should trigger auto-add
       yield* FSUtil.use.writeWithDirs(
-        path.join(test.directory, "rsmrtk.json"),
+        path.join(test.directory, "nami.json"),
         JSON.stringify({ username: "{env:PRESERVE_VAR}" }),
       )
       const config = yield* Config.use.get()
       expect(config.username).toBe("secret_value")
 
       // Read the file to verify the env variable was preserved
-      const content = yield* FSUtil.use.readFileString(path.join(test.directory, "rsmrtk.json"))
+      const content = yield* FSUtil.use.readFileString(path.join(test.directory, "nami.json"))
       expect(content).toContain("{env:PRESERVE_VAR}")
       expect(content).not.toContain("secret_value")
       expect(content).toContain("$schema")
@@ -770,7 +770,7 @@ const accountTokenIt = configIt({
     config: () =>
       Effect.succeed(
         Option.some({
-          provider: { rsmrtk: { options: { apiKey: "{env:RSMRTK_CONSOLE_TOKEN}" } } },
+          provider: { nami: { options: { apiKey: "{env:NAMI_CONSOLE_TOKEN}" } } },
         }),
       ),
     token: () => Effect.succeed(Option.some(AccessToken.make("st_test_token"))),
@@ -780,7 +780,7 @@ const accountTokenIt = configIt({
 accountTokenIt.instance("resolves env templates in account config with account token", () =>
   Effect.gen(function* () {
     const config = yield* Config.use.get()
-    expect(config.provider?.["rsmrtk"]?.options?.apiKey).toBe("st_test_token")
+    expect(config.provider?.["nami"]?.options?.apiKey).toBe("st_test_token")
   }),
 )
 
@@ -799,7 +799,7 @@ it.instance("validates config schema and throws on invalid values", () =>
 it.instance("throws error for invalid JSON", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
-    yield* FSUtil.use.writeWithDirs(path.join(test.directory, "rsmrtk.json"), "{ invalid json }")
+    yield* FSUtil.use.writeWithDirs(path.join(test.directory, "nami.json"), "{ invalid json }")
     const exit = yield* Config.use.get().pipe(Effect.exit)
     expect(Exit.isFailure(exit)).toBe(true)
   }),
@@ -931,11 +931,11 @@ it.instance("accepts the deprecated reference field", () =>
   }),
 )
 
-it.instance("loads config from .rsmrtk directory", () =>
+it.instance("loads config from .nami directory", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "agent", "test.md"),
+      path.join(test.directory, ".nami", "agent", "test.md"),
       `---
 model: test/model
 ---
@@ -957,7 +957,7 @@ it.instance("agent markdown permission config preserves user key order", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "agent", "ordered.md"),
+      path.join(test.directory, ".nami", "agent", "ordered.md"),
       `---
 permission:
   bash: allow
@@ -972,11 +972,11 @@ Ordered permissions`,
   }),
 )
 
-it.instance("loads agents from .rsmrtk/agents (plural)", () =>
+it.instance("loads agents from .nami/agents (plural)", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "agents", "helper.md"),
+      path.join(test.directory, ".nami", "agents", "helper.md"),
       `---
 model: test/model
 mode: subagent
@@ -985,7 +985,7 @@ Helper agent prompt`,
     )
 
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "agents", "nested", "child.md"),
+      path.join(test.directory, ".nami", "agents", "nested", "child.md"),
       `---
 model: test/model
 mode: subagent
@@ -1011,11 +1011,11 @@ Nested agent prompt`,
   }),
 )
 
-it.instance("loads commands from .rsmrtk/command (singular)", () =>
+it.instance("loads commands from .nami/command (singular)", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "command", "hello.md"),
+      path.join(test.directory, ".nami", "command", "hello.md"),
       `---
 description: Test command
 ---
@@ -1023,7 +1023,7 @@ Hello from singular command`,
     )
 
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "command", "nested", "child.md"),
+      path.join(test.directory, ".nami", "command", "nested", "child.md"),
       `---
 description: Nested command
 ---
@@ -1044,11 +1044,11 @@ Nested command template`,
   }),
 )
 
-it.instance("loads commands from .rsmrtk/commands (plural)", () =>
+it.instance("loads commands from .nami/commands (plural)", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "commands", "hello.md"),
+      path.join(test.directory, ".nami", "commands", "hello.md"),
       `---
 description: Test command
 ---
@@ -1056,7 +1056,7 @@ Hello from plural commands`,
     )
 
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "commands", "nested", "child.md"),
+      path.join(test.directory, ".nami", "commands", "nested", "child.md"),
       `---
 description: Nested command
 ---
@@ -1096,7 +1096,7 @@ it.instance("gets config directories", () =>
   }),
 )
 
-it.effect("does not try to install dependencies in read-only RSMRTK_CONFIG_DIR", () =>
+it.effect("does not try to install dependencies in read-only NAMI_CONFIG_DIR", () =>
   Effect.gen(function* () {
     if (process.platform === "win32") return
 
@@ -1106,11 +1106,11 @@ it.effect("does not try to install dependencies in read-only RSMRTK_CONFIG_DIR",
     yield* FSUtil.use.chmod(readonly, 0o555)
     yield* Effect.addFinalizer(() => FSUtil.use.chmod(readonly, 0o755).pipe(Effect.ignore))
 
-    yield* withProcessEnv("RSMRTK_CONFIG_DIR", readonly, Config.use.get().pipe(provideInstanceEffect(dir)))
+    yield* withProcessEnv("NAMI_CONFIG_DIR", readonly, Config.use.get().pipe(provideInstanceEffect(dir)))
   }).pipe(Effect.provide(testInstanceStoreLayer), Effect.provide(LayerNode.compile(CrossSpawnSpawner.node))),
 )
 
-it.effect("ignores an inaccessible RSMRTK_CONFIG_DIR", () =>
+it.effect("ignores an inaccessible NAMI_CONFIG_DIR", () =>
   Effect.gen(function* () {
     if (process.platform === "win32") return
 
@@ -1120,29 +1120,29 @@ it.effect("ignores an inaccessible RSMRTK_CONFIG_DIR", () =>
     yield* FSUtil.use.chmod(configDir, 0o000)
     yield* Effect.addFinalizer(() => FSUtil.use.chmod(configDir, 0o755).pipe(Effect.ignore))
 
-    yield* withProcessEnv("RSMRTK_CONFIG_DIR", configDir, Config.use.get().pipe(provideInstanceEffect(dir)))
+    yield* withProcessEnv("NAMI_CONFIG_DIR", configDir, Config.use.get().pipe(provideInstanceEffect(dir)))
   }).pipe(Effect.provide(testInstanceStoreLayer), Effect.provide(LayerNode.compile(CrossSpawnSpawner.node))),
 )
 
-it.effect("creates a missing RSMRTK_CONFIG_DIR", () =>
+it.effect("creates a missing NAMI_CONFIG_DIR", () =>
   Effect.gen(function* () {
     const dir = yield* tmpdirScoped()
     const configDir = path.join(dir, "configdir")
 
-    yield* withProcessEnv("RSMRTK_CONFIG_DIR", configDir, Config.use.get().pipe(provideInstanceEffect(dir)))
+    yield* withProcessEnv("NAMI_CONFIG_DIR", configDir, Config.use.get().pipe(provideInstanceEffect(dir)))
 
     expect(yield* FSUtil.use.readFileString(path.join(configDir, ".gitignore"))).toContain("node_modules")
   }).pipe(Effect.provide(testInstanceStoreLayer), Effect.provide(LayerNode.compile(CrossSpawnSpawner.node))),
 )
 
-it.effect("installs dependencies in writable RSMRTK_CONFIG_DIR", () =>
+it.effect("installs dependencies in writable NAMI_CONFIG_DIR", () =>
   Effect.gen(function* () {
     const dir = yield* tmpdirScoped()
     const configDir = path.join(dir, "configdir")
     yield* FSUtil.use.ensureDir(configDir)
 
     yield* withProcessEnv(
-      "RSMRTK_CONFIG_DIR",
+      "NAMI_CONFIG_DIR",
       configDir,
       Config.Service.use((svc) => svc.get().pipe(Effect.andThen(svc.waitForDependencies()))).pipe(
         provideInstanceEffect(dir),
@@ -1213,7 +1213,7 @@ it.effect("global config remains global when project config is disabled", () =>
       local: { model: "local/model" },
     },
     withProcessEnv(
-      "RSMRTK_DISABLE_PROJECT_CONFIG",
+      "NAMI_DISABLE_PROJECT_CONFIG",
       "true",
       Effect.gen(function* () {
         const config = yield* Config.use.get()
@@ -1228,7 +1228,7 @@ it.instance("does not error when only custom agent is a subagent", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* FSUtil.use.writeWithDirs(
-      path.join(test.directory, ".rsmrtk", "agent", "helper.md"),
+      path.join(test.directory, ".nami", "agent", "helper.md"),
       `---
 model: test/model
 mode: subagent
@@ -1367,7 +1367,7 @@ it.instance("migrates legacy write tool to edit permission", () =>
 )
 
 // Managed settings tests
-// Note: preload.ts sets RSMRTK_TEST_MANAGED_CONFIG which Global.Path.managedConfig uses
+// Note: preload.ts sets NAMI_TEST_MANAGED_CONFIG which Global.Path.managedConfig uses
 
 it.instance(
   "managed settings override user settings",
@@ -1405,7 +1405,7 @@ it.instance(
 it.instance("managed jsonc settings override managed json settings", () =>
   Effect.gen(function* () {
     yield* writeManagedSettingsEffect({ model: "managed/json" })
-    yield* writeManagedSettingsEffect({ model: "managed/jsonc" }, "rsmrtk.jsonc")
+    yield* writeManagedSettingsEffect({ model: "managed/jsonc" }, "nami.jsonc")
 
     const config = yield* Config.use.get()
     expect(config.model).toBe("managed/jsonc")
@@ -1570,7 +1570,7 @@ it.instance("project config can override MCP server enabled status", () =>
           },
         },
       },
-      "rsmrtk.jsonc",
+      "nami.jsonc",
     )
 
     const config = yield* Config.use.get()
@@ -1615,7 +1615,7 @@ it.instance("MCP config deep merges preserving base config properties", () =>
           },
         },
       },
-      "rsmrtk.jsonc",
+      "nami.jsonc",
     )
 
     const config = yield* Config.use.get()
@@ -1630,7 +1630,7 @@ it.instance("MCP config deep merges preserving base config properties", () =>
   }),
 )
 
-it.instance("local .rsmrtk config can override MCP from project config", () =>
+it.instance("local .nami config can override MCP from project config", () =>
   Effect.gen(function* () {
     const test = yield* TestInstance
     yield* writeConfigEffect(test.directory, {
@@ -1643,9 +1643,9 @@ it.instance("local .rsmrtk config can override MCP from project config", () =>
         },
       },
     })
-    yield* FSUtil.use.ensureDir(path.join(test.directory, ".rsmrtk"))
+    yield* FSUtil.use.ensureDir(path.join(test.directory, ".nami"))
     yield* writeConfigEffect(
-      path.join(test.directory, ".rsmrtk"),
+      path.join(test.directory, ".nami"),
       {
         $schema: "https://nami.ai/config.json",
         mcp: {
@@ -1656,7 +1656,7 @@ it.instance("local .rsmrtk config can override MCP from project config", () =>
           },
         },
       },
-      "rsmrtk.json",
+      "nami.json",
     )
 
     const config = yield* Config.use.get()
@@ -1675,7 +1675,7 @@ remoteProjectOverride.it.instance(
   () =>
     Effect.gen(function* () {
       const config = yield* Config.use.get()
-      expect(remoteProjectOverride.seen.wellKnown).toBe("https://example.com/.well-known/rsmrtk")
+      expect(remoteProjectOverride.seen.wellKnown).toBe("https://example.com/.well-known/nami")
       expect(config.mcp?.jira?.enabled).toBe(true)
     }),
   {
@@ -1694,7 +1694,7 @@ const trailingSlashWellKnown = wellKnown({
 trailingSlashWellKnown.it.instance("wellknown URL with trailing slash is normalized", () =>
   Effect.gen(function* () {
     yield* Config.use.get()
-    expect(trailingSlashWellKnown.seen.wellKnown).toBe("https://example.com/.well-known/rsmrtk")
+    expect(trailingSlashWellKnown.seen.wellKnown).toBe("https://example.com/.well-known/nami")
   }),
 )
 
@@ -1721,7 +1721,7 @@ test("remote well-known config can use FetchHttpClient layer", async () => {
         Config.Service.use((svc) =>
           Effect.gen(function* () {
             const config = yield* svc.get()
-            expect(fetchedUrl).toBe(`${server.url.origin}/.well-known/rsmrtk`)
+            expect(fetchedUrl).toBe(`${server.url.origin}/.well-known/nami`)
             expect(config.mcp?.jira?.enabled).toBe(true)
           }),
         ),
@@ -1748,7 +1748,7 @@ test("remote well-known config can use FetchHttpClient layer", async () => {
 
 const templatedHeaderWellKnown = wellKnown({
   remoteConfig: {
-    url: "https://config.example.com/rsmrtk.json",
+    url: "https://config.example.com/nami.json",
     headers: { Authorization: "Bearer {env:TEST_TOKEN}" },
   },
   remote: {
@@ -1759,8 +1759,8 @@ const templatedHeaderWellKnown = wellKnown({
 templatedHeaderWellKnown.it.instance("wellknown remote_config supports templated env vars in headers", () =>
   Effect.gen(function* () {
     const config = yield* Config.use.get()
-    expect(templatedHeaderWellKnown.seen.wellKnown).toBe("https://example.com/.well-known/rsmrtk")
-    expect(templatedHeaderWellKnown.seen.remote).toBe("https://config.example.com/rsmrtk.json")
+    expect(templatedHeaderWellKnown.seen.wellKnown).toBe("https://example.com/.well-known/nami")
+    expect(templatedHeaderWellKnown.seen.remote).toBe("https://config.example.com/nami.json")
     expect(templatedHeaderWellKnown.seen.authorization).toBe("Bearer test-token")
     expect(config.mcp?.confluence?.enabled).toBe(true)
   }),
@@ -1770,7 +1770,7 @@ const remotePrecedenceWellKnown = wellKnown({
   config: {
     mcp: { confluence: { type: "remote", url: "https://confluence.example.com/mcp", enabled: false } },
   },
-  remoteConfig: { url: "https://config.example.com/{env:TEST_TOKEN}/rsmrtk.json" },
+  remoteConfig: { url: "https://config.example.com/{env:TEST_TOKEN}/nami.json" },
   remote: {
     config: { mcp: { confluence: { type: "remote", url: "https://confluence.example.com/mcp", enabled: true } } },
   },
@@ -1781,14 +1781,14 @@ remotePrecedenceWellKnown.it.instance(
   () =>
     Effect.gen(function* () {
       const config = yield* Config.use.get()
-      expect(remotePrecedenceWellKnown.seen.remote).toBe("https://config.example.com/test-token/rsmrtk.json")
+      expect(remotePrecedenceWellKnown.seen.remote).toBe("https://config.example.com/test-token/nami.json")
       expect(config.mcp?.confluence?.enabled).toBe(true)
     }),
 )
 
 const envIsolationWellKnown = wellKnown({
   remoteConfig: {
-    url: "https://config.example.com/rsmrtk.json",
+    url: "https://config.example.com/nami.json",
     headers: { Authorization: "Bearer {env:TEST_TOKEN}" },
   },
   remote: {
@@ -1812,7 +1812,7 @@ envIsolationWellKnown.it.instance(
 const nullConfigWellKnown = wellKnown({
   wellKnown: {
     config: null,
-    remote_config: { url: "https://config.example.com/rsmrtk.json" },
+    remote_config: { url: "https://config.example.com/nami.json" },
   },
   remote: {
     mcp: { confluence: { type: "remote", url: "https://confluence.example.com/mcp", enabled: true } },
@@ -1822,26 +1822,26 @@ const nullConfigWellKnown = wellKnown({
 nullConfigWellKnown.it.instance("wellknown config null is treated as absent", () =>
   Effect.gen(function* () {
     const config = yield* Config.use.get()
-    expect(nullConfigWellKnown.seen.remote).toBe("https://config.example.com/rsmrtk.json")
+    expect(nullConfigWellKnown.seen.remote).toBe("https://config.example.com/nami.json")
     expect(config.mcp?.confluence?.enabled).toBe(true)
   }),
 )
 
 const invalidRemoteWellKnown = wellKnown({
-  remoteConfig: { url: "https://config.example.com/rsmrtk.json" },
+  remoteConfig: { url: "https://config.example.com/nami.json" },
   remote: "not an object",
 })
 
 invalidRemoteWellKnown.it.instance("wellknown remote_config rejects non-object config responses", () =>
   Effect.gen(function* () {
     const exit = yield* Config.use.get().pipe(Effect.exit)
-    expect(invalidRemoteWellKnown.seen.remote).toBe("https://config.example.com/rsmrtk.json")
+    expect(invalidRemoteWellKnown.seen.remote).toBe("https://config.example.com/nami.json")
     expect(Exit.isFailure(exit)).toBe(true)
   }),
 )
 
 const loginPageWellKnown = wellKnown({
-  remoteConfig: { url: "https://config.example.com/rsmrtk.json" },
+  remoteConfig: { url: "https://config.example.com/nami.json" },
   remoteHtml: "<!DOCTYPE html><html><head><title>Sign in</title></head><body>Login required</body></html>",
 })
 
@@ -1850,7 +1850,7 @@ loginPageWellKnown.it.instance(
   () =>
     Effect.gen(function* () {
       const exit = yield* Config.use.get().pipe(Effect.exit)
-      expect(loginPageWellKnown.seen.remote).toBe("https://config.example.com/rsmrtk.json")
+      expect(loginPageWellKnown.seen.remote).toBe("https://config.example.com/nami.json")
       expect(Exit.isFailure(exit)).toBe(true)
       const error = Exit.isFailure(exit) ? Cause.squash(exit.cause) : undefined
       expect(NamedError.hasName(error, "ConfigRemoteAuthError")).toBe(true)
@@ -1861,8 +1861,8 @@ loginPageWellKnown.it.instance(
 describe("resolvePluginSpec", () => {
   test("keeps package specs unchanged", async () => {
     await using tmp = await tmpdir()
-    const file = path.join(tmp.path, "rsmrtk.json")
-    expect(await ConfigPlugin.resolvePluginSpec("oh-my-rsmrtk@2.4.3", file)).toBe("oh-my-rsmrtk@2.4.3")
+    const file = path.join(tmp.path, "nami.json")
+    expect(await ConfigPlugin.resolvePluginSpec("oh-my-nami@2.4.3", file)).toBe("oh-my-nami@2.4.3")
     expect(await ConfigPlugin.resolvePluginSpec("@scope/pkg", file)).toBe("@scope/pkg")
   })
 
@@ -1877,7 +1877,7 @@ describe("resolvePluginSpec", () => {
       },
     })
 
-    const file = path.join(tmp.path, "rsmrtk.json")
+    const file = path.join(tmp.path, "nami.json")
     const hit = await ConfigPlugin.resolvePluginSpec(".\\plugin", file)
     expect(ConfigPlugin.pluginSpecifier(hit)).toBe(pathToFileURL(path.join(tmp.path, "plugin", "index.ts")).href)
   })
@@ -1889,7 +1889,7 @@ describe("resolvePluginSpec", () => {
       },
     })
 
-    const file = path.join(tmp.path, "rsmrtk.json")
+    const file = path.join(tmp.path, "nami.json")
     const hit = await ConfigPlugin.resolvePluginSpec("./plugin.ts", file)
     expect(ConfigPlugin.pluginSpecifier(hit)).toBe(pathToFileURL(path.join(tmp.path, "plugin.ts")).href)
   })
@@ -1908,7 +1908,7 @@ describe("resolvePluginSpec", () => {
       },
     })
 
-    const file = path.join(tmp.path, "rsmrtk.json")
+    const file = path.join(tmp.path, "nami.json")
     const hit = await ConfigPlugin.resolvePluginSpec("./plugin", file)
     expect(ConfigPlugin.pluginSpecifier(hit)).toBe(pathToFileURL(path.join(tmp.path, "plugin")).href)
   })
@@ -1922,7 +1922,7 @@ describe("resolvePluginSpec", () => {
       },
     })
 
-    const file = path.join(tmp.path, "rsmrtk.json")
+    const file = path.join(tmp.path, "nami.json")
     const hit = await ConfigPlugin.resolvePluginSpec("./plugin", file)
     expect(ConfigPlugin.pluginSpecifier(hit)).toBe(pathToFileURL(path.join(tmp.path, "plugin", "index.ts")).href)
   })
@@ -1951,7 +1951,7 @@ describe("deduplicatePluginOrigins", () => {
   })
 
   test("keeps path plugins separate from package plugins", () => {
-    const plugins = ["oh-my-rsmrtk@2.4.3", "file:///project/.rsmrtk/plugin/oh-my-rsmrtk.js"]
+    const plugins = ["oh-my-nami@2.4.3", "file:///project/.nami/plugin/oh-my-nami.js"]
 
     const result = dedupe(plugins)
 
@@ -1959,11 +1959,11 @@ describe("deduplicatePluginOrigins", () => {
   })
 
   test("deduplicates direct path plugins by exact spec", () => {
-    const plugins = ["file:///project/.rsmrtk/plugin/demo.ts", "file:///project/.rsmrtk/plugin/demo.ts"]
+    const plugins = ["file:///project/.nami/plugin/demo.ts", "file:///project/.nami/plugin/demo.ts"]
 
     const result = dedupe(plugins)
 
-    expect(result).toEqual(["file:///project/.rsmrtk/plugin/demo.ts"])
+    expect(result).toEqual(["file:///project/.nami/plugin/demo.ts"])
   })
 
   test("preserves order of remaining plugins", () => {
@@ -1980,7 +1980,7 @@ describe("deduplicatePluginOrigins", () => {
       Effect.gen(function* () {
         const test = yield* TestInstance
         yield* FSUtil.use.writeWithDirs(
-          path.join(test.directory, ".rsmrtk", "plugin", "my-plugin.js"),
+          path.join(test.directory, ".nami", "plugin", "my-plugin.js"),
           "export default {}",
         )
 
@@ -1992,12 +1992,12 @@ describe("deduplicatePluginOrigins", () => {
   )
 })
 
-describe("RSMRTK_DISABLE_PROJECT_CONFIG", () => {
+describe("NAMI_DISABLE_PROJECT_CONFIG", () => {
   it.instance(
     "skips project config files when flag is set",
     () =>
       withProcessEnv(
-        "RSMRTK_DISABLE_PROJECT_CONFIG",
+        "NAMI_DISABLE_PROJECT_CONFIG",
         "true",
         Effect.gen(function* () {
           const config = yield* Config.use.get()
@@ -2008,14 +2008,14 @@ describe("RSMRTK_DISABLE_PROJECT_CONFIG", () => {
     { config: { model: "project/model", username: "project-user" } },
   )
 
-  it.instance("skips project .rsmrtk/ directories when flag is set", () =>
+  it.instance("skips project .nami/ directories when flag is set", () =>
     withProcessEnv(
-      "RSMRTK_DISABLE_PROJECT_CONFIG",
+      "NAMI_DISABLE_PROJECT_CONFIG",
       "true",
       Effect.gen(function* () {
         const test = yield* TestInstance
         yield* FSUtil.use.writeWithDirs(
-          path.join(test.directory, ".rsmrtk", "command", "test-cmd.md"),
+          path.join(test.directory, ".nami", "command", "test-cmd.md"),
           "# Test Command\nThis is a test command.",
         )
         const directories = yield* Config.use.directories()
@@ -2026,7 +2026,7 @@ describe("RSMRTK_DISABLE_PROJECT_CONFIG", () => {
 
   it.instance("still loads global config when flag is set", () =>
     withProcessEnv(
-      "RSMRTK_DISABLE_PROJECT_CONFIG",
+      "NAMI_DISABLE_PROJECT_CONFIG",
       "true",
       Effect.gen(function* () {
         const config = yield* Config.use.get()
@@ -2040,7 +2040,7 @@ describe("RSMRTK_DISABLE_PROJECT_CONFIG", () => {
     "skips relative instructions with warning when flag is set but no config dir",
     () =>
       withProcessEnvs(
-        { RSMRTK_CONFIG_DIR: undefined, RSMRTK_DISABLE_PROJECT_CONFIG: "true" },
+        { NAMI_CONFIG_DIR: undefined, NAMI_DISABLE_PROJECT_CONFIG: "true" },
         Effect.gen(function* () {
           const test = yield* TestInstance
           yield* FSUtil.use.writeWithDirs(path.join(test.directory, "CUSTOM.md"), "# Custom Instructions")
@@ -2053,12 +2053,12 @@ describe("RSMRTK_DISABLE_PROJECT_CONFIG", () => {
   )
 
   it.instance(
-    "RSMRTK_CONFIG_DIR still works when flag is set",
+    "NAMI_CONFIG_DIR still works when flag is set",
     () =>
       Effect.gen(function* () {
         const configDir = yield* tmpdirScoped({ config: { model: "configdir/model" } })
         yield* withProcessEnvs(
-          { RSMRTK_DISABLE_PROJECT_CONFIG: "true", RSMRTK_CONFIG_DIR: configDir },
+          { NAMI_DISABLE_PROJECT_CONFIG: "true", NAMI_CONFIG_DIR: configDir },
           Effect.gen(function* () {
             const config = yield* Config.use.get()
             expect(config.model).toBe("configdir/model")
@@ -2069,13 +2069,13 @@ describe("RSMRTK_DISABLE_PROJECT_CONFIG", () => {
   )
 })
 
-// Regression for #28206: malformed RSMRTK_PERMISSION JSON used to crash
+// Regression for #28206: malformed NAMI_PERMISSION JSON used to crash
 // the app on startup with an unhandled SyntaxError. Loading the config with
 // an invalid JSON value in this env var should not throw.
-describe("RSMRTK_PERMISSION env var", () => {
-  it.instance("does not crash when RSMRTK_PERMISSION contains invalid JSON", () =>
+describe("NAMI_PERMISSION env var", () => {
+  it.instance("does not crash when NAMI_PERMISSION contains invalid JSON", () =>
     withProcessEnv(
-      "RSMRTK_PERMISSION",
+      "NAMI_PERMISSION",
       "{invalid",
       Effect.gen(function* () {
         const config = yield* Config.use.get()
@@ -2086,13 +2086,13 @@ describe("RSMRTK_PERMISSION env var", () => {
   )
 })
 
-describe("RSMRTK_CONFIG_CONTENT token substitution", () => {
-  it.instance("substitutes {env:} tokens in RSMRTK_CONFIG_CONTENT", () =>
+describe("NAMI_CONFIG_CONTENT token substitution", () => {
+  it.instance("substitutes {env:} tokens in NAMI_CONFIG_CONTENT", () =>
     withProcessEnv(
       "TEST_CONFIG_VAR",
       "test_api_key_12345",
       withProcessEnv(
-        "RSMRTK_CONFIG_CONTENT",
+        "NAMI_CONFIG_CONTENT",
         JSON.stringify({
           $schema: "https://nami.ai/config.json",
           username: "{env:TEST_CONFIG_VAR}",
@@ -2105,12 +2105,12 @@ describe("RSMRTK_CONFIG_CONTENT token substitution", () => {
     ),
   )
 
-  it.instance("substitutes {file:} tokens in RSMRTK_CONFIG_CONTENT", () =>
+  it.instance("substitutes {file:} tokens in NAMI_CONFIG_CONTENT", () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
       yield* FSUtil.use.writeWithDirs(path.join(test.directory, "api_key.txt"), "secret_key_from_file")
       yield* withProcessEnv(
-        "RSMRTK_CONFIG_CONTENT",
+        "NAMI_CONFIG_CONTENT",
         JSON.stringify({
           $schema: "https://nami.ai/config.json",
           username: "{file:./api_key.txt}",
@@ -2132,9 +2132,9 @@ test("parseManagedPlist strips MDM metadata keys", async () => {
     ConfigParse.jsonc(
       await ConfigManaged.parseManagedPlist(
         JSON.stringify({
-          PayloadDisplayName: "Rsmrtk Managed",
-          PayloadIdentifier: "ai.rsmrtk.managed.test",
-          PayloadType: "ai.rsmrtk.managed",
+          PayloadDisplayName: "Nami Managed",
+          PayloadIdentifier: "ai.nami.managed.test",
+          PayloadType: "ai.nami.managed",
           PayloadUUID: "AAAA-BBBB-CCCC",
           PayloadVersion: 1,
           _manualProfile: true,

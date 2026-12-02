@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import type { Hooks } from "@rsmrtk/plugin"
+import type { Hooks } from "@nami/plugin"
 import { CopilotAuthPlugin } from "@/plugin/github-copilot/copilot"
 
 type ChatHeaders = NonNullable<Hooks["chat.headers"]>

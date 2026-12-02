@@ -36,10 +36,10 @@ nami serve --cors http://localhost:5173 --cors https://app.example.com
 
 ### 인증
 
-`RSMRTK_SERVER_PASSWORD`를 설정하여 서버를 HTTP Basic auth로 보호합니다. `nami` 또는 `RSMRTK_SERVER_USERNAME`를 오버라이드로 설정하는 사용자의 기본값. 이것은 `nami serve`와 `nami web` 둘 다에 적용합니다.
+`NAMI_SERVER_PASSWORD`를 설정하여 서버를 HTTP Basic auth로 보호합니다. `nami` 또는 `NAMI_SERVER_USERNAME`를 오버라이드로 설정하는 사용자의 기본값. 이것은 `nami serve`와 `nami web` 둘 다에 적용합니다.
 
 ```bash
-RSMRTK_SERVER_PASSWORD=your-password nami serve
+NAMI_SERVER_PASSWORD=your-password nami serve
 ```
 
 ---

@@ -1,6 +1,6 @@
 import { describe, expect } from "bun:test"
 import { ConfigProvider, Effect, Layer } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
 import { RuntimeFlags } from "../../src/effect/runtime-flags"
 import { it } from "../lib/effect"
 
@@ -23,18 +23,18 @@ describe("RuntimeFlags", () => {
       const flags = yield* readFlags.pipe(
         Effect.provide(
           fromConfig({
-            RSMRTK_PURE: "true",
-            RSMRTK_DISABLE_DEFAULT_PLUGINS: "true",
-            RSMRTK_AUTO_SHARE: "true",
-            RSMRTK_DISABLE_EMBEDDED_WEB_UI: "true",
-            RSMRTK_DISABLE_EXTERNAL_SKILLS: "true",
-            RSMRTK_DISABLE_LSP_DOWNLOAD: "true",
-            RSMRTK_EXPERIMENTAL: "true",
-            RSMRTK_ENABLE_EXA: "true",
-            RSMRTK_ENABLE_PARALLEL: "true",
-            RSMRTK_ENABLE_EXPERIMENTAL_MODELS: "true",
-            RSMRTK_ENABLE_QUESTION_TOOL: "true",
-            RSMRTK_CLIENT: "desktop",
+            NAMI_PURE: "true",
+            NAMI_DISABLE_DEFAULT_PLUGINS: "true",
+            NAMI_AUTO_SHARE: "true",
+            NAMI_DISABLE_EMBEDDED_WEB_UI: "true",
+            NAMI_DISABLE_EXTERNAL_SKILLS: "true",
+            NAMI_DISABLE_LSP_DOWNLOAD: "true",
+            NAMI_EXPERIMENTAL: "true",
+            NAMI_ENABLE_EXA: "true",
+            NAMI_ENABLE_PARALLEL: "true",
+            NAMI_ENABLE_EXPERIMENTAL_MODELS: "true",
+            NAMI_ENABLE_QUESTION_TOOL: "true",
+            NAMI_CLIENT: "desktop",
           }),
         ),
       )
@@ -65,12 +65,12 @@ describe("RuntimeFlags", () => {
     }),
   )
 
-  it.effect("layer parses RSMRTK_EXPERIMENTAL_LSP_TY", () =>
+  it.effect("layer parses NAMI_EXPERIMENTAL_LSP_TY", () =>
     Effect.gen(function* () {
       const flags = yield* readFlags.pipe(
         Effect.provide(
           fromConfig({
-            RSMRTK_EXPERIMENTAL_LSP_TY: "true",
+            NAMI_EXPERIMENTAL_LSP_TY: "true",
           }),
         ),
       )
@@ -81,8 +81,8 @@ describe("RuntimeFlags", () => {
 
   it.effect("enables native LLM via dedicated flag only", () =>
     Effect.gen(function* () {
-      const explicit = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_EXPERIMENTAL_NATIVE_LLM: "true" })))
-      const umbrella = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_EXPERIMENTAL: "true" })))
+      const explicit = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_EXPERIMENTAL_NATIVE_LLM: "true" })))
+      const umbrella = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_EXPERIMENTAL: "true" })))
 
       expect(explicit.experimentalNativeLlm).toBe(true)
       expect(umbrella.experimentalNativeLlm).toBe(false)
@@ -91,8 +91,8 @@ describe("RuntimeFlags", () => {
 
   it.effect("enables WebSockets via dedicated flag only", () =>
     Effect.gen(function* () {
-      const explicit = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_EXPERIMENTAL_WEBSOCKETS: "true" })))
-      const umbrella = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_EXPERIMENTAL: "true" })))
+      const explicit = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_EXPERIMENTAL_WEBSOCKETS: "true" })))
+      const umbrella = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_EXPERIMENTAL: "true" })))
 
       expect(explicit.experimentalWebSockets).toBe(true)
       expect(umbrella.experimentalWebSockets).toBe(false)
@@ -139,9 +139,9 @@ describe("RuntimeFlags", () => {
     }),
   )
 
-  it.effect("disableExternalSkills reads RSMRTK_DISABLE_EXTERNAL_SKILLS", () =>
+  it.effect("disableExternalSkills reads NAMI_DISABLE_EXTERNAL_SKILLS", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_DISABLE_EXTERNAL_SKILLS: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_DISABLE_EXTERNAL_SKILLS: "true" })))
 
       expect(flags.disableExternalSkills).toBe(true)
     }),
@@ -155,9 +155,9 @@ describe("RuntimeFlags", () => {
     }),
   )
 
-  it.effect("disableLspDownload reads RSMRTK_DISABLE_LSP_DOWNLOAD", () =>
+  it.effect("disableLspDownload reads NAMI_DISABLE_LSP_DOWNLOAD", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_DISABLE_LSP_DOWNLOAD: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_DISABLE_LSP_DOWNLOAD: "true" })))
 
       expect(flags.disableLspDownload).toBe(true)
     }),
@@ -171,45 +171,45 @@ describe("RuntimeFlags", () => {
     }),
   )
 
-  it.effect("disableClaudeCodePrompt reads RSMRTK_DISABLE_CLAUDE_CODE_PROMPT", () =>
+  it.effect("disableClaudeCodePrompt reads NAMI_DISABLE_CLAUDE_CODE_PROMPT", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_DISABLE_CLAUDE_CODE_PROMPT: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_DISABLE_CLAUDE_CODE_PROMPT: "true" })))
 
       expect(flags.disableClaudeCodePrompt).toBe(true)
     }),
   )
 
-  it.effect("disableClaudeCodePrompt inherits RSMRTK_DISABLE_CLAUDE_CODE", () =>
+  it.effect("disableClaudeCodePrompt inherits NAMI_DISABLE_CLAUDE_CODE", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_DISABLE_CLAUDE_CODE: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_DISABLE_CLAUDE_CODE: "true" })))
 
       expect(flags.disableClaudeCodePrompt).toBe(true)
     }),
   )
 
-  it.effect("experimentalIconDiscovery reads RSMRTK_EXPERIMENTAL_ICON_DISCOVERY", () =>
+  it.effect("experimentalIconDiscovery reads NAMI_EXPERIMENTAL_ICON_DISCOVERY", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_EXPERIMENTAL_ICON_DISCOVERY: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_EXPERIMENTAL_ICON_DISCOVERY: "true" })))
 
       expect(flags.experimentalIconDiscovery).toBe(true)
     }),
   )
 
-  it.effect("experimentalIconDiscovery inherits RSMRTK_EXPERIMENTAL", () =>
+  it.effect("experimentalIconDiscovery inherits NAMI_EXPERIMENTAL", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_EXPERIMENTAL: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_EXPERIMENTAL: "true" })))
 
       expect(flags.experimentalIconDiscovery).toBe(true)
     }),
   )
 
-  it.effect("specific experimental flags override RSMRTK_EXPERIMENTAL", () =>
+  it.effect("specific experimental flags override NAMI_EXPERIMENTAL", () =>
     Effect.gen(function* () {
       const flags = yield* readFlags.pipe(
         Effect.provide(
           fromConfig({
-            RSMRTK_EXPERIMENTAL: "true",
-            RSMRTK_EXPERIMENTAL_ICON_DISCOVERY: "false",
+            NAMI_EXPERIMENTAL: "true",
+            NAMI_EXPERIMENTAL_ICON_DISCOVERY: "false",
           }),
         ),
       )
@@ -226,12 +226,12 @@ describe("RuntimeFlags", () => {
     }),
   )
 
-  it.effect("experimentalOxfmt is enabled by RSMRTK_EXPERIMENTAL_OXFMT", () =>
+  it.effect("experimentalOxfmt is enabled by NAMI_EXPERIMENTAL_OXFMT", () =>
     Effect.gen(function* () {
       const flags = yield* readFlags.pipe(
         Effect.provide(
           fromConfig({
-            RSMRTK_EXPERIMENTAL_OXFMT: "true",
+            NAMI_EXPERIMENTAL_OXFMT: "true",
           }),
         ),
       )
@@ -240,12 +240,12 @@ describe("RuntimeFlags", () => {
     }),
   )
 
-  it.effect("experimentalOxfmt inherits RSMRTK_EXPERIMENTAL", () =>
+  it.effect("experimentalOxfmt inherits NAMI_EXPERIMENTAL", () =>
     Effect.gen(function* () {
       const flags = yield* readFlags.pipe(
         Effect.provide(
           fromConfig({
-            RSMRTK_EXPERIMENTAL: "true",
+            NAMI_EXPERIMENTAL: "true",
           }),
         ),
       )
@@ -258,19 +258,19 @@ describe("RuntimeFlags", () => {
     { name: "absent", config: {}, expected: undefined },
     {
       name: "valid positive integer",
-      config: { RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "1234" },
+      config: { NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "1234" },
       expected: 1234,
     },
     {
       name: "invalid string",
-      config: { RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "nope" },
+      config: { NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "nope" },
       expected: undefined,
     },
-    { name: "zero", config: { RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "0" }, expected: undefined },
-    { name: "negative", config: { RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "-1" }, expected: undefined },
+    { name: "zero", config: { NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "0" }, expected: undefined },
+    { name: "negative", config: { NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "-1" }, expected: undefined },
     {
       name: "non-integer",
-      config: { RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "1.5" },
+      config: { NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "1.5" },
       expected: undefined,
     },
   ]) {
@@ -287,19 +287,19 @@ describe("RuntimeFlags", () => {
     { name: "absent", config: {}, expected: undefined },
     {
       name: "valid positive integer",
-      config: { RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "1234" },
+      config: { NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "1234" },
       expected: 1234,
     },
     {
       name: "invalid string",
-      config: { RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "nope" },
+      config: { NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "nope" },
       expected: undefined,
     },
-    { name: "zero", config: { RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "0" }, expected: undefined },
-    { name: "negative", config: { RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "-1" }, expected: undefined },
+    { name: "zero", config: { NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "0" }, expected: undefined },
+    { name: "negative", config: { NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "-1" }, expected: undefined },
     {
       name: "non-integer",
-      config: { RSMRTK_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "1.5" },
+      config: { NAMI_EXPERIMENTAL_OUTPUT_TOKEN_MAX: "1.5" },
       expected: undefined,
     },
   ]) {
@@ -319,14 +319,14 @@ describe("RuntimeFlags", () => {
         Effect.provide(
           ConfigProvider.layer(
             ConfigProvider.fromUnknown({
-              RSMRTK_PURE: "true",
-              RSMRTK_DISABLE_DEFAULT_PLUGINS: "true",
-              RSMRTK_DISABLE_EXTERNAL_SKILLS: "true",
-              RSMRTK_DISABLE_LSP_DOWNLOAD: "true",
-              RSMRTK_EXPERIMENTAL: "true",
-              RSMRTK_ENABLE_EXA: "true",
-              RSMRTK_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "1234",
-              RSMRTK_CLIENT: "desktop",
+              NAMI_PURE: "true",
+              NAMI_DISABLE_DEFAULT_PLUGINS: "true",
+              NAMI_DISABLE_EXTERNAL_SKILLS: "true",
+              NAMI_DISABLE_LSP_DOWNLOAD: "true",
+              NAMI_EXPERIMENTAL: "true",
+              NAMI_ENABLE_EXA: "true",
+              NAMI_EXPERIMENTAL_BASH_DEFAULT_TIMEOUT_MS: "1234",
+              NAMI_CLIENT: "desktop",
             }),
           ),
         ),
@@ -356,17 +356,17 @@ describe("RuntimeFlags", () => {
     }),
   )
 
-  it.effect("disableClaudeCodeSkills reads RSMRTK_DISABLE_CLAUDE_CODE_SKILLS", () =>
+  it.effect("disableClaudeCodeSkills reads NAMI_DISABLE_CLAUDE_CODE_SKILLS", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_DISABLE_CLAUDE_CODE_SKILLS: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_DISABLE_CLAUDE_CODE_SKILLS: "true" })))
 
       expect(flags.disableClaudeCodeSkills).toBe(true)
     }),
   )
 
-  it.effect("disableClaudeCodeSkills inherits RSMRTK_DISABLE_CLAUDE_CODE", () =>
+  it.effect("disableClaudeCodeSkills inherits NAMI_DISABLE_CLAUDE_CODE", () =>
     Effect.gen(function* () {
-      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ RSMRTK_DISABLE_CLAUDE_CODE: "true" })))
+      const flags = yield* readFlags.pipe(Effect.provide(fromConfig({ NAMI_DISABLE_CLAUDE_CODE: "true" })))
 
       expect(flags.disableClaudeCodeSkills).toBe(true)
     }),

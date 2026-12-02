@@ -1,4 +1,4 @@
-import type { FileNode } from "@rsmrtk/sdk/v2"
+import type { FileNode } from "@nami/sdk/v2"
 
 export type FileTreeV2Model = {
   children: ReadonlyMap<string, readonly FileTreeV2Node[]>

@@ -1,19 +1,19 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { httpClient } from "@nami/core/effect/app-node-platform"
 import { Effect, Layer, Schema, Context, Stream } from "effect"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/unstable/http"
 import { withTransientReadRetry } from "@/util/effect-http-client"
 import { errorMessage } from "@/util/error"
 import { ChildProcess } from "effect/unstable/process"
-import { AppProcess } from "@rsmrtk/core/process"
+import { AppProcess } from "@nami/core/process"
 import path from "path"
-import { makeRuntime } from "@rsmrtk/core/effect/runtime"
+import { makeRuntime } from "@nami/core/effect/runtime"
 import semver from "semver"
-import { InstallationChannel, InstallationVersion } from "@rsmrtk/core/installation/version"
-import { NpmConfig } from "@rsmrtk/core/npm-config"
-import { InstallationEvent } from "@rsmrtk/schema/installation-event"
+import { InstallationChannel, InstallationVersion } from "@nami/core/installation/version"
+import { NpmConfig } from "@nami/core/npm-config"
+import { InstallationEvent } from "@nami/schema/installation-event"
 
 export type Method = "curl" | "npm" | "yarn" | "pnpm" | "bun" | "brew" | "scoop" | "choco" | "unknown"
 
@@ -39,7 +39,7 @@ export const Info = Schema.Struct({
 export type Info = Schema.Schema.Type<typeof Info>
 
 export function userAgent(client = "cli") {
-  return `rsmrtk/${InstallationChannel}/${InstallationVersion}/${client}`
+  return `nami/${InstallationChannel}/${InstallationVersion}/${client}`
 }
 
 export const USER_AGENT = userAgent()
@@ -79,7 +79,7 @@ export interface Interface {
   readonly upgrade: (method: Method, target: string) => Effect.Effect<void, UpgradeFailedError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Installation") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Installation") {}
 
 export const use = serviceUse(Service)
 
@@ -123,11 +123,11 @@ const layer: Layer.Layer<Service, never, HttpClient.HttpClient | AppProcess.Serv
     )
 
     const getBrewFormula = Effect.fnUntraced(function* () {
-      const tapFormula = yield* text(["brew", "list", "--formula", "anomalyco/tap/rsmrtk"])
-      if (tapFormula.includes("rsmrtk")) return "anomalyco/tap/rsmrtk"
-      const coreFormula = yield* text(["brew", "list", "--formula", "rsmrtk"])
-      if (coreFormula.includes("rsmrtk")) return "rsmrtk"
-      return "rsmrtk"
+      const tapFormula = yield* text(["brew", "list", "--formula", "anomalyco/tap/nami"])
+      if (tapFormula.includes("nami")) return "anomalyco/tap/nami"
+      const coreFormula = yield* text(["brew", "list", "--formula", "nami"])
+      if (coreFormula.includes("nami")) return "nami"
+      return "nami"
     })
 
     const upgradeFailure = (method: Method, result?: { code: number; stdout: string; stderr: string }) => {
@@ -172,7 +172,7 @@ const layer: Layer.Layer<Service, never, HttpClient.HttpClient | AppProcess.Serv
         }
       }),
       method: Effect.fn("Installation.method")(function* () {
-        if (process.execPath.includes(path.join(".rsmrtk", "bin"))) return "curl" as Method
+        if (process.execPath.includes(path.join(".nami", "bin"))) return "curl" as Method
         if (process.execPath.includes(path.join(".local", "bin"))) return "curl" as Method
         const exec = process.execPath.toLowerCase()
 
@@ -181,9 +181,9 @@ const layer: Layer.Layer<Service, never, HttpClient.HttpClient | AppProcess.Serv
           { name: "yarn", command: () => text(["yarn", "global", "list"]) },
           { name: "pnpm", command: () => text(["pnpm", "list", "-g", "--depth=0"]) },
           { name: "bun", command: () => text(["bun", "pm", "ls", "-g"]) },
-          { name: "brew", command: () => text(["brew", "list", "--formula", "rsmrtk"]) },
-          { name: "scoop", command: () => text(["scoop", "list", "rsmrtk"]) },
-          { name: "choco", command: () => text(["choco", "list", "--limit-output", "rsmrtk"]) },
+          { name: "brew", command: () => text(["brew", "list", "--formula", "nami"]) },
+          { name: "scoop", command: () => text(["scoop", "list", "nami"]) },
+          { name: "choco", command: () => text(["choco", "list", "--limit-output", "nami"]) },
         ]
 
         checks.sort((a, b) => {
@@ -197,7 +197,7 @@ const layer: Layer.Layer<Service, never, HttpClient.HttpClient | AppProcess.Serv
         for (const check of checks) {
           const output = yield* check.command()
           const installedName =
-            check.name === "brew" || check.name === "choco" || check.name === "scoop" ? "rsmrtk" : "nami-ai"
+            check.name === "brew" || check.name === "choco" || check.name === "scoop" ? "nami" : "nami-ai"
           if (output.includes(installedName)) {
             return check.name
           }
@@ -216,7 +216,7 @@ const layer: Layer.Layer<Service, never, HttpClient.HttpClient | AppProcess.Serv
             return info.formulae[0].versions.stable
           }
           const response = yield* httpOk.execute(
-            HttpClientRequest.get("https://formulae.brew.sh/api/formula/rsmrtk.json").pipe(
+            HttpClientRequest.get("https://formulae.brew.sh/api/formula/nami.json").pipe(
               HttpClientRequest.acceptJson,
             ),
           )
@@ -237,7 +237,7 @@ const layer: Layer.Layer<Service, never, HttpClient.HttpClient | AppProcess.Serv
         if (detectedMethod === "choco") {
           const response = yield* httpOk.execute(
             HttpClientRequest.get(
-              "https://community.chocolatey.org/api/v2/Packages?$filter=Id%20eq%20%27rsmrtk%27%20and%20IsLatestVersion&$select=Version",
+              "https://community.chocolatey.org/api/v2/Packages?$filter=Id%20eq%20%27nami%27%20and%20IsLatestVersion&$select=Version",
             ).pipe(HttpClientRequest.setHeaders({ Accept: "application/json;odata=verbose" })),
           )
           const data = yield* HttpClientResponse.schemaBodyJson(ChocoPackage)(response)
@@ -300,10 +300,10 @@ const layer: Layer.Layer<Service, never, HttpClient.HttpClient | AppProcess.Serv
             break
           }
           case "choco":
-            upgradeResult = yield* run(["choco", "upgrade", "rsmrtk", `--version=${target}`, "-y"])
+            upgradeResult = yield* run(["choco", "upgrade", "nami", `--version=${target}`, "-y"])
             break
           case "scoop":
-            upgradeResult = yield* run(["scoop", "install", `rsmrtk@${target}`])
+            upgradeResult = yield* run(["scoop", "install", `nami@${target}`])
             break
           default:
             return yield* new UpgradeFailedError({ stderr: `Unknown installation method: ${m}` })

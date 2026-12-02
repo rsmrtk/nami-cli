@@ -22,8 +22,8 @@ jobs:
         id: committer
         uses: ./.github/actions/setup-git-committer
         with:
-          nami-app-id: ${{ vars.RSMRTK_APP_ID }}
-          nami-app-secret: ${{ secrets.RSMRTK_APP_SECRET }}
+          nami-app-id: ${{ vars.NAMI_APP_ID }}
+          nami-app-secret: ${{ secrets.NAMI_APP_SECRET }}
 
       - name: Generate
         run: ./script/generate.ts

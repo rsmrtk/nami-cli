@@ -2,7 +2,7 @@ import config from "../../playwright.config"
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3000)
 process.env.PLAYWRIGHT_SERVER_PORT = String(port)
-process.env.RSMRTK_PERFORMANCE_RUN_ID ??= `${new Date().toISOString().replace(/[:.]/g, "-")}-${process.pid}`
+process.env.NAMI_PERFORMANCE_RUN_ID ??= `${new Date().toISOString().replace(/[:.]/g, "-")}-${process.pid}`
 
 export default {
   ...config,

@@ -4,7 +4,7 @@ import {
   TuiStartupProvider,
   TuiTerminalEnvironmentProvider,
   type TuiPaths,
-} from "@rsmrtk/tui/context/runtime"
+} from "@nami/tui/context/runtime"
 import type { ParentProps } from "solid-js"
 
 export function TestTuiContexts(
@@ -17,10 +17,10 @@ export function TestTuiContexts(
   return (
     <TuiPathsProvider
       value={{
-        cwd: props.cwd ?? props.directory ?? "/tmp/rsmrtk/packages/rsmrtk",
-        home: "/tmp/rsmrtk/home",
-        state: "/tmp/rsmrtk/state",
-        worktree: "/tmp/rsmrtk",
+        cwd: props.cwd ?? props.directory ?? "/tmp/nami/packages/nami",
+        home: "/tmp/nami/home",
+        state: "/tmp/nami/state",
+        worktree: "/tmp/nami",
         ...props.paths,
       }}
     >

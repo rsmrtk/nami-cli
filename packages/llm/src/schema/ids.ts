@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { ProviderMetadata } from "@rsmrtk/schema/llm"
+import { ProviderMetadata } from "@nami/schema/llm"
 
 export { ProviderMetadata }
 

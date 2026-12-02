@@ -1,4 +1,4 @@
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 import type { TraceItem } from "@cloudflare/workers-types"
 
 export default {

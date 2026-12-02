@@ -41,8 +41,8 @@ export const Basic = {
   render: () => (
     <div style={{ display: "grid", gap: "8px" }}>
       <mod.Font />
-      <div style={{ "font-family": "var(--font-family-sans)" }}>Rsmrtk Sans Sample</div>
-      <div style={{ "font-family": "var(--font-family-mono)" }}>Rsmrtk Mono Sample</div>
+      <div style={{ "font-family": "var(--font-family-sans)" }}>Nami Sans Sample</div>
+      <div style={{ "font-family": "var(--font-family-mono)" }}>Nami Mono Sample</div>
     </div>
   ),
 }

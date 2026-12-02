@@ -2,22 +2,22 @@ import { expect, test } from "bun:test"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { Flag } from "@rsmrtk/core/flag/flag"
+import { Flag } from "@nami/core/flag/flag"
 import { Deferred, Effect, Latch, Option, Schema, Stream } from "effect"
-import type { RsmrtkEvent } from "../src"
+import type { NamiEvent } from "../src"
 
 test("embedded client uses the real router and handlers", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "rsmrtk-embedded-"))
-  const database = Flag.RSMRTK_DB
-  Flag.RSMRTK_DB = join(directory, "rsmrtk.sqlite")
-  const { AbsolutePath, Agent, Location, Model, Rsmrtk, Prompt, Provider, Session, Tool } = await import("../src")
+  const directory = await mkdtemp(join(tmpdir(), "nami-embedded-"))
+  const database = Flag.NAMI_DB
+  Flag.NAMI_DB = join(directory, "nami.sqlite")
+  const { AbsolutePath, Agent, Location, Model, Nami, Prompt, Provider, Session, Tool } = await import("../src")
   const sessionID = Session.ID.make(`ses_embedded_${crypto.randomUUID()}`)
   const model = Model.Ref.make({ id: Model.ID.make("embedded"), providerID: Provider.ID.make("test") })
 
   try {
     const program = Effect.gen(function* () {
-      const rsmrtk = yield* Rsmrtk.create()
-      yield* rsmrtk.tools.register({
+      const nami = yield* Nami.create()
+      yield* nami.tools.register({
         embedded_tool: Tool.make({
           description: "Embedded test tool",
           input: Schema.Struct({}),
@@ -26,54 +26,54 @@ test("embedded client uses the real router and handlers", async () => {
         }),
       })
 
-      const created = yield* rsmrtk.sessions.create({
+      const created = yield* nami.sessions.create({
         id: sessionID,
         agent: Agent.ID.make("build"),
         location: Location.Ref.make({ directory: AbsolutePath.make(directory) }),
       })
-      yield* rsmrtk.sessions.switchModel({ sessionID, model })
-      const selected = yield* rsmrtk.sessions.get({ sessionID })
-      const page = yield* rsmrtk.sessions.list({ directory: AbsolutePath.make(directory) })
-      const active = yield* rsmrtk.sessions.active()
-      const admitted = yield* rsmrtk.sessions.prompt({
+      yield* nami.sessions.switchModel({ sessionID, model })
+      const selected = yield* nami.sessions.get({ sessionID })
+      const page = yield* nami.sessions.list({ directory: AbsolutePath.make(directory) })
+      const active = yield* nami.sessions.active()
+      const admitted = yield* nami.sessions.prompt({
         sessionID,
         prompt: Prompt.make({ text: "Do not run" }),
         resume: false,
       })
-      const context = yield* rsmrtk.sessions.context({ sessionID })
-      const wake = yield* rsmrtk.sessions.prompt({
+      const context = yield* nami.sessions.context({ sessionID })
+      const wake = yield* nami.sessions.prompt({
         sessionID,
         prompt: Prompt.make({ text: "Promote this input" }),
       })
-      const prompted = yield* rsmrtk.sessions.events({ sessionID }).pipe(
+      const prompted = yield* nami.sessions.events({ sessionID }).pipe(
         Stream.filter((event) => event.type === "session.next.prompted" && event.data.messageID === wake.id),
         Stream.runHead,
         Effect.timeout("10 seconds"),
         Effect.map(Option.getOrThrow),
       )
-      const wakeContext = yield* rsmrtk.sessions.context({ sessionID })
-      const event = yield* rsmrtk.sessions
+      const wakeContext = yield* nami.sessions.context({ sessionID })
+      const event = yield* nami.sessions
         .events({ sessionID })
         .pipe(Stream.take(1), Stream.runHead, Effect.map(Option.getOrUndefined))
       const modelMessage = Option.fromNullishOr(context.find((message) => message.type === "model-switched")).pipe(
         Option.getOrThrow,
       )
-      const message = yield* rsmrtk.sessions.message({ sessionID, messageID: modelMessage.id })
-      yield* rsmrtk.sessions.interrupt({ sessionID })
-      const other = yield* rsmrtk.sessions.create({
+      const message = yield* nami.sessions.message({ sessionID, messageID: modelMessage.id })
+      yield* nami.sessions.interrupt({ sessionID })
+      const other = yield* nami.sessions.create({
         location: Location.Ref.make({ directory: AbsolutePath.make(directory) }),
       })
       const missingSessionID = Session.ID.make(`ses_missing_${crypto.randomUUID()}`)
       const missing = yield* Effect.all(
         [
-          rsmrtk.sessions.events({ sessionID: missingSessionID }).pipe(Stream.runHead, Effect.flip),
-          rsmrtk.sessions.interrupt({ sessionID: missingSessionID }).pipe(Effect.flip),
-          rsmrtk.sessions.message({ sessionID: missingSessionID, messageID: modelMessage.id }).pipe(Effect.flip),
+          nami.sessions.events({ sessionID: missingSessionID }).pipe(Stream.runHead, Effect.flip),
+          nami.sessions.interrupt({ sessionID: missingSessionID }).pipe(Effect.flip),
+          nami.sessions.message({ sessionID: missingSessionID, messageID: modelMessage.id }).pipe(Effect.flip),
         ],
         { concurrency: "unbounded" },
       )
       const missingMessage = yield* Effect.flip(
-        rsmrtk.sessions.message({
+        nami.sessions.message({
           sessionID: other.id,
           messageID: modelMessage.id,
         }),
@@ -99,24 +99,24 @@ test("embedded client uses the real router and handlers", async () => {
     })
     await Effect.runPromise(Effect.scoped(program))
   } finally {
-    Flag.RSMRTK_DB = database
+    Flag.NAMI_DB = database
     await rm(directory, { recursive: true, force: true })
   }
 })
 
 test("Location-owned runner events reach the ready global client", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "rsmrtk-embedded-events-"))
-  const database = Flag.RSMRTK_DB
-  Flag.RSMRTK_DB = join(directory, "rsmrtk.sqlite")
-  const { AbsolutePath, Location, Rsmrtk, Prompt, Session } = await import("../src")
+  const directory = await mkdtemp(join(tmpdir(), "nami-embedded-events-"))
+  const database = Flag.NAMI_DB
+  Flag.NAMI_DB = join(directory, "nami.sqlite")
+  const { AbsolutePath, Location, Nami, Prompt, Session } = await import("../src")
   const sessionID = Session.ID.make(`ses_embedded_${crypto.randomUUID()}`)
 
   try {
     const program = Effect.gen(function* () {
-      const rsmrtk = yield* Rsmrtk.create()
+      const nami = yield* Nami.create()
       const connected = yield* Latch.make(false)
-      const prompted = yield* Deferred.make<RsmrtkEvent>()
-      yield* rsmrtk.events.subscribe().pipe(
+      const prompted = yield* Deferred.make<NamiEvent>()
+      yield* nami.events.subscribe().pipe(
         Stream.runForEach((event) =>
           event.type === "server.connected"
             ? connected.open
@@ -127,39 +127,39 @@ test("Location-owned runner events reach the ready global client", async () => {
         Effect.forkScoped,
       )
       yield* connected.await
-      yield* rsmrtk.sessions.create({
+      yield* nami.sessions.create({
         id: sessionID,
         location: Location.Ref.make({ directory: AbsolutePath.make(directory) }),
       })
-      yield* rsmrtk.sessions.prompt({ sessionID, prompt: Prompt.make({ text: "Observe this input" }) })
+      yield* nami.sessions.prompt({ sessionID, prompt: Prompt.make({ text: "Observe this input" }) })
 
       const event = yield* Deferred.await(prompted).pipe(Effect.timeout("4 seconds"))
       expect(event.durable).toEqual(expect.objectContaining({ aggregateID: sessionID, seq: expect.any(Number) }))
     })
     await Effect.runPromise(Effect.scoped(program))
   } finally {
-    Flag.RSMRTK_DB = database
+    Flag.NAMI_DB = database
     await rm(directory, { recursive: true, force: true })
   }
 }, 10_000)
 
 test("independent embedded hosts do not share live notifications", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "rsmrtk-embedded-hosts-"))
-  const database = Flag.RSMRTK_DB
-  Flag.RSMRTK_DB = join(directory, "rsmrtk.sqlite")
-  const { AbsolutePath, Agent, Location, Rsmrtk, Session } = await import("../src")
+  const directory = await mkdtemp(join(tmpdir(), "nami-embedded-hosts-"))
+  const database = Flag.NAMI_DB
+  Flag.NAMI_DB = join(directory, "nami.sqlite")
+  const { AbsolutePath, Agent, Location, Nami, Session } = await import("../src")
   const sessionID = Session.ID.make(`ses_embedded_${crypto.randomUUID()}`)
 
   try {
     const program = Effect.gen(function* () {
-      const first = yield* Rsmrtk.create()
-      const second = yield* Rsmrtk.create()
+      const first = yield* Nami.create()
+      const second = yield* Nami.create()
       const firstReady = yield* Latch.make(false)
       const secondReady = yield* Latch.make(false)
       const firstEvent = yield* Latch.make(false)
       const secondEvent = yield* Latch.make(false)
       const observe = (ready: Latch.Latch, event: Latch.Latch) =>
-        Stream.runForEach((notification: RsmrtkEvent) =>
+        Stream.runForEach((notification: NamiEvent) =>
           notification.type === "server.connected"
             ? ready.open
             : notification.type === "session.next.agent.switched" && notification.data.sessionID === sessionID
@@ -181,32 +181,32 @@ test("independent embedded hosts do not share live notifications", async () => {
     })
     await Effect.runPromise(Effect.scoped(program))
   } finally {
-    Flag.RSMRTK_DB = database
+    Flag.NAMI_DB = database
     await rm(directory, { recursive: true, force: true })
   }
 }, 10_000)
 
 test("embedded client is available as a Layer service", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "rsmrtk-embedded-layer-"))
-  const database = Flag.RSMRTK_DB
-  Flag.RSMRTK_DB = join(directory, "rsmrtk.sqlite")
-  const { AbsolutePath, Location, Rsmrtk, Session } = await import("../src")
+  const directory = await mkdtemp(join(tmpdir(), "nami-embedded-layer-"))
+  const database = Flag.NAMI_DB
+  Flag.NAMI_DB = join(directory, "nami.sqlite")
+  const { AbsolutePath, Location, Nami, Session } = await import("../src")
   const sessionID = Session.ID.make(`ses_embedded_${crypto.randomUUID()}`)
 
   try {
     const created = await Effect.runPromise(
       Effect.gen(function* () {
-        const rsmrtk = yield* Rsmrtk.Service
-        return yield* rsmrtk.sessions.create({
+        const nami = yield* Nami.Service
+        return yield* nami.sessions.create({
           id: sessionID,
           location: Location.Ref.make({ directory: AbsolutePath.make(directory) }),
         })
-      }).pipe(Effect.provide(Rsmrtk.layer), Effect.scoped),
+      }).pipe(Effect.provide(Nami.layer), Effect.scoped),
     )
 
     expect(created.id).toBe(sessionID)
   } finally {
-    Flag.RSMRTK_DB = database
+    Flag.NAMI_DB = database
     await rm(directory, { recursive: true, force: true })
   }
 })

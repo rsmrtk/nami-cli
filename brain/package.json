@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "bun test ./test",
-    "postinstall": "mkdir -p node_modules/@rsmrtk && ln -sfn ../../../packages/plugin node_modules/@rsmrtk/plugin",
+    "postinstall": "mkdir -p node_modules/@nami && ln -sfn ../../../packages/plugin node_modules/@nami/plugin",
     "eval": "bun evals/run.ts"
   },
   "dependencies": {

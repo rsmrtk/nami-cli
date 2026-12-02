@@ -1,12 +1,12 @@
-import { TextField } from "@rsmrtk/ui/text-field"
+import { TextField } from "@nami/ui/text-field"
 import * as Sentry from "@sentry/solid"
-import { Logo } from "@rsmrtk/ui/logo"
-import { Button } from "@rsmrtk/ui/button"
+import { Logo } from "@nami/ui/logo"
+import { Button } from "@nami/ui/button"
 import { Component, createSignal, onMount, Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { usePlatform } from "@/context/platform"
 import { useLanguage } from "@/context/language"
-import { Icon } from "@rsmrtk/ui/icon"
+import { Icon } from "@nami/ui/icon"
 import { errorDescriptionKey } from "./error-description"
 
 export type InitError = {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import type { Page, Route } from "@playwright/test"
-import { mockRsmrtkServer } from "../../utils/mock-server"
+import { mockNamiServer } from "../../utils/mock-server"
 
 test("applies message latency after a list response gate is released", async () => {
   const events: string[] = []
@@ -12,9 +12,9 @@ test("applies message latency after a list response gate is released", async () 
       return Promise.resolve()
     },
   } as unknown as Page
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     provider: {},
-    directory: "C:/Rsmrtk",
+    directory: "C:/Nami",
     project: {},
     sessions: [{ id: "session" }],
     messageDelay: 25,

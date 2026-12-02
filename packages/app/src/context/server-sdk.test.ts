@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { adaptServerEvent, coalesceServerEvents, enqueueServerEvent, resumeStreamAfterPageShow } from "./server-sdk"
-import type { NamiEvent } from "@rsmrtk/client/promise"
-import type { Event } from "@rsmrtk/sdk/v2/client"
+import type { NamiEvent } from "@nami/client/promise"
+import type { Event } from "@nami/sdk/v2/client"
 
 describe("resumeStreamAfterPageShow", () => {
   test("restarts a stream only after a back-forward cache restore", () => {

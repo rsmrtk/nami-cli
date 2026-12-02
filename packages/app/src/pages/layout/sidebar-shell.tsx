@@ -8,8 +8,8 @@ import {
   type DragEvent,
 } from "@thisbeyond/solid-dnd"
 import { ConstrainDragXAxis } from "@/utils/solid-dnd"
-import { IconButton } from "@rsmrtk/ui/icon-button"
-import { Tooltip, TooltipKeybind } from "@rsmrtk/ui/tooltip"
+import { IconButton } from "@nami/ui/icon-button"
+import { Tooltip, TooltipKeybind } from "@nami/ui/tooltip"
 import { type LocalProject } from "@/context/layout"
 
 export const SidebarContent = (props: {

@@ -1,5 +1,5 @@
-import { MoveSession } from "@rsmrtk/core/control-plane/move-session"
-import { SessionV2 } from "@rsmrtk/core/session"
+import { MoveSession } from "@nami/core/control-plane/move-session"
+import { SessionV2 } from "@nami/core/session"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { RootHttpApi } from "../api"

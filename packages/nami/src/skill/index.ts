@@ -1,19 +1,19 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import path from "path"
 import { Effect, Layer, Context, Schema } from "effect"
-import { NamedError } from "@rsmrtk/core/util/error"
+import { NamedError } from "@nami/core/util/error"
 import type { Agent } from "@/agent/agent"
 import { EventV2Bridge } from "@/event-v2-bridge"
 import { InstanceState } from "@/effect/instance-state"
-import { Global } from "@rsmrtk/core/global"
-import { SkillPlugin } from "@rsmrtk/core/plugin/skill"
+import { Global } from "@nami/core/global"
+import { SkillPlugin } from "@nami/core/plugin/skill"
 import { Permission } from "@/permission"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { Config } from "@/config/config"
-import { FrontmatterError } from "@rsmrtk/core/v1/config/error"
+import { FrontmatterError } from "@nami/core/v1/config/error"
 import { ConfigMarkdown } from "@/config/markdown"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { Glob } from "@rsmrtk/core/util/glob"
+import { Glob } from "@nami/core/util/glob"
 import { Discovery } from "./discovery"
 import { isRecord } from "@/util/record"
 import { escapeHtml } from "@/util/html"
@@ -21,18 +21,18 @@ import { escapeHtml } from "@/util/html"
 const CLAUDE_EXTERNAL_DIR = ".claude"
 const AGENTS_EXTERNAL_DIR = ".agents"
 const EXTERNAL_SKILL_PATTERN = "skills/**/SKILL.md"
-const RSMRTK_SKILL_PATTERN = "{skill,skills}/**/SKILL.md"
+const NAMI_SKILL_PATTERN = "{skill,skills}/**/SKILL.md"
 const SKILL_PATTERN = "**/SKILL.md"
 
-// Built-in skill that ships with rsmrtk. The model's intuition for what an
-// rsmrtk.json should look like is often wrong, and rsmrtk hard-fails on
+// Built-in skill that ships with nami. The model's intuition for what an
+// nami.json should look like is often wrong, and nami hard-fails on
 // invalid config, so users hit cryptic startup errors. Loading this skill
-// when the model is asked to touch rsmrtk's own config files gives it the
+// when the model is asked to touch nami's own config files gives it the
 // actual schemas instead of guesses.
-const CUSTOMIZE_RSMRTK_SKILL_NAME = "customize-rsmrtk"
-const CUSTOMIZE_RSMRTK_SKILL_DESCRIPTION =
-  "Use ONLY when the user is editing or creating rsmrtk's own configuration: rsmrtk.json, rsmrtk.jsonc, files under .rsmrtk/, or files under ~/.config/rsmrtk/. Also use when creating or fixing rsmrtk agents, subagents, skills, plugins, MCP servers, or permission rules. Do not use for the user's own application code, or for any project that is not configuring rsmrtk itself."
-const CUSTOMIZE_RSMRTK_SKILL_BODY = SkillPlugin.CustomizeRsmrtkContent
+const CUSTOMIZE_NAMI_SKILL_NAME = "customize-nami"
+const CUSTOMIZE_NAMI_SKILL_DESCRIPTION =
+  "Use ONLY when the user is editing or creating nami's own configuration: nami.json, nami.jsonc, files under .nami/, or files under ~/.config/nami/. Also use when creating or fixing nami agents, subagents, skills, plugins, MCP servers, or permission rules. Do not use for the user's own application code, or for any project that is not configuring nami itself."
+const CUSTOMIZE_NAMI_SKILL_BODY = SkillPlugin.CustomizeNamiContent
 
 export const Info = Schema.Struct({
   name: Schema.String,
@@ -204,7 +204,7 @@ const discoverSkills = Effect.fnUntraced(function* (
 
   const configDirs = yield* config.directories()
   for (const dir of configDirs) {
-    yield* scan(state, dir, RSMRTK_SKILL_PATTERN)
+    yield* scan(state, dir, NAMI_SKILL_PATTERN)
   }
 
   const cfg = yield* config.get()
@@ -245,7 +245,7 @@ const loadSkills = Effect.fnUntraced(function* (
   yield* Effect.logInfo("init", { count: Object.keys(state.skills).length })
 })
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Skill") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Skill") {}
 
 const layer = Layer.effect(
   Service,
@@ -275,11 +275,11 @@ const layer = Layer.effect(
         const s: State = { skills: {}, dirs: new Set() }
         // Register the built-in skill BEFORE disk discovery so a user-disk
         // skill with the same name can override it.
-        s.skills[CUSTOMIZE_RSMRTK_SKILL_NAME] = {
-          name: CUSTOMIZE_RSMRTK_SKILL_NAME,
-          description: CUSTOMIZE_RSMRTK_SKILL_DESCRIPTION,
+        s.skills[CUSTOMIZE_NAMI_SKILL_NAME] = {
+          name: CUSTOMIZE_NAMI_SKILL_NAME,
+          description: CUSTOMIZE_NAMI_SKILL_DESCRIPTION,
           location: "<built-in>",
-          content: CUSTOMIZE_RSMRTK_SKILL_BODY,
+          content: CUSTOMIZE_NAMI_SKILL_BODY,
         }
         yield* loadSkills(s, yield* InstanceState.get(discovered), events)
         return s

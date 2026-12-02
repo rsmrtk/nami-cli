@@ -1,1 +1,1 @@
-export * from "@rsmrtk/tui/logo"
+export * from "@nami/tui/logo"

@@ -1,9 +1,9 @@
 import { EOL } from "os"
 import { Effect } from "effect"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { LocationServiceMap, locationServiceMapLayer } from "@rsmrtk/core/location-services"
-import { Location } from "@rsmrtk/core/location"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { Catalog } from "@nami/core/catalog"
+import { LocationServiceMap, locationServiceMapLayer } from "@nami/core/location-services"
+import { Location } from "@nami/core/location"
+import { AbsolutePath } from "@nami/core/schema"
 import { effectCmd } from "../../effect-cmd"
 
 export const V2Command = effectCmd({

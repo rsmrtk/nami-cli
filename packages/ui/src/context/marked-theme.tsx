@@ -1,7 +1,7 @@
 import type { ThemeRegistrationResolved } from "@pierre/diffs"
 
-export const RsmrtkTheme = {
-  name: "Rsmrtk",
+export const NamiTheme = {
+  name: "Nami",
   bg: "var(--color-background-stronger)",
   fg: "var(--text-base)",
   colors: {

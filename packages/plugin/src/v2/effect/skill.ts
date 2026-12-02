@@ -1,4 +1,4 @@
-import type { SkillV2Source } from "@rsmrtk/sdk/v2/types"
+import type { SkillV2Source } from "@nami/sdk/v2/types"
 import type { Hooks } from "./registration.js"
 
 export interface SkillDraft {

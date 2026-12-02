@@ -62,20 +62,20 @@ describe("ide", () => {
     expect(Ide.ide()).toBe("unknown")
   })
 
-  test("should recognize vscode-insiders RSMRTK_CALLER", () => {
-    process.env["RSMRTK_CALLER"] = "vscode-insiders"
+  test("should recognize vscode-insiders NAMI_CALLER", () => {
+    process.env["NAMI_CALLER"] = "vscode-insiders"
 
     expect(Ide.alreadyInstalled()).toBe(true)
   })
 
-  test("should recognize vscode RSMRTK_CALLER", () => {
-    process.env["RSMRTK_CALLER"] = "vscode"
+  test("should recognize vscode NAMI_CALLER", () => {
+    process.env["NAMI_CALLER"] = "vscode"
 
     expect(Ide.alreadyInstalled()).toBe(true)
   })
 
-  test("should return false for unknown RSMRTK_CALLER", () => {
-    process.env["RSMRTK_CALLER"] = "unknown"
+  test("should return false for unknown NAMI_CALLER", () => {
+    process.env["NAMI_CALLER"] = "unknown"
 
     expect(Ide.alreadyInstalled()).toBe(false)
   })

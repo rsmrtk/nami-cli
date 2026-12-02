@@ -1,5 +1,5 @@
-import type { SessionApi, SessionInfo, SessionListInput } from "@rsmrtk/client/promise"
-import type { Session } from "@rsmrtk/sdk/v2/client"
+import type { SessionApi, SessionInfo, SessionListInput } from "@nami/client/promise"
+import type { Session } from "@nami/sdk/v2/client"
 import { withTimestampedFallback } from "./session-title"
 
 export function normalizeSessionInfo(input: SessionInfo | Session): Session {

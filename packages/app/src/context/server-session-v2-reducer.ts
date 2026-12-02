@@ -1,4 +1,4 @@
-import type { NamiEvent, SessionMessageInfo, SessionPendingMessage } from "@rsmrtk/client/promise"
+import type { NamiEvent, SessionMessageInfo, SessionPendingMessage } from "@nami/client/promise"
 
 type Assistant = Extract<SessionMessageInfo, { type: "assistant" }>
 type Compaction = Extract<SessionMessageInfo, { type: "compaction" }>

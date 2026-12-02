@@ -2,10 +2,10 @@ export * as ConfigV2Compat from "./v2-compat"
 
 import { isDeepStrictEqual } from "node:util"
 import { Option, Schema } from "effect"
-import { NonNegativeInt, PositiveInt } from "@rsmrtk/core/schema"
-import { ConfigAttachmentV1 } from "@rsmrtk/core/v1/config/attachment"
-import { ConfigLSPV1 } from "@rsmrtk/core/v1/config/lsp"
-import { InvalidError } from "@rsmrtk/core/v1/config/error"
+import { NonNegativeInt, PositiveInt } from "@nami/core/schema"
+import { ConfigAttachmentV1 } from "@nami/core/v1/config/attachment"
+import { ConfigLSPV1 } from "@nami/core/v1/config/lsp"
+import { InvalidError } from "@nami/core/v1/config/error"
 
 export interface Diagnostic {
   readonly kind: "invalid" | "unsupported" | "conflict"
@@ -108,7 +108,7 @@ export function lower(input: unknown, source = "configuration"): Result {
       path: source,
       issues: permissions.map((path) => ({
         path,
-        message: 'V2 permissions are not supported by Rsmrtk V1. Use V1 "permission" rules or run rsmrtk2.',
+        message: 'V2 permissions are not supported by Nami V1. Use V1 "permission" rules or run nami2.',
       })),
     })
 

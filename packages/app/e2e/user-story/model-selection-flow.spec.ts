@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectAppVisible } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/NewProject"
+const directory = "C:/Nami/NewProject"
 
-test("creates a session in a new project, connects Rsmrtk Go, and selects its model", async ({ page }) => {
+test("creates a session in a new project, connects Nami Go, and selects its model", async ({ page }) => {
   let connectedGo = false
   let pendingGo = false
   const connections: Array<{ integrationID: string; body: unknown }> = []
 
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     directory,
     project: {
       id: "proj_model_selection_flow",
@@ -22,8 +22,8 @@ test("creates a session in a new project, connects Rsmrtk Go, and selects its mo
     provider: () => ({
       all: [
         {
-          id: "rsmrtk",
-          name: "Rsmrtk",
+          id: "nami",
+          name: "Nami",
           models: {
             "free-model": {
               id: "free-model",
@@ -34,8 +34,8 @@ test("creates a session in a new project, connects Rsmrtk Go, and selects its mo
           },
         },
         {
-          id: "rsmrtk-go",
-          name: "Rsmrtk Go",
+          id: "nami-go",
+          name: "Nami Go",
           models: {
             "go-model-1": {
               id: "go-model-1",
@@ -46,13 +46,13 @@ test("creates a session in a new project, connects Rsmrtk Go, and selects its mo
           },
         },
       ],
-      connected: connectedGo ? ["rsmrtk", "rsmrtk-go"] : ["rsmrtk"],
-      default: { providerID: "rsmrtk", modelID: "free-model" },
+      connected: connectedGo ? ["nami", "nami-go"] : ["nami"],
+      default: { providerID: "nami", modelID: "free-model" },
     }),
-    integrationMethods: { "rsmrtk-go": [{ type: "api", label: "API key" }] },
+    integrationMethods: { "nami-go": [{ type: "api", label: "API key" }] },
     onConnectKey: (input) => {
       connections.push(input)
-      if (input.integrationID === "rsmrtk-go") pendingGo = true
+      if (input.integrationID === "nami-go") pendingGo = true
     },
     onInstanceDispose: () => {
       if (pendingGo) connectedGo = true
@@ -65,7 +65,7 @@ test("creates a session in a new project, connects Rsmrtk Go, and selects its mo
   })
   await page.addInitScript(() => {
     localStorage.setItem("settings.v3", JSON.stringify({ general: { newLayoutDesigns: true } }))
-    localStorage.setItem("rsmrtk.global.dat:server", JSON.stringify({ projects: { local: [] } }))
+    localStorage.setItem("nami.global.dat:server", JSON.stringify({ projects: { local: [] } }))
   })
 
   await page.goto("/")
@@ -79,17 +79,17 @@ test("creates a session in a new project, connects Rsmrtk Go, and selects its mo
 
   const modelControl = page.locator('[data-action="prompt-model"]')
   await modelControl.click()
-  await expect(page.locator('[data-section="free-models"]')).toContainText("Free models provided by Rsmrtk")
+  await expect(page.locator('[data-section="free-models"]')).toContainText("Free models provided by Nami")
 
-  await page.locator('[data-provider-id="rsmrtk-go"]').click()
+  await page.locator('[data-provider-id="nami-go"]').click()
   await page.locator('[data-input="provider-api-key"]').fill("mock-go-api-key")
   await page.locator('[data-action="provider-connect-submit"]').click()
   await expect(page.locator('[data-component="dialog-v2"]')).toHaveCount(0)
-  expect(connections).toEqual([{ integrationID: "rsmrtk-go", body: { type: "api", key: "mock-go-api-key" } }])
+  expect(connections).toEqual([{ integrationID: "nami-go", body: { type: "api", key: "mock-go-api-key" } }])
 
   await expect(modelControl).toHaveAttribute("data-control-type", "popover")
   await modelControl.click()
-  const goModel = page.locator('[data-option-key="rsmrtk-go:go-model-1"]')
+  const goModel = page.locator('[data-option-key="nami-go:go-model-1"]')
   await expect(goModel).toBeVisible()
   await goModel.click()
 

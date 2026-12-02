@@ -45,10 +45,10 @@ Nami รองรับทั้งรูปแบบ **JSON** และ **JSONC
 
 1. **การกำหนดค่าระยะไกล** (จาก `.well-known/nami`) - ค่าเริ่มต้นขององค์กร
 2. **การกำหนดค่าสากล** (`~/.config/nami/nami.json`) - การตั้งค่าของผู้ใช้
-3. **การกำหนดค่าแบบกำหนดเอง** (`RSMRTK_CONFIG` env var) - การแทนที่แบบกำหนดเอง
+3. **การกำหนดค่าแบบกำหนดเอง** (`NAMI_CONFIG` env var) - การแทนที่แบบกำหนดเอง
 4. **การกำหนดค่าโครงการ** (`nami.json` ในโครงการ) - การตั้งค่าเฉพาะโครงการ
 5. **`.nami` ไดเรกทอรี** - ตัวแทน คำสั่ง ปลั๊กอิน
-6. **การกำหนดค่าแบบอินไลน์** (`RSMRTK_CONFIG_CONTENT` env var) - การแทนที่รันไทม์
+6. **การกำหนดค่าแบบอินไลน์** (`NAMI_CONFIG_CONTENT` env var) - การแทนที่รันไทม์
 
 ซึ่งหมายความว่าการกำหนดค่าโปรเจ็กต์สามารถแทนที่ค่าเริ่มต้นส่วนกลางได้ และการกำหนดค่าส่วนกลางสามารถแทนที่ค่าเริ่มต้นขององค์กรระยะไกลได้
 
@@ -122,10 +122,10 @@ Nami รองรับทั้งรูปแบบ **JSON** และ **JSONC
 
 ### เส้นทางที่กำหนดเอง
 
-ระบุเส้นทางไฟล์กำหนดค่าที่กำหนดเองโดยใช้ตัวแปรสภาพแวดล้อม `RSMRTK_CONFIG`
+ระบุเส้นทางไฟล์กำหนดค่าที่กำหนดเองโดยใช้ตัวแปรสภาพแวดล้อม `NAMI_CONFIG`
 
 ```bash
-export RSMRTK_CONFIG=/path/to/my/custom-config.json
+export NAMI_CONFIG=/path/to/my/custom-config.json
 nami run "Hello world"
 ```
 
@@ -135,13 +135,13 @@ nami run "Hello world"
 
 ### ไดเรกทอรีที่กำหนดเอง
 
-ระบุไดเร็กทอรีการกำหนดค่าที่กำหนดเองโดยใช้ `RSMRTK_CONFIG_DIR`
+ระบุไดเร็กทอรีการกำหนดค่าที่กำหนดเองโดยใช้ `NAMI_CONFIG_DIR`
 ตัวแปรสภาพแวดล้อม ไดเร็กทอรีนี้จะถูกค้นหาตัวแทน, คำสั่ง,
 โหมดและปลั๊กอินเหมือนกับไดเร็กทอรี `.nami` มาตรฐานและควร
 เป็นไปตามโครงสร้างเดียวกัน
 
 ```bash
-export RSMRTK_CONFIG_DIR=/path/to/my/config-directory
+export NAMI_CONFIG_DIR=/path/to/my/config-directory
 nami run "Hello world"
 ```
 
@@ -174,7 +174,7 @@ nami run "Hello world"
 }
 ```
 
-ใช้ `RSMRTK_TUI_CONFIG` เพื่อชี้ไปยังไฟล์กำหนดค่า TUI ที่กำหนดเอง
+ใช้ `NAMI_TUI_CONFIG` เพื่อชี้ไปยังไฟล์กำหนดค่า TUI ที่กำหนดเอง
 
 คีย์ `theme`, `keybinds` และ `tui` แบบเดิมใน `nami.json` เลิกใช้แล้วและจะถูกย้ายโดยอัตโนมัติเมื่อเป็นไปได้
 
@@ -644,7 +644,7 @@ Nami จะดาวน์โหลดการอัปเดตใหม่โ
 ```json title="nami.json"
 {
   "$schema": "https://nami.ai/config.json",
-  "model": "{env:RSMRTK_MODEL}",
+  "model": "{env:NAMI_MODEL}",
   "provider": {
     "anthropic": {
       "models": {},

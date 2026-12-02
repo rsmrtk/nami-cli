@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { Message } from "@rsmrtk/sdk/v2/client"
+import type { Message } from "@nami/sdk/v2/client"
 import { getSessionContext } from "./session-context-metrics"
 
 const assistant = (

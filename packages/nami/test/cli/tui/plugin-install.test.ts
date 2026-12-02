@@ -50,7 +50,7 @@ test("installs plugin without loading it", async () => {
     },
   })
 
-  process.env.RSMRTK_PLUGIN_META_FILE = path.join(tmp.path, "plugin-meta.json")
+  process.env.NAMI_PLUGIN_META_FILE = path.join(tmp.path, "plugin-meta.json")
   const config = createTuiResolvedConfig({
     plugin: [],
   })
@@ -82,6 +82,6 @@ test("installs plugin without loading it", async () => {
     await TuiPluginRuntime.dispose()
     cwd.mockRestore()
     wait.mockRestore()
-    delete process.env.RSMRTK_PLUGIN_META_FILE
+    delete process.env.NAMI_PLUGIN_META_FILE
   }
 })

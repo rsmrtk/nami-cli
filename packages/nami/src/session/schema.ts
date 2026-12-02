@@ -1,8 +1,8 @@
 import { Schema } from "effect"
 
 import { Identifier } from "@/id/id"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { statics } from "@rsmrtk/core/schema"
+import { SessionV2 } from "@nami/core/session"
+import { statics } from "@nami/core/schema"
 
 export const SessionID = SessionV2.ID
 export type SessionID = Schema.Schema.Type<typeof SessionID>

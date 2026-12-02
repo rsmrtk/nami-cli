@@ -1,4 +1,4 @@
-import { ZenData } from "@rsmrtk/console-core/model.js"
+import { ZenData } from "@nami/console-core/model.js"
 import {
   fromAnthropicChunk,
   fromAnthropicRequest,

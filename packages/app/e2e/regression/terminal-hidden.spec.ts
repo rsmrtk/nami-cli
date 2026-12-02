@@ -1,15 +1,15 @@
 import { expect, test } from "@playwright/test"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectSessionTitle } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/HiddenTerminalRegression"
+const directory = "C:/Nami/HiddenTerminalRegression"
 const projectID = "proj_hidden_terminal_regression"
 const sessionID = "ses_hidden_terminal_regression"
 const title = "Hidden terminal regression"
 
 test("unmounts the terminal panel while it is hidden", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 })
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     protocol: "v2",
     directory,
     project: {
@@ -23,13 +23,13 @@ test("unmounts the terminal panel while it is hidden", async ({ page }) => {
     provider: {
       all: [
         {
-          id: "rsmrtk",
-          name: "Rsmrtk",
+          id: "nami",
+          name: "Nami",
           models: { test: { id: "test", name: "Test", limit: { context: 200_000 } } },
         },
       ],
-      connected: ["rsmrtk"],
-      default: { providerID: "rsmrtk", modelID: "test" },
+      connected: ["nami"],
+      default: { providerID: "nami", modelID: "test" },
     },
     sessions: [
       {

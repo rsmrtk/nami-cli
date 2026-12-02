@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { ServerEvent } from "@rsmrtk/schema/server-event"
+import { ServerEvent } from "@nami/schema/server-event"
 
 export const Event = ServerEvent
 

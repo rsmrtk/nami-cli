@@ -1,6 +1,6 @@
-import { Location } from "@rsmrtk/core/location"
-import { Project } from "@rsmrtk/core/project"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { Location } from "@nami/core/location"
+import { Project } from "@nami/core/project"
+import { AbsolutePath } from "@nami/core/schema"
 import { Effect, Layer } from "effect"
 import { tmpdir } from "./tmpdir"
 

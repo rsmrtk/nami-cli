@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { PermissionRequest } from "@rsmrtk/sdk/v2"
+import type { PermissionRequest } from "@nami/sdk/v2"
 import {
   createPermissionBodyState,
   permissionAlwaysLines,
@@ -132,11 +132,11 @@ describe("run permission shared", () => {
 
   test("formats always-allow copy for wildcard and explicit patterns", () => {
     expect(permissionAlwaysLines(req({ permission: "bash", always: ["*"] }))).toEqual([
-      "This will allow bash until Rsmrtk is restarted.",
+      "This will allow bash until Nami is restarted.",
     ])
 
     expect(permissionAlwaysLines(req({ always: ["src/**/*.ts", "src/**/*.tsx"] }))).toEqual([
-      "This will allow the following patterns until Rsmrtk is restarted.",
+      "This will allow the following patterns until Nami is restarted.",
       "- src/**/*.ts",
       "- src/**/*.tsx",
     ])

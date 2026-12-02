@@ -1,8 +1,8 @@
-import { SessionV2 } from "@rsmrtk/core/session"
+import { SessionV2 } from "@nami/core/session"
 import { DateTime, Effect, Stream } from "effect"
 import { HttpApiBuilder, HttpApiSchema } from "effect/unstable/httpapi"
 import { Api } from "../api"
-import { SessionsCursor } from "@rsmrtk/protocol/groups/session"
+import { SessionsCursor } from "@nami/protocol/groups/session"
 import {
   ConflictError,
   InvalidCursorError,
@@ -10,8 +10,8 @@ import {
   ServiceUnavailableError,
   SessionNotFoundError,
   UnknownError,
-} from "@rsmrtk/protocol/errors"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+} from "@nami/protocol/errors"
+import { AbsolutePath } from "@nami/core/schema"
 
 const DefaultSessionsLimit = 50
 const DefaultSessionHistoryLimit = 50

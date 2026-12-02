@@ -1,4 +1,4 @@
-import type { Event } from "@rsmrtk/sdk/v2"
+import type { Event } from "@nami/sdk/v2"
 import { useSDK } from "./sdk"
 
 type EventMetadata = {

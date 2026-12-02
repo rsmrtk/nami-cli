@@ -1,6 +1,6 @@
 import { useFile } from "@/context/file"
-import { FileIcon } from "@rsmrtk/ui/file-icon"
-import "@rsmrtk/ui/v2/file-tree-v2.css"
+import { FileIcon } from "@nami/ui/file-icon"
+import "@nami/ui/v2/file-tree-v2.css"
 import {
   createEffect,
   createMemo,
@@ -12,8 +12,8 @@ import {
   type ParentProps,
 } from "solid-js"
 import { Dynamic } from "solid-js/web"
-import type { FileNode } from "@rsmrtk/sdk/v2"
-import { Icon } from "@rsmrtk/ui/v2/icon"
+import type { FileNode } from "@nami/sdk/v2"
+import { Icon } from "@nami/ui/v2/icon"
 import { pathToFileUrl, withFileDragImage, type Kind } from "@/components/file-tree"
 import { createVirtualizer, defaultRangeExtractor } from "@tanstack/solid-virtual"
 import {

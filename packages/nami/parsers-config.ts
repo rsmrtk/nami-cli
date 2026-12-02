@@ -1,1 +1,1 @@
-export { default } from "@rsmrtk/tui/parsers-config"
+export { default } from "@nami/tui/parsers-config"

@@ -1,5 +1,5 @@
-import { createSimpleContext } from "@rsmrtk/ui/context"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
+import { createSimpleContext } from "@nami/ui/context"
+import { useDialog } from "@nami/ui/context/dialog"
 import { type Accessor, createEffect, createMemo, onCleanup, onMount } from "solid-js"
 import { createStore } from "solid-js/store"
 import { makeEventListener } from "@solid-primitives/event-listener"

@@ -1,8 +1,8 @@
 import { describe, expect } from "bun:test"
 import { Cause, Effect, Exit, Schema, Scope } from "effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { SystemContext } from "@rsmrtk/core/system-context"
-import { SystemContextRegistry } from "@rsmrtk/core/system-context/registry"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { SystemContext } from "@nami/core/system-context"
+import { SystemContextRegistry } from "@nami/core/system-context/registry"
 import { testEffect } from "../lib/effect"
 
 const entry = (key: string, text: string, sourceKey = key) => ({

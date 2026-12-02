@@ -9,7 +9,7 @@ import { UpgradeCommand } from "./cli/cmd/upgrade"
 import { UninstallCommand } from "./cli/cmd/uninstall"
 import { ModelsCommand } from "./cli/cmd/models"
 import { UI } from "./cli/ui"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
+import { InstallationVersion } from "@nami/core/installation/version"
 import { FormatError } from "./cli/error"
 import { ServeCommand } from "./cli/cmd/serve"
 import { DebugCommand } from "./cli/cmd/debug"
@@ -34,7 +34,7 @@ const args = hideBin(process.argv)
 
 function show(out: string) {
   const text = out.trimStart()
-  if (!text.startsWith("rsmrtk ")) {
+  if (!text.startsWith("nami ")) {
     process.stderr.write(UI.logo() + EOL + EOL)
     process.stderr.write(text + EOL)
     return
@@ -64,17 +64,17 @@ const cli = yargs(args)
     type: "boolean",
   })
   .middleware(async (opts) => {
-    if (opts.printLogs) process.env.RSMRTK_PRINT_LOGS = "1"
-    if (opts.logLevel) process.env.RSMRTK_LOG_LEVEL = opts.logLevel
+    if (opts.printLogs) process.env.NAMI_PRINT_LOGS = "1"
+    if (opts.logLevel) process.env.NAMI_LOG_LEVEL = opts.logLevel
     if (opts.pure) {
-      process.env.RSMRTK_PURE = "1"
+      process.env.NAMI_PURE = "1"
     }
 
     Heap.start()
 
     process.env.AGENT = "1"
-    process.env.RSMRTK = "1"
-    process.env.RSMRTK_PID = String(process.pid)
+    process.env.NAMI = "1"
+    process.env.NAMI_PID = String(process.pid)
   })
   .usage("")
   .completion("completion", "generate shell completion script")

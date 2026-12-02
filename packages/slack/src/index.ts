@@ -1,5 +1,5 @@
 import { App } from "@slack/bolt"
-import { createRsmrtk, type ToolPart } from "@rsmrtk/sdk"
+import { createNami, type ToolPart } from "@nami/sdk"
 
 const app = new App({
   token: process.env.SLACK_BOT_TOKEN,
@@ -13,15 +13,15 @@ console.log("- Bot token present:", !!process.env.SLACK_BOT_TOKEN)
 console.log("- Signing secret present:", !!process.env.SLACK_SIGNING_SECRET)
 console.log("- App token present:", !!process.env.SLACK_APP_TOKEN)
 
-console.log("🚀 Starting rsmrtk server...")
-const rsmrtk = await createRsmrtk({
+console.log("🚀 Starting nami server...")
+const nami = await createNami({
   port: 0,
 })
-console.log("✅ Rsmrtk server ready")
+console.log("✅ Nami server ready")
 
 const sessions = new Map<string, { client: any; server: any; sessionId: string; channel: string; thread: string }>()
 void (async () => {
-  const events = await rsmrtk.client.event.subscribe()
+  const events = await nami.client.event.subscribe()
   for await (const event of events.stream) {
     if (event.type === "message.part.updated") {
       const part = event.properties.part
@@ -72,8 +72,8 @@ app.message(async ({ message, say }) => {
   let session = sessions.get(sessionKey)
 
   if (!session) {
-    console.log("🆕 Creating new rsmrtk session...")
-    const { client, server } = rsmrtk
+    console.log("🆕 Creating new nami session...")
+    const { client, server } = nami
 
     const createResult = await client.session.create({
       body: { title: `Slack thread ${thread}` },
@@ -88,7 +88,7 @@ app.message(async ({ message, say }) => {
       return
     }
 
-    console.log("✅ Created rsmrtk session:", createResult.data.id)
+    console.log("✅ Created nami session:", createResult.data.id)
 
     session = { client, server, sessionId: createResult.data.id, channel, thread }
     sessions.set(sessionKey, session)
@@ -101,13 +101,13 @@ app.message(async ({ message, say }) => {
     }
   }
 
-  console.log("📝 Sending to rsmrtk:", message.text)
+  console.log("📝 Sending to nami:", message.text)
   const result = await session.client.session.prompt({
     path: { id: session.sessionId },
     body: { parts: [{ type: "text", text: message.text }] },
   })
 
-  console.log("📤 Rsmrtk response:", JSON.stringify(result, null, 2))
+  console.log("📤 Nami response:", JSON.stringify(result, null, 2))
 
   if (result.error) {
     console.error("❌ Failed to send message:", result.error)

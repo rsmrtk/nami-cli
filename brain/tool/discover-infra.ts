@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { kubectlJson } from "./_shared/kubectl-json"
 import { loadInfraMap, writeInfraMap, type ServiceEntry } from "./_shared/infra-map"
 

@@ -1,10 +1,10 @@
-import { SessionMessage } from "@rsmrtk/schema/session-message"
-import { SessionInput } from "@rsmrtk/schema/session-input"
-import { PromptInput } from "@rsmrtk/schema/prompt-input"
-import { Session } from "@rsmrtk/schema/session"
-import { Project } from "@rsmrtk/schema/project"
-import { AbsolutePath, NonNegativeInt, PositiveInt, RelativePath, statics } from "@rsmrtk/schema/schema"
-import { Workspace } from "@rsmrtk/schema/workspace"
+import { SessionMessage } from "@nami/schema/session-message"
+import { SessionInput } from "@nami/schema/session-input"
+import { PromptInput } from "@nami/schema/prompt-input"
+import { Session } from "@nami/schema/session"
+import { Project } from "@nami/schema/project"
+import { AbsolutePath, NonNegativeInt, PositiveInt, RelativePath, statics } from "@nami/schema/schema"
+import { Workspace } from "@nami/schema/workspace"
 import { Context, Effect, Encoding, Result, Schema, Struct } from "effect"
 import { HttpApiEndpoint, HttpApiGroup, HttpApiMiddleware, HttpApiSchema, OpenApi } from "effect/unstable/httpapi"
 import {
@@ -16,11 +16,11 @@ import {
   SessionNotFoundError,
   UnknownError,
 } from "../errors"
-import { Agent } from "@rsmrtk/schema/agent"
-import { Model } from "@rsmrtk/schema/model"
-import { Location } from "@rsmrtk/schema/location"
-import { Revert } from "@rsmrtk/schema/revert"
-import { SessionEvent } from "@rsmrtk/schema/session-event"
+import { Agent } from "@nami/schema/agent"
+import { Model } from "@nami/schema/model"
+import { Location } from "@nami/schema/location"
+import { Revert } from "@nami/schema/revert"
+import { SessionEvent } from "@nami/schema/session-event"
 
 const SessionsQueryFields = {
   workspace: Workspace.ID.pipe(Schema.optional),
@@ -150,7 +150,7 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S>(sessionLo
           identifier: "v2.session.active",
           summary: "List active sessions",
           description:
-            "Retrieve foreground Session drains currently owned by this Rsmrtk process. Sessions absent from the result are inactive.",
+            "Retrieve foreground Session drains currently owned by this Nami process. Sessions absent from the result are inactive.",
         }),
       ),
     )
@@ -352,7 +352,7 @@ export const makeSessionGroup = <I extends HttpApiMiddleware.AnyId, S>(sessionLo
           OpenApi.annotations({
             identifier: "v2.session.interrupt",
             summary: "Interrupt session execution",
-            description: "Interrupt active execution owned by this Rsmrtk process. Idle interruption is a no-op.",
+            description: "Interrupt active execution owned by this Nami process. Idle interruption is a no-op.",
           }),
         ),
     )

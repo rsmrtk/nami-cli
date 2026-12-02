@@ -5,7 +5,7 @@ import {
   getStatsModelsComparisonData,
   type MarketDay,
   type TokenCostEntry,
-} from "@rsmrtk/stats-core/domain/home"
+} from "@nami/stats-core/domain/home"
 import { runStatsEffect } from "../stats-runtime"
 import {
   catalogSlug,

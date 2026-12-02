@@ -1,12 +1,12 @@
 import { cmd } from "./cmd"
 import { UI } from "@/cli/ui"
-import { errorMessage } from "@rsmrtk/tui/util/error"
+import { errorMessage } from "@nami/tui/util/error"
 import { validateSession } from "../tui/validate-session"
 import { ServerAuth } from "@/server/auth"
 
 export const AttachCommand = cmd({
   command: "attach <url>",
-  describe: "attach to a running rsmrtk server",
+  describe: "attach to a running nami server",
   builder: (yargs) =>
     yargs
       .positional("url", {
@@ -35,12 +35,12 @@ export const AttachCommand = cmd({
       .option("password", {
         alias: ["p"],
         type: "string",
-        describe: "basic auth password (defaults to RSMRTK_SERVER_PASSWORD)",
+        describe: "basic auth password (defaults to NAMI_SERVER_PASSWORD)",
       })
       .option("username", {
         alias: ["u"],
         type: "string",
-        describe: "basic auth username (defaults to RSMRTK_SERVER_USERNAME or 'rsmrtk')",
+        describe: "basic auth username (defaults to NAMI_SERVER_USERNAME or 'nami')",
       })
       .option("mini", {
         type: "boolean",

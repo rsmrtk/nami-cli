@@ -1,11 +1,11 @@
 import type { APIEvent } from "@solidjs/start/server"
-import { and, Database, eq, isNull } from "@rsmrtk/console-core/drizzle/index.js"
-import { BillingTable, LiteTable } from "@rsmrtk/console-core/schema/billing.sql.js"
-import { KeyTable } from "@rsmrtk/console-core/schema/key.sql.js"
-import { UserTable } from "@rsmrtk/console-core/schema/user.sql.js"
-import { WorkspaceTable } from "@rsmrtk/console-core/schema/workspace.sql.js"
-import { LiteData } from "@rsmrtk/console-core/lite.js"
-import { Subscription } from "@rsmrtk/console-core/subscription.js"
+import { and, Database, eq, isNull } from "@nami/console-core/drizzle/index.js"
+import { BillingTable, LiteTable } from "@nami/console-core/schema/billing.sql.js"
+import { KeyTable } from "@nami/console-core/schema/key.sql.js"
+import { UserTable } from "@nami/console-core/schema/user.sql.js"
+import { WorkspaceTable } from "@nami/console-core/schema/workspace.sql.js"
+import { LiteData } from "@nami/console-core/lite.js"
+import { Subscription } from "@nami/console-core/subscription.js"
 import { inferenceUnavailable, proxyInference } from "~/lib/inference-proxy"
 
 export async function GET(input: APIEvent) {

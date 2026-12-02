@@ -7,7 +7,7 @@ import { cleanupStoreFiles, deleteStoreFileIfEmpty } from "./store-cleanup"
 const roots: string[] = []
 
 async function tempRoot() {
-  const root = await mkdtemp(join(tmpdir(), "rsmrtk-store-cleanup-"))
+  const root = await mkdtemp(join(tmpdir(), "nami-store-cleanup-"))
   roots.push(root)
   return root
 }
@@ -25,37 +25,37 @@ describe("store cleanup", () => {
   test("removes empty scoped stores and leaves global stores alone", async () => {
     const root = await tempRoot()
     const now = new Date("2026-07-01T00:00:00.000Z")
-    await writeStore(root, "rsmrtk.draft.empty.dat", "{}", now)
-    await writeStore(root, "rsmrtk.workspace.empty.dat", "{\n}", now)
-    await writeStore(root, "rsmrtk.global.dat", "{}", now)
-    await writeStore(root, "rsmrtk.workspace.empty.dat.json", "{}", now)
+    await writeStore(root, "nami.draft.empty.dat", "{}", now)
+    await writeStore(root, "nami.workspace.empty.dat", "{\n}", now)
+    await writeStore(root, "nami.global.dat", "{}", now)
+    await writeStore(root, "nami.workspace.empty.dat.json", "{}", now)
 
     const result = await cleanupStoreFiles(root, now.getTime())
 
-    expect(result.deleted.sort()).toEqual(["rsmrtk.draft.empty.dat", "rsmrtk.workspace.empty.dat"])
-    expect((await readdir(root)).sort()).toEqual(["rsmrtk.global.dat", "rsmrtk.workspace.empty.dat.json"])
+    expect(result.deleted.sort()).toEqual(["nami.draft.empty.dat", "nami.workspace.empty.dat"])
+    expect((await readdir(root)).sort()).toEqual(["nami.global.dat", "nami.workspace.empty.dat.json"])
   })
 
   test("removes stale drafts by age without removing non-empty workspace stores", async () => {
     const root = await tempRoot()
     const now = new Date("2026-07-01T00:00:00.000Z")
-    await writeStore(root, "rsmrtk.draft.old.dat", '{"draft:prompt":"hello"}', new Date("2026-05-01T00:00:00.000Z"))
-    await writeStore(root, "rsmrtk.draft.recent.dat", '{"draft:prompt":"hello"}', now)
+    await writeStore(root, "nami.draft.old.dat", '{"draft:prompt":"hello"}', new Date("2026-05-01T00:00:00.000Z"))
+    await writeStore(root, "nami.draft.recent.dat", '{"draft:prompt":"hello"}', now)
     await writeStore(
       root,
-      "rsmrtk.workspace.old.dat",
+      "nami.workspace.old.dat",
       '{"workspace:layout":"wide"}',
       new Date("2025-01-01T00:00:00.000Z"),
     )
-    await writeStore(root, "rsmrtk.workspace.recent.dat", '{"workspace:layout":"wide"}', now)
+    await writeStore(root, "nami.workspace.recent.dat", '{"workspace:layout":"wide"}', now)
 
     const result = await cleanupStoreFiles(root, now.getTime())
 
-    expect(result.deleted).toEqual(["rsmrtk.draft.old.dat"])
+    expect(result.deleted).toEqual(["nami.draft.old.dat"])
     expect((await readdir(root)).sort()).toEqual([
-      "rsmrtk.draft.recent.dat",
-      "rsmrtk.workspace.old.dat",
-      "rsmrtk.workspace.recent.dat",
+      "nami.draft.recent.dat",
+      "nami.workspace.old.dat",
+      "nami.workspace.recent.dat",
     ])
   })
 
@@ -66,7 +66,7 @@ describe("store cleanup", () => {
       Array.from({ length: 102 }, (_, index) =>
         writeStore(
           root,
-          `rsmrtk.draft.${index}.dat`,
+          `nami.draft.${index}.dat`,
           '{"draft:prompt":"hello"}',
           new Date(now.getTime() - index * 1000),
         ),
@@ -77,17 +77,17 @@ describe("store cleanup", () => {
 
     const remaining = await readdir(root)
 
-    expect(result.deleted.sort()).toEqual(["rsmrtk.draft.100.dat", "rsmrtk.draft.101.dat"])
+    expect(result.deleted.sort()).toEqual(["nami.draft.100.dat", "nami.draft.101.dat"])
     expect(remaining).toHaveLength(100)
   })
 
   test("removes a scoped store immediately when it becomes empty", async () => {
     const root = await tempRoot()
-    await writeStore(root, "rsmrtk.draft.empty.dat", "{}", new Date("2026-07-01T00:00:00.000Z"))
-    await writeStore(root, "rsmrtk.global.dat", "{}", new Date("2026-07-01T00:00:00.000Z"))
+    await writeStore(root, "nami.draft.empty.dat", "{}", new Date("2026-07-01T00:00:00.000Z"))
+    await writeStore(root, "nami.global.dat", "{}", new Date("2026-07-01T00:00:00.000Z"))
 
-    expect(await deleteStoreFileIfEmpty(root, "rsmrtk.draft.empty.dat")).toBe(true)
-    expect(await deleteStoreFileIfEmpty(root, "rsmrtk.global.dat")).toBe(false)
-    expect(await readdir(root)).toEqual(["rsmrtk.global.dat"])
+    expect(await deleteStoreFileIfEmpty(root, "nami.draft.empty.dat")).toBe(true)
+    expect(await deleteStoreFileIfEmpty(root, "nami.global.dat")).toBe(false)
+    expect(await readdir(root)).toEqual(["nami.global.dat"])
   })
 })

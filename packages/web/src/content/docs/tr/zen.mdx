@@ -156,7 +156,7 @@ Nami Zen API anahtarınızı `https://nami.ai/zen/v1/systemone` uç noktasıyla 
 
 ```bash
 curl https://nami.ai/zen/v1/systemone \
-  -H "Authorization: Bearer $RSMRTK_API_KEY" \
+  -H "Authorization: Bearer $NAMI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.13",
@@ -174,7 +174,7 @@ Tek bir istekte birden fazla soru sorabilirsiniz. Jev bunları paralel olarak de
 
 ```bash
 curl https://nami.ai/zen/v1/systemone \
-  -H "Authorization: Bearer $RSMRTK_API_KEY" \
+  -H "Authorization: Bearer $NAMI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.13",

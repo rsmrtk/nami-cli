@@ -1,5 +1,5 @@
-import { Database, eq } from "@rsmrtk/console-core/drizzle/index.js"
-import { ModelStickyProviderTable } from "@rsmrtk/console-core/schema/ip.sql.js"
+import { Database, eq } from "@nami/console-core/drizzle/index.js"
+import { ModelStickyProviderTable } from "@nami/console-core/schema/ip.sql.js"
 
 export function createStickyTracker(
   modelId: string,

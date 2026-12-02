@@ -1,7 +1,7 @@
 // @ts-nocheck
 import * as mod from "./markdown"
-import { create } from "@rsmrtk/ui/storybook/scaffold"
-import { markdown } from "@rsmrtk/ui/storybook/fixtures"
+import { create } from "@nami/ui/storybook/scaffold"
+import { markdown } from "@nami/ui/storybook/fixtures"
 
 const docs = `### Overview
 Render sanitized Markdown with code blocks, inline code, and safe links.

@@ -113,7 +113,7 @@ ACP بروتوكول مفتوح يوحّد آلية التواصل بين محر
       command = "nami",
       args = { "acp" },
       env = {
-        RSMRTK_API_KEY = os.getenv("RSMRTK_API_KEY")
+        NAMI_API_KEY = os.getenv("NAMI_API_KEY")
       }
     }
   }
@@ -141,7 +141,7 @@ require("codecompanion").setup({
 
 يضبط هذا الإعداد CodeCompanion لاستخدام Nami كوكيل ACP للدردشة.
 
-إذا احتجت إلى تمرير متغيرات البيئة (مثل `RSMRTK_API_KEY`)، فارجع إلى [Configuring Adapters: Environment Variables](https://codecompanion.olimorris.dev/getting-started#setting-an-api-key) ضمن توثيق CodeCompanion.nvim للاطلاع على التفاصيل كاملة.
+إذا احتجت إلى تمرير متغيرات البيئة (مثل `NAMI_API_KEY`)، فارجع إلى [Configuring Adapters: Environment Variables](https://codecompanion.olimorris.dev/getting-started#setting-an-api-key) ضمن توثيق CodeCompanion.nvim للاطلاع على التفاصيل كاملة.
 
 ## الدعم
 

@@ -1,6 +1,6 @@
-import type { SnapshotFileDiff, VcsFileDiff } from "@rsmrtk/sdk/v2"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
-import type { Message } from "@rsmrtk/sdk/v2/client"
+import type { SnapshotFileDiff, VcsFileDiff } from "@nami/sdk/v2"
+import type { FileDiffInfo } from "@nami/client/promise"
+import type { Message } from "@nami/sdk/v2/client"
 
 type Diff = FileDiffInfo | SnapshotFileDiff | VcsFileDiff
 

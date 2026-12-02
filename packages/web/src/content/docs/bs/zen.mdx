@@ -167,7 +167,7 @@ Koristite svoj Nami Zen API ključ s endpointom `https://nami.ai/zen/v1/systemon
 
 ```bash
 curl https://nami.ai/zen/v1/systemone \
-  -H "Authorization: Bearer $RSMRTK_API_KEY" \
+  -H "Authorization: Bearer $NAMI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.13",
@@ -185,7 +185,7 @@ Možete postaviti više pitanja u jednom zahtjevu. Jev ih procjenjuje paralelno 
 
 ```bash
 curl https://nami.ai/zen/v1/systemone \
-  -H "Authorization: Bearer $RSMRTK_API_KEY" \
+  -H "Authorization: Bearer $NAMI_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "jev-1.13",

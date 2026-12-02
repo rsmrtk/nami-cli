@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto"
 import { createServer } from "node:net"
 import { app } from "electron"
 import { checkHealth } from "../server"
-import { type WslCommandLine, resolveWslRsmrtk, shellEscape, wslArgs } from "./runtime"
+import { type WslCommandLine, resolveWslNami, shellEscape, wslArgs } from "./runtime"
 import { pollWslHealth } from "./startup"
 import { nativeT } from "../native-translations"
 
@@ -18,24 +18,24 @@ export async function spawnWslSidecar(
   distro: string,
   opts: { onLine?: (line: WslCommandLine) => void; healthTimeoutMs?: number } = {},
 ): Promise<WslSidecar> {
-  const rsmrtk = await resolveWslRsmrtk(distro)
-  if (!rsmrtk) throw new Error(nativeT("desktop.wsl.error.rsmrtkNotInstalled", { distro }))
+  const nami = await resolveWslNami(distro)
+  if (!nami) throw new Error(nativeT("desktop.wsl.error.namiNotInstalled", { distro }))
 
   const port = await allocatePort()
   const password = randomUUID()
-  const username = "rsmrtk"
+  const username = "nami"
   const script = [
     "set -euo pipefail",
     'cd "$HOME" || cd /',
     'PATH=$(awk -v RS=: -v ORS=: \'$0 !~ /^\\/mnt\\//\' <<<"$PATH" | sed "s/:$//")',
     "export PATH",
     "export WSLENV=",
-    "export RSMRTK_EXPERIMENTAL_DISABLE_FILEWATCHER=true",
-    "export RSMRTK_CLIENT=desktop",
-    `export RSMRTK_SERVER_USERNAME=${shellEscape(username)}`,
-    `export RSMRTK_SERVER_PASSWORD=${shellEscape(password)}`,
+    "export NAMI_EXPERIMENTAL_DISABLE_FILEWATCHER=true",
+    "export NAMI_CLIENT=desktop",
+    `export NAMI_SERVER_USERNAME=${shellEscape(username)}`,
+    `export NAMI_SERVER_PASSWORD=${shellEscape(password)}`,
     'export XDG_STATE_HOME="$HOME/.local/state"',
-    `exec ${shellEscape(rsmrtk)} --print-logs --log-level ${app.isPackaged ? "WARN" : "INFO"} serve --hostname 0.0.0.0 --port ${port}`,
+    `exec ${shellEscape(nami)} --print-logs --log-level ${app.isPackaged ? "WARN" : "INFO"} serve --hostname 0.0.0.0 --port ${port}`,
   ].join("\n")
   const child = spawn("wsl", wslArgs(["bash", "-se"], distro), {
     stdio: ["pipe", "pipe", "pipe"],

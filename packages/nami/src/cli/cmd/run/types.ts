@@ -1,4 +1,4 @@
-// Shared type vocabulary for the direct interactive mode (`rsmrtk --mini`).
+// Shared type vocabulary for the direct interactive mode (`nami --mini`).
 //
 // Direct mode uses a split-footer terminal layout: immutable scrollback for the
 // session transcript, and a mutable footer for prompt input, status, and
@@ -11,8 +11,8 @@
 //     → stream.ts bridges to footer API
 //       → footer.ts queues commits and patches the footer view
 //         → OpenTUI split-footer renderer writes to terminal
-import type { RsmrtkClient, PermissionRequest, QuestionRequest, ToolPart } from "@rsmrtk/sdk/v2"
-import type { TuiConfig } from "@rsmrtk/tui/config"
+import type { NamiClient, PermissionRequest, QuestionRequest, ToolPart } from "@nami/sdk/v2"
+import type { TuiConfig } from "@nami/tui/config"
 
 export type RunFilePart = {
   type: "file"
@@ -21,14 +21,14 @@ export type RunFilePart = {
   mime: string
 }
 
-type PromptModel = Parameters<RsmrtkClient["session"]["prompt"]>[0]["model"]
-type PromptInput = Parameters<RsmrtkClient["session"]["prompt"]>[0]
+type PromptModel = Parameters<NamiClient["session"]["prompt"]>[0]["model"]
+type PromptInput = Parameters<NamiClient["session"]["prompt"]>[0]
 
 export type RunPromptPart = NonNullable<PromptInput["parts"]>[number]
 
-export type RunCommand = NonNullable<Awaited<ReturnType<RsmrtkClient["command"]["list"]>>["data"]>[number]
+export type RunCommand = NonNullable<Awaited<ReturnType<NamiClient["command"]["list"]>>["data"]>[number]
 
-export type RunProvider = NonNullable<Awaited<ReturnType<RsmrtkClient["provider"]["list"]>>["data"]>["all"][number]
+export type RunProvider = NonNullable<Awaited<ReturnType<NamiClient["provider"]["list"]>>["data"]>["all"][number]
 
 export type RunPrompt = {
   messageID?: string
@@ -48,14 +48,14 @@ export type FooterQueuedPrompt = {
   prompt: RunPrompt
 }
 
-export type RunAgent = NonNullable<Awaited<ReturnType<RsmrtkClient["app"]["agents"]>>["data"]>[number]
+export type RunAgent = NonNullable<Awaited<ReturnType<NamiClient["app"]["agents"]>>["data"]>[number]
 
-type RunResourceMap = NonNullable<Awaited<ReturnType<RsmrtkClient["experimental"]["resource"]["list"]>>["data"]>
+type RunResourceMap = NonNullable<Awaited<ReturnType<NamiClient["experimental"]["resource"]["list"]>>["data"]>
 
 export type RunResource = RunResourceMap[string]
 
 export type RunInput = {
-  sdk: RsmrtkClient
+  sdk: NamiClient
   directory: string
   sessionID: string
   sessionTitle?: string
@@ -280,11 +280,11 @@ export type FooterEvent =
       state: FooterSubagentState
     }
 
-export type PermissionReply = Parameters<RsmrtkClient["permission"]["reply"]>[0]
+export type PermissionReply = Parameters<NamiClient["permission"]["reply"]>[0]
 
-export type QuestionReply = Parameters<RsmrtkClient["question"]["reply"]>[0]
+export type QuestionReply = Parameters<NamiClient["question"]["reply"]>[0]
 
-export type QuestionReject = Parameters<RsmrtkClient["question"]["reject"]>[0]
+export type QuestionReject = Parameters<NamiClient["question"]["reject"]>[0]
 
 export type RunTuiConfig = Pick<TuiConfig.Resolved, "keybinds" | "leader_timeout" | "diff_style">
 

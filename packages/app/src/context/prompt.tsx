@@ -1,5 +1,5 @@
-import { base64Encode } from "@rsmrtk/core/util/encode"
-import { createSimpleContext } from "@rsmrtk/ui/context"
+import { base64Encode } from "@nami/core/util/encode"
+import { createSimpleContext } from "@nami/ui/context"
 import { useParams, useSearchParams } from "@solidjs/router"
 import { createMemo, createResource, createRoot, getOwner, onCleanup } from "solid-js"
 import { requireServerKey } from "@/utils/session-route"

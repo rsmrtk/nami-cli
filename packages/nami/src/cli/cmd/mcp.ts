@@ -1,5 +1,5 @@
 import { cmd } from "./cmd"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
+import { ConfigV1 } from "@nami/core/v1/config/config"
 import { effectCmd } from "../effect-cmd"
 import { Cause } from "effect"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
@@ -12,11 +12,11 @@ import { MCP } from "../../mcp"
 import { McpAuth } from "../../mcp/auth"
 import { McpOAuthProvider } from "../../mcp/oauth-provider"
 import { Config } from "@/config/config"
-import { ConfigMCPV1 } from "@rsmrtk/core/v1/config/mcp"
+import { ConfigMCPV1 } from "@nami/core/v1/config/mcp"
 import { InstanceRef } from "@/effect/instance-ref"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
+import { InstallationVersion } from "@nami/core/installation/version"
 import path from "path"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import { modify, applyEdits } from "jsonc-parser"
 import { Filesystem } from "@/util/filesystem"
 import { Effect } from "effect"
@@ -119,7 +119,7 @@ export const McpListCommand = effectCmd({
 
     if (servers.length === 0) {
       prompts.log.warn("No MCP servers configured")
-      prompts.outro("Add servers with: rsmrtk mcp add")
+      prompts.outro("Add servers with: nami mcp add")
       return
     }
 
@@ -187,7 +187,7 @@ export const McpAuthCommand = effectCmd({
 
     if (servers.length === 0) {
       prompts.log.warn("No OAuth-capable MCP servers configured")
-      prompts.log.info("Remote MCP servers support OAuth by default. Add a remote server in rsmrtk.json:")
+      prompts.log.info("Remote MCP servers support OAuth by default. Add a remote server in nami.json:")
       prompts.log.info(`
   "mcp": {
     "my-server": {
@@ -392,11 +392,11 @@ export const McpLogoutCommand = effectCmd({
 })
 
 async function resolveConfigPath(baseDir: string, global = false) {
-  // Check for existing config files (prefer .jsonc over .json, check .rsmrtk/ subdirectory too)
-  const candidates = [path.join(baseDir, "rsmrtk.json"), path.join(baseDir, "rsmrtk.jsonc")]
+  // Check for existing config files (prefer .jsonc over .json, check .nami/ subdirectory too)
+  const candidates = [path.join(baseDir, "nami.json"), path.join(baseDir, "nami.jsonc")]
 
   if (!global) {
-    candidates.push(path.join(baseDir, ".rsmrtk", "rsmrtk.json"), path.join(baseDir, ".rsmrtk", "rsmrtk.jsonc"))
+    candidates.push(path.join(baseDir, ".nami", "nami.json"), path.join(baseDir, ".nami", "nami.jsonc"))
   }
 
   for (const candidate of candidates) {
@@ -405,7 +405,7 @@ async function resolveConfigPath(baseDir: string, global = false) {
     }
   }
 
-  // Default to rsmrtk.json if none exist
+  // Default to nami.json if none exist
   return candidates[0]
 }
 
@@ -559,7 +559,7 @@ export const McpAddCommand = effectCmd({
       if (type === "local") {
         const command = await prompts.text({
           message: "Enter command to run",
-          placeholder: "e.g., rsmrtk x @modelcontextprotocol/server-filesystem",
+          placeholder: "e.g., nami x @modelcontextprotocol/server-filesystem",
           validate: (x) => (x && x.length > 0 ? undefined : "Required"),
         })
         if (prompts.isCancel(command)) throw new UI.CancelledError()
@@ -746,7 +746,7 @@ export const McpDebugCommand = effectCmd({
             params: {
               protocolVersion: LATEST_PROTOCOL_VERSION,
               capabilities: {},
-              clientInfo: { name: "rsmrtk-debug", version: InstallationVersion },
+              clientInfo: { name: "nami-debug", version: InstallationVersion },
             },
             id: 1,
           }),
@@ -790,7 +790,7 @@ export const McpDebugCommand = effectCmd({
 
           try {
             const client = new Client({
-              name: "rsmrtk-debug",
+              name: "nami-debug",
               version: InstallationVersion,
             })
             await client.connect(transport)

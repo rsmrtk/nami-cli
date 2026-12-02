@@ -1,6 +1,6 @@
 // @ts-nocheck
-import { Button } from "@rsmrtk/ui/button"
-import { useDialog } from "@rsmrtk/ui/context/dialog"
+import { Button } from "@nami/ui/button"
+import { useDialog } from "@nami/ui/context/dialog"
 import { createSignal, onMount } from "solid-js"
 import { DialogSelectModelUnpaidV2 } from "./dialog-select-model-unpaid-v2"
 
@@ -18,7 +18,7 @@ function SelectModelWithoutProviders() {
   const models = names.map((name, index) => ({
     id: name.toLowerCase().replaceAll(" ", "-"),
     name,
-    provider: { id: "rsmrtk", name: "Rsmrtk" },
+    provider: { id: "nami", name: "Nami" },
     cost: { input: 0, output: 0 },
     limit: { context: 128_000 },
     capabilities: {

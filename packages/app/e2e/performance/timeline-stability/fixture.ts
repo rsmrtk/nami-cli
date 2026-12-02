@@ -1,7 +1,7 @@
-import { base64Encode } from "@rsmrtk/core/util/encode"
-import { Event } from "@rsmrtk/schema/event"
-import { SessionStatusEvent } from "@rsmrtk/schema/session-status-event"
-import { SessionV1 } from "@rsmrtk/schema/session-v1"
+import { base64Encode } from "@nami/core/util/encode"
+import { Event } from "@nami/schema/event"
+import { SessionStatusEvent } from "@nami/schema/session-status-event"
+import { SessionV1 } from "@nami/schema/session-v1"
 import type {
   AssistantMessage,
   GlobalEvent,
@@ -12,20 +12,20 @@ import type {
   ToolPart,
   ToolState,
   UserMessage,
-} from "@rsmrtk/sdk/v2/client"
+} from "@nami/sdk/v2/client"
 import { expect, type Page } from "@playwright/test"
 import { Schema } from "effect"
-import { mockRsmrtkServer } from "../../utils/mock-server"
+import { mockNamiServer } from "../../utils/mock-server"
 import { installSseTransport } from "../../utils/sse-transport"
 import { expectSessionTitle } from "../../utils/waits"
 
-export const directory = "C:/Rsmrtk/TimelineStability"
+export const directory = "C:/Nami/TimelineStability"
 export const projectID = "proj_timeline_stability"
 export const sessionID = "ses_timeline_stability"
 export const userID = "msg_1000_timeline_user"
 export const assistantID = "msg_1001_timeline_assistant"
 export const title = "Timeline visual stability"
-export const model = { providerID: "rsmrtk", modelID: "claude-opus-4-6", variant: "max" }
+export const model = { providerID: "nami", modelID: "claude-opus-4-6", variant: "max" }
 
 type TimelinePayload = Extract<
   GlobalEvent["payload"],
@@ -114,7 +114,7 @@ export async function setupTimeline(
     server: `http://${process.env.PLAYWRIGHT_SERVER_HOST ?? "127.0.0.1"}:${process.env.PLAYWRIGHT_SERVER_PORT ?? "4096"}`,
     retry: input.eventRetry ?? 20,
   })
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     protocol: input.protocol,
     directory,
     project: project(),
@@ -144,7 +144,7 @@ export async function setupTimeline(
   }, input.settings ?? {})
   if (input.locale) {
     await page.addInitScript((locale) => {
-      localStorage.setItem("rsmrtk.global.dat:language", JSON.stringify({ locale }))
+      localStorage.setItem("nami.global.dat:language", JSON.stringify({ locale }))
     }, input.locale)
   }
   if (input.reducedMotion) await page.emulateMedia({ reducedMotion: "reduce" })
@@ -557,12 +557,12 @@ function provider() {
   return {
     all: [
       {
-        id: "rsmrtk",
-        name: "Rsmrtk",
+        id: "nami",
+        name: "Nami",
         models: { "claude-opus-4-6": { id: "claude-opus-4-6", name: "Claude Opus 4.6", limit: { context: 200_000 } } },
       },
     ],
-    connected: ["rsmrtk"],
-    default: { providerID: "rsmrtk", modelID: "claude-opus-4-6" },
+    connected: ["nami"],
+    default: { providerID: "nami", modelID: "claude-opus-4-6" },
   }
 }

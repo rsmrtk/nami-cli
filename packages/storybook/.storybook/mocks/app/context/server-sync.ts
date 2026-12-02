@@ -1,4 +1,4 @@
-import type { ProviderAuthMethod } from "@rsmrtk/sdk/v2/client"
+import type { ProviderAuthMethod } from "@nami/sdk/v2/client"
 
 const data = {
   provider: {

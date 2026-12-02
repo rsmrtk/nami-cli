@@ -1,4 +1,4 @@
-import type { Plugin } from "@rsmrtk/plugin"
+import type { Plugin } from "@nami/plugin"
 import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import path from "node:path"

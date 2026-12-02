@@ -3,7 +3,7 @@ import type {
   WslInstalledDistro,
   WslJob,
   WslOnlineDistro,
-  WslRsmrtkCheck,
+  WslNamiCheck,
   WslRuntimeCheck,
   WslServerConfig,
   WslServerItem,
@@ -13,12 +13,12 @@ import type {
 } from "../../preload/types"
 import { WSL_SERVERS_KEY } from "../store-keys"
 import { getStore } from "../store"
-import { expectRsmrtkVersion, pendingRestartAfterWslInstall, wslServerIdsToStartOnInitialize } from "./startup"
+import { expectNamiVersion, pendingRestartAfterWslInstall, wslServerIdsToStartOnInitialize } from "./startup"
 import { clearWslDistroState, wslServerIdToRestart } from "./policy"
 import { nativeT } from "../native-translations"
 import {
   installWslDistro,
-  installWslRsmrtk,
+  installWslNami,
   installWslRuntimeElevated,
   listInstalledWslDistros,
   listOnlineWslDistros,
@@ -26,7 +26,7 @@ import {
   probeWslDistro,
   probeWslRuntime,
   readWslCommandVersion,
-  resolveWslRsmrtk,
+  resolveWslNami,
   summarize,
 } from "./runtime"
 
@@ -49,7 +49,7 @@ type WslServersControllerOptions = {
   readServers?: () => WslServerConfig[]
   writeServers?: (servers: WslServerConfig[]) => void
   probeDistro?: typeof probeWslDistro
-  resolveRsmrtk?: typeof resolveWslRsmrtk
+  resolveNami?: typeof resolveWslNami
   readCommandVersion?: typeof readWslCommandVersion
 }
 
@@ -122,25 +122,25 @@ export function createWslServersController(
     updateServer(id, (item) => ({ ...item, runtime }))
   }
 
-  const setRsmrtkCheck = (distro: string, check: WslRsmrtkCheck) => {
+  const setNamiCheck = (distro: string, check: WslNamiCheck) => {
     setState({
-      rsmrtkChecks: {
-        ...state.rsmrtkChecks,
+      namiChecks: {
+        ...state.namiChecks,
         [distro]: check,
       },
     })
   }
 
-  const checkRsmrtk = async (distro: string, opts?: { signal?: AbortSignal }) => {
-    const resolved = await (options?.resolveRsmrtk ?? resolveWslRsmrtk)(distro, opts)
+  const checkNami = async (distro: string, opts?: { signal?: AbortSignal }) => {
+    const resolved = await (options?.resolveNami ?? resolveWslNami)(distro, opts)
     const version = resolved
       ? await (options?.readCommandVersion ?? readWslCommandVersion)(resolved, distro, opts)
       : null
-    return rsmrtkCheck(distro, resolved, version, appVersion)
+    return namiCheck(distro, resolved, version, appVersion)
   }
 
-  const refreshRsmrtkCheck = async (distro: string, opts?: { signal?: AbortSignal }) => {
-    setRsmrtkCheck(distro, await checkRsmrtk(distro, opts))
+  const refreshNamiCheck = async (distro: string, opts?: { signal?: AbortSignal }) => {
+    setNamiCheck(distro, await checkNami(distro, opts))
   }
 
   const probeAddableDistros = async (distros: string[], opts?: { signal?: AbortSignal }) => {
@@ -154,14 +154,14 @@ export function createWslServersController(
       setState({ distroProbes: { ...state.distroProbes, ...Object.fromEntries(distroProbes) } })
     }
 
-    const rsmrtkChecks = await Promise.all(
+    const namiChecks = await Promise.all(
       unique
         .filter((distro) => distroProbeReady(state.distroProbes[distro]))
-        .filter((distro) => !state.rsmrtkChecks[distro])
-        .map(async (distro) => [distro, await checkRsmrtk(distro, opts)] as const),
+        .filter((distro) => !state.namiChecks[distro])
+        .map(async (distro) => [distro, await checkNami(distro, opts)] as const),
     )
-    if (rsmrtkChecks.length) {
-      setState({ rsmrtkChecks: { ...state.rsmrtkChecks, ...Object.fromEntries(rsmrtkChecks) } })
+    if (namiChecks.length) {
+      setState({ namiChecks: { ...state.namiChecks, ...Object.fromEntries(namiChecks) } })
     }
   }
 
@@ -169,29 +169,29 @@ export function createWslServersController(
     return state.servers.some((item) => item.config.id === id && item.config.distro === distro)
   }
 
-  const refreshRsmrtkCheckBackground = (id: string, distro: string) => {
-    void checkRsmrtk(distro)
+  const refreshNamiCheckBackground = (id: string, distro: string) => {
+    void checkNami(distro)
       .then((check) => {
         if (!hasServer(id, distro)) return
-        setRsmrtkCheck(distro, check)
+        setNamiCheck(distro, check)
       })
       .catch((error) => {
         const message = error instanceof Error ? error.message : String(error)
-        logger?.error("wsl rsmrtk check failed", { id, distro, message })
+        logger?.error("wsl nami check failed", { id, distro, message })
       })
   }
 
-  const refreshRsmrtkChecks = async () => {
+  const refreshNamiChecks = async () => {
     await Promise.all(
       state.servers.map((item) =>
-        checkRsmrtk(item.config.distro)
+        checkNami(item.config.distro)
           .then((check) => {
             if (!hasServer(item.config.id, item.config.distro)) return
-            setRsmrtkCheck(item.config.distro, check)
+            setNamiCheck(item.config.distro, check)
           })
           .catch((error) => {
             const message = error instanceof Error ? error.message : String(error)
-            logger?.error("wsl rsmrtk check failed", {
+            logger?.error("wsl nami check failed", {
               id: item.config.id,
               distro: item.config.distro,
               message,
@@ -252,7 +252,7 @@ export function createWslServersController(
         setRuntime(id, { kind: "failed", message })
         logger?.error("wsl sidecar exited", { id, distro: item.config.distro, code, signal })
       })
-      refreshRsmrtkCheckBackground(id, item.config.distro)
+      refreshNamiCheckBackground(id, item.config.distro)
       logger?.log("wsl sidecar ready", { id, distro: item.config.distro, url: sidecar.url })
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
@@ -304,7 +304,7 @@ export function createWslServersController(
 
     async initialize() {
       refreshFromStore()
-      void refreshRsmrtkChecks()
+      void refreshNamiChecks()
       for (const id of wslServerIdsToStartOnInitialize(state.servers.map((item) => item.config))) void startServer(id)
     },
 
@@ -360,14 +360,14 @@ export function createWslServersController(
       })
     },
 
-    async installRsmrtk(name: string) {
-      await runJob({ kind: "install-rsmrtk", distro: name, startedAt: Date.now() }, async (abort) => {
-        const result = await installWslRsmrtk(appVersion, name, { signal: abort.signal })
+    async installNami(name: string) {
+      await runJob({ kind: "install-nami", distro: name, startedAt: Date.now() }, async (abort) => {
+        const result = await installWslNami(appVersion, name, { signal: abort.signal })
         if (result.code !== 0) {
-          throw new Error(summarize(result.stderr || result.stdout) || nativeT("desktop.wsl.error.installRsmrtk"))
+          throw new Error(summarize(result.stderr || result.stdout) || nativeT("desktop.wsl.error.installNami"))
         }
-        await refreshRsmrtkCheck(name, { signal: abort.signal })
-        expectRsmrtkVersion(state.rsmrtkChecks[name]?.version ?? null, appVersion, name)
+        await refreshNamiCheck(name, { signal: abort.signal })
+        expectNamiVersion(state.namiChecks[name]?.version ?? null, appVersion, name)
         const id = wslServerIdToRestart(state.servers, name)
         if (id) await startServer(id)
       })
@@ -402,7 +402,7 @@ export function createWslServersController(
       persistServers(remaining)
       setState({
         servers: state.servers.filter((item) => item.config.id !== id),
-        ...(distro ? clearWslDistroState(state.distroProbes, state.rsmrtkChecks, distro) : {}),
+        ...(distro ? clearWslDistroState(state.distroProbes, state.namiChecks, distro) : {}),
       })
     },
 
@@ -428,7 +428,7 @@ function initialState(): WslServersState {
     installed: [],
     online: [],
     distroProbes: {},
-    rsmrtkChecks: {},
+    namiChecks: {},
     pendingRestart: false,
     servers: [],
     job: null,
@@ -464,12 +464,12 @@ function normalizePersistedServer(value: unknown): WslServerConfig[] {
   ]
 }
 
-function rsmrtkCheck(
+function namiCheck(
   distro: string,
   resolvedPath: string | null,
   version: string | null,
   expectedVersion: string,
-): WslRsmrtkCheck {
+): WslNamiCheck {
   if (!resolvedPath) {
     return {
       distro,
@@ -477,7 +477,7 @@ function rsmrtkCheck(
       version: null,
       expectedVersion,
       matchesDesktop: null,
-      error: nativeT("desktop.wsl.error.rsmrtkMissing"),
+      error: nativeT("desktop.wsl.error.namiMissing"),
     }
   }
   if (!version) {
@@ -487,7 +487,7 @@ function rsmrtkCheck(
       version: null,
       expectedVersion,
       matchesDesktop: null,
-      error: nativeT("desktop.wsl.error.rsmrtkCannotRun"),
+      error: nativeT("desktop.wsl.error.namiCannotRun"),
     }
   }
   return {
@@ -514,7 +514,7 @@ export type {
   WslOnlineDistro,
   WslRuntimeCheck,
   WslDistroProbe,
-  WslRsmrtkCheck,
+  WslNamiCheck,
   WslServerConfig,
   WslServerItem,
   WslServerRuntime,

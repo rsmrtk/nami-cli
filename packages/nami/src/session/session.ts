@@ -1,18 +1,18 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
-import { Slug } from "@rsmrtk/core/util/slug"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { PermissionV1 } from "@nami/core/v1/permission"
+import { Slug } from "@nami/core/util/slug"
+import { SessionV1 } from "@nami/core/v1/session"
+import { serviceUse } from "@nami/core/effect/service-use"
 import path from "path"
 import { BackgroundJob } from "@/background/job"
 import { Decimal } from "decimal.js"
-import type { ProviderMetadata, Usage } from "@rsmrtk/llm"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
-import { Database } from "@rsmrtk/core/database/database"
+import type { ProviderMetadata, Usage } from "@nami/llm"
+import { InstallationVersion } from "@nami/core/installation/version"
+import { Database } from "@nami/core/database/database"
 import { EventV2Bridge } from "@/event-v2-bridge"
-import { SessionV2 } from "@rsmrtk/core/session"
-import * as SessionExecutionLocal from "@rsmrtk/core/session/execution/local"
-import { locationServiceMapLayer } from "@rsmrtk/core/location-services"
+import { SessionV2 } from "@nami/core/session"
+import * as SessionExecutionLocal from "@nami/core/session/execution/local"
+import { locationServiceMapLayer } from "@nami/core/location-services"
 
 import { NotFoundError } from "@/storage/storage"
 import { eq } from "drizzle-orm"
@@ -26,24 +26,24 @@ import { inArray } from "drizzle-orm"
 import { lt } from "drizzle-orm"
 import { or } from "drizzle-orm"
 import type { SQL } from "drizzle-orm"
-import { PartTable, SessionTable } from "@rsmrtk/core/session/sql"
-import { ProjectTable } from "@rsmrtk/core/project/sql"
+import { PartTable, SessionTable } from "@nami/core/session/sql"
+import { ProjectTable } from "@nami/core/project/sql"
 import { MessageV2 } from "./message-v2"
 import type { InstanceContext } from "../project/instance-context"
 import { InstanceState } from "@/effect/instance-state"
 import { Snapshot } from "@/snapshot"
-import { ProjectV2 } from "@rsmrtk/core/project"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { ProjectV2 } from "@nami/core/project"
+import { WorkspaceV2 } from "@nami/core/workspace"
 import { SessionID, MessageID, PartID } from "./schema"
 
 import type { Provider } from "@/provider/provider"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import { Effect, Layer, Option, Context, Schema, Types } from "effect"
-import { NonNegativeInt, optional } from "@rsmrtk/core/schema"
+import { NonNegativeInt, optional } from "@nami/core/schema"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { SessionMessage } from "@rsmrtk/schema/session-message"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
+import { SessionMessage } from "@nami/schema/session-message"
 
 const parentTitlePrefix = "New session - "
 const childTitlePrefix = "Child session - "
@@ -330,7 +330,7 @@ export const Event = {
 
 export function plan(input: { slug: string; time: { created: number } }, instance: InstanceContext) {
   const base = instance.project.vcs
-    ? path.join(instance.worktree, ".rsmrtk", "plans")
+    ? path.join(instance.worktree, ".nami", "plans")
     : path.join(Global.Path.data, "plans")
   return path.join(base, [input.time.created, input.slug].join("-") + ".md")
 }
@@ -471,7 +471,7 @@ export interface Interface {
   ) => Effect.Effect<Option.Option<SessionV1.WithParts>, NotFound>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Session") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Session") {}
 
 export const use = serviceUse(Service)
 

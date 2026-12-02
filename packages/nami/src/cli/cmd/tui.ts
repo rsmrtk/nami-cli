@@ -4,19 +4,19 @@ import { type rpc } from "../tui/worker"
 import path from "path"
 import { fileURLToPath } from "url"
 import { UI } from "@/cli/ui"
-import { errorMessage } from "@rsmrtk/tui/util/error"
+import { errorMessage } from "@nami/tui/util/error"
 import { withTimeout } from "@/util/timeout"
 import { withNetworkOptions, resolveNetworkOptionsNoConfig, hasArg } from "@/cli/network"
 import { Filesystem } from "@/util/filesystem"
-import type { GlobalEvent } from "@rsmrtk/sdk/v2"
-import type { EventSource } from "@rsmrtk/tui/context/sdk"
+import type { GlobalEvent } from "@nami/sdk/v2"
+import type { EventSource } from "@nami/tui/context/sdk"
 import { writeHeapSnapshot } from "v8"
 import { ServerAuth } from "@/server/auth"
 import { validateSession } from "../tui/validate-session"
-import { win32InstallCtrlCGuard } from "@rsmrtk/tui/terminal-win32"
+import { win32InstallCtrlCGuard } from "@nami/tui/terminal-win32"
 
 declare global {
-  const RSMRTK_WORKER_PATH: string
+  const NAMI_WORKER_PATH: string
 }
 
 type RpcClient = ReturnType<typeof Rpc.client<typeof rpc>>
@@ -50,7 +50,7 @@ function createEventSource(client: RpcClient): EventSource {
 }
 
 async function target() {
-  if (typeof RSMRTK_WORKER_PATH !== "undefined") return RSMRTK_WORKER_PATH
+  if (typeof NAMI_WORKER_PATH !== "undefined") return NAMI_WORKER_PATH
   const dist = new URL("./cli/tui/worker.js", import.meta.url)
   if (await Filesystem.exists(fileURLToPath(dist))) return dist
   return new URL("../tui/worker.ts", import.meta.url)
@@ -71,12 +71,12 @@ export function resolveThreadDirectory(project?: string, envPWD = process.env.PW
 
 export const TuiThreadCommand = cmd({
   command: "$0 [project]",
-  describe: "start rsmrtk tui",
+  describe: "start nami tui",
   builder: (yargs) =>
     withNetworkOptions(yargs)
       .positional("project", {
         type: "string",
-        describe: "path to start rsmrtk in",
+        describe: "path to start nami in",
       })
       .option("model", {
         type: "string",
@@ -243,7 +243,7 @@ export const TuiThreadCommand = cmd({
             headers,
           }
         : {
-            url: "http://rsmrtk.internal",
+            url: "http://nami.internal",
             fetch: createWorkerFetch(client),
             events: createEventSource(client),
           }

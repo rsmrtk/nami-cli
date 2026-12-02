@@ -1,10 +1,10 @@
 import { getRequestEvent } from "solid-js/web"
-import { and, Database, eq, inArray, isNotNull, isNull, sql } from "@rsmrtk/console-core/drizzle/index.js"
-import { UserTable } from "@rsmrtk/console-core/schema/user.sql.js"
-import { WorkspaceTable } from "@rsmrtk/console-core/schema/workspace.sql.js"
-import { BillingTable } from "@rsmrtk/console-core/schema/billing.sql.js"
+import { and, Database, eq, inArray, isNotNull, isNull, sql } from "@nami/console-core/drizzle/index.js"
+import { UserTable } from "@nami/console-core/schema/user.sql.js"
+import { WorkspaceTable } from "@nami/console-core/schema/workspace.sql.js"
+import { BillingTable } from "@nami/console-core/schema/billing.sql.js"
 import { redirect } from "@solidjs/router"
-import { Actor } from "@rsmrtk/console-core/actor.js"
+import { Actor } from "@nami/console-core/actor.js"
 
 import { createClient } from "@openauthjs/openauth/client"
 
@@ -14,7 +14,7 @@ export const AuthClient = createClient({
 })
 
 import { useSession } from "@solidjs/start/http"
-import { Resource } from "@rsmrtk/console-resource"
+import { Resource } from "@nami/console-resource"
 
 export interface AuthSession {
   account?: Record<

@@ -2,8 +2,8 @@ export * as PluginV2 from "./plugin"
 
 import { makeLocationNode } from "./effect/app-node"
 import { Context, Deferred, Effect, Exit, Layer, Scope } from "effect"
-import type { Plugin as PluginRuntime } from "@rsmrtk/plugin/v2/effect"
-import { Plugin } from "@rsmrtk/schema/plugin"
+import type { Plugin as PluginRuntime } from "@nami/plugin/v2/effect"
+import { Plugin } from "@nami/schema/plugin"
 import { AgentV2 } from "./agent"
 import { AISDK } from "./aisdk"
 import { Catalog } from "./catalog"
@@ -26,7 +26,7 @@ export interface Interface {
   readonly wait: (id: ID) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/v2/Plugin") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/v2/Plugin") {}
 
 const layer = Layer.effect(
   Service,

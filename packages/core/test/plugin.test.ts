@@ -1,8 +1,8 @@
 import { describe, expect } from "bun:test"
 import { Effect, Exit, Fiber } from "effect"
-import { define } from "@rsmrtk/plugin/v2/effect"
-import { AgentV2 } from "@rsmrtk/core/agent"
-import { PluginV2 } from "@rsmrtk/core/plugin"
+import { define } from "@nami/plugin/v2/effect"
+import { AgentV2 } from "@nami/core/agent"
+import { PluginV2 } from "@nami/core/plugin"
 import { testEffect } from "./lib/effect"
 import { PluginTestLayer } from "./plugin/fixture"
 

@@ -1,20 +1,20 @@
-import type { DesktopMenuAction } from "@rsmrtk/app/desktop-menu"
-import type { WslServersPlatform } from "@rsmrtk/app/wsl/types"
-import type { UpdaterState } from "@rsmrtk/app/updater"
-import type { DesktopNativeBundle } from "@rsmrtk/app/i18n/desktop-native"
+import type { DesktopMenuAction } from "@nami/app/desktop-menu"
+import type { WslServersPlatform } from "@nami/app/wsl/types"
+import type { UpdaterState } from "@nami/app/updater"
+import type { DesktopNativeBundle } from "@nami/app/i18n/desktop-native"
 export type {
   WslDistroProbe,
   WslInstalledDistro,
   WslJob,
   WslOnlineDistro,
-  WslRsmrtkCheck,
+  WslNamiCheck,
   WslRuntimeCheck,
   WslServerConfig,
   WslServerItem,
   WslServerRuntime,
   WslServersEvent,
   WslServersState,
-} from "@rsmrtk/app/wsl/types"
+} from "@nami/app/wsl/types"
 
 export type ServerReadyData = {
   url: string

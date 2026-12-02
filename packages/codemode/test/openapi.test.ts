@@ -14,8 +14,8 @@ type Recorded = {
   readonly body: unknown
 }
 
-const rsmrtkSpec = async (): Promise<Document> => {
-  return Bun.file(new URL("./fixtures/rsmrtk-v2-openapi.json", import.meta.url)).json() as Promise<Document>
+const namiSpec = async (): Promise<Document> => {
+  return Bun.file(new URL("./fixtures/nami-v2-openapi.json", import.meta.url)).json() as Promise<Document>
 }
 
 const happyPathSpec = async (): Promise<Document> => {
@@ -173,8 +173,8 @@ describe("OpenAPI.fromSpec", () => {
     expect(client.requests[3]!.headers.authorization).toBe("Bearer bearer-secret")
   })
 
-  test("converts representative rsmrtk operations into the expected tool shape", async () => {
-    const spec = await rsmrtkSpec()
+  test("converts representative nami operations into the expected tool shape", async () => {
+    const spec = await namiSpec()
     const result = OpenAPI.fromSpec({ spec, baseUrl })
 
     expect(result.skipped).toHaveLength(5)
@@ -355,8 +355,8 @@ describe("OpenAPI.fromSpec", () => {
     expect(tool.output.$defs).toMatchObject({ Local: { type: "string" }, Global: { type: "number" } })
   })
 
-  test("documents that the rsmrtk fixture is unauthenticated", async () => {
-    const spec = await rsmrtkSpec()
+  test("documents that the nami fixture is unauthenticated", async () => {
+    const spec = await namiSpec()
     const components = isRecord(spec.components) ? spec.components : {}
     const result = OpenAPI.fromSpec({ spec, baseUrl })
 
@@ -369,16 +369,16 @@ describe("OpenAPI.fromSpec", () => {
     expect(Object.keys(isRecord(input.properties) ? input.properties : {})).toStrictEqual([])
   })
 
-  test("exposes real rsmrtk operations through CodeMode discovery", async () => {
+  test("exposes real nami operations through CodeMode discovery", async () => {
     const { layer } = recordingClient(() => json({}))
     const runtime = CodeMode.make({
-      tools: { rsmrtk: OpenAPI.fromSpec({ spec: await rsmrtkSpec(), baseUrl }).tools },
+      tools: { nami: OpenAPI.fromSpec({ spec: await namiSpec(), baseUrl }).tools },
     })
     const result = await Effect.runPromise(
       runtime
         .execute(
           `
-        return await tools.$codemode.search({ query: "global health", namespace: "rsmrtk", limit: 1 })
+        return await tools.$codemode.search({ query: "global health", namespace: "nami", limit: 1 })
       `,
         )
         .pipe(Effect.provide(layer)),
@@ -389,7 +389,7 @@ describe("OpenAPI.fromSpec", () => {
     expect(result.value).toMatchObject({
       items: [
         {
-          path: "tools.rsmrtk.v2.health.get",
+          path: "tools.nami.v2.health.get",
           description: "Check whether the API server is ready to accept requests.",
         },
       ],
@@ -397,21 +397,21 @@ describe("OpenAPI.fromSpec", () => {
     expect(JSON.stringify(result.value)).toContain("healthy: true")
   })
 
-  test("invokes real rsmrtk path parameters and JSON request bodies", async () => {
+  test("invokes real nami path parameters and JSON request bodies", async () => {
     const { requests, layer } = recordingClient((request) => {
       if (request.method === "GET") return json({ id: "ses_123" })
       return json({ id: "ses_456" })
     })
     const runtime = CodeMode.make({
-      tools: { rsmrtk: OpenAPI.fromSpec({ spec: await rsmrtkSpec(), baseUrl }).tools },
+      tools: { nami: OpenAPI.fromSpec({ spec: await namiSpec(), baseUrl }).tools },
     })
 
     const result = await Effect.runPromise(
       runtime
         .execute(
           `
-          const existing = await tools.rsmrtk.v2.session.get({ sessionID: "ses_123" })
-          const created = await tools.rsmrtk.v2.session.create({ id: "ses_456" })
+          const existing = await tools.nami.v2.session.get({ sessionID: "ses_123" })
+          const created = await tools.nami.v2.session.create({ id: "ses_456" })
           return { existing, created }
         `,
         )
@@ -429,9 +429,9 @@ describe("OpenAPI.fromSpec", () => {
     })
   })
 
-  test("serializes deep-object query parameters from the rsmrtk fixture", async () => {
+  test("serializes deep-object query parameters from the nami fixture", async () => {
     const client = recordingClient(() => json({ directory: "/tmp" }))
-    const location = toolAt(OpenAPI.fromSpec({ spec: await rsmrtkSpec(), baseUrl }).tools, "v2.location.get")
+    const location = toolAt(OpenAPI.fromSpec({ spec: await namiSpec(), baseUrl }).tools, "v2.location.get")
     if (!Tool.isDefinition(location)) throw new Error("v2.location.get was not generated")
 
     await Effect.runPromise(
@@ -806,11 +806,11 @@ describe("OpenAPI.fromSpec", () => {
   test("fails missing required parameters before auth and network", async () => {
     const { requests, layer } = recordingClient(() => json({}))
     const runtime = CodeMode.make({
-      tools: { rsmrtk: OpenAPI.fromSpec({ spec: await rsmrtkSpec(), baseUrl }).tools },
+      tools: { nami: OpenAPI.fromSpec({ spec: await namiSpec(), baseUrl }).tools },
     })
 
     const result = await Effect.runPromise(
-      runtime.execute("return await tools.rsmrtk.v2.session.get({})").pipe(Effect.provide(layer)),
+      runtime.execute("return await tools.nami.v2.session.get({})").pipe(Effect.provide(layer)),
     )
 
     expect(result).toMatchObject({ ok: false })

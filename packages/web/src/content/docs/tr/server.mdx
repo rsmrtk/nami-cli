@@ -36,10 +36,10 @@ nami serve --cors http://localhost:5173 --cors https://app.example.com
 
 ### Kimlik Doğrulama
 
-Sunucuyu HTTP temel kimlik doğrulama (basic auth) ile korumak için `RSMRTK_SERVER_PASSWORD` ayarlayın. Kullanıcı adı varsayılan olarak `nami` değeridir; değiştirmek isterseniz `RSMRTK_SERVER_USERNAME` ayarlayabilirsiniz. Bu ayar hem `nami serve` hem de `nami web` için geçerlidir.
+Sunucuyu HTTP temel kimlik doğrulama (basic auth) ile korumak için `NAMI_SERVER_PASSWORD` ayarlayın. Kullanıcı adı varsayılan olarak `nami` değeridir; değiştirmek isterseniz `NAMI_SERVER_USERNAME` ayarlayabilirsiniz. Bu ayar hem `nami serve` hem de `nami web` için geçerlidir.
 
 ```bash
-RSMRTK_SERVER_PASSWORD=your-password nami serve
+NAMI_SERVER_PASSWORD=your-password nami serve
 ```
 
 ---

@@ -1,7 +1,7 @@
 import path from "path"
 import { writeHeapSnapshot } from "node:v8"
-import { Flag } from "@rsmrtk/core/flag/flag"
-import { Global } from "@rsmrtk/core/global"
+import { Flag } from "@nami/core/flag/flag"
+import { Global } from "@nami/core/global"
 const MINUTE = 60_000
 const LIMIT = 2 * 1024 * 1024 * 1024
 
@@ -10,7 +10,7 @@ let lock = false
 let armed = true
 
 export function start() {
-  if (!Flag.RSMRTK_AUTO_HEAP_SNAPSHOT) return
+  if (!Flag.NAMI_AUTO_HEAP_SNAPSHOT) return
   if (timer) return
 
   const run = async () => {

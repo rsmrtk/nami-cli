@@ -1,4 +1,4 @@
-// End-to-end regression tests for rsmrtk#24432 and rsmrtk#32051/#32052.
+// End-to-end regression tests for nami#24432 and nami#32051/#32052.
 //
 // Routes through the actual ai-gateway-provider chain that provider.ts builds at
 // runtime, with only the network boundary stubbed:
@@ -17,8 +17,8 @@ import { createOpenAI } from "ai-gateway-provider/providers/openai"
 import { createAnthropic } from "ai-gateway-provider/providers/anthropic"
 import { ProviderTransform } from "@/provider/transform"
 import type * as Provider from "@/provider/provider"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 
 type Captured = { url: string; outerBody: unknown; headers: Record<string, string> }
 type ProviderOptions = Record<string, Record<string, JSONValue>>

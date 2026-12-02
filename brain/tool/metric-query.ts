@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { settings } from "./_shared/settings"
 import { parseDuration, summarizeSeries, noPrometheusError, queryRange } from "./_shared/prometheus"
 

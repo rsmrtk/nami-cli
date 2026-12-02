@@ -36,10 +36,10 @@ nami serve --cors http://localhost:5173 --cors https://app.example.com
 
 ### 認証
 
-HTTP 基本認証でサーバーを保護するには、`RSMRTK_SERVER_PASSWORD` を設定します。ユーザー名はデフォルトで `nami` になるか、`RSMRTK_SERVER_USERNAME` を設定してオーバーライドします。これは、`nami serve` と `nami web` の両方に当てはまります。
+HTTP 基本認証でサーバーを保護するには、`NAMI_SERVER_PASSWORD` を設定します。ユーザー名はデフォルトで `nami` になるか、`NAMI_SERVER_USERNAME` を設定してオーバーライドします。これは、`nami serve` と `nami web` の両方に当てはまります。
 
 ```bash
-RSMRTK_SERVER_PASSWORD=your-password nami serve
+NAMI_SERVER_PASSWORD=your-password nami serve
 ```
 
 ---

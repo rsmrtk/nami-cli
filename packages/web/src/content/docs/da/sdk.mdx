@@ -18,7 +18,7 @@ Brug den til at bygge integrasjoner og kontrollere nami programmatisk.
 Installer SDK fra npm:
 
 ```bash
-npm install @rsmrtk/sdk
+npm install @nami/sdk
 ```
 
 ---
@@ -28,7 +28,7 @@ npm install @rsmrtk/sdk
 Opret en forekomst av nami:
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const { client } = await createNami()
 ```
@@ -52,7 +52,7 @@ Dette starter både en server og en klient
 Du kan sende et konfigurasjonsobjekt for at tilpasse virkemåten. Forekomsten henter fortsatt din `nami.json`, men du kan overstyre eller tilføje til konfigurasjon inline:
 
 ```javascript
-import { createNami } from "@rsmrtk/sdk"
+import { createNami } from "@nami/sdk"
 
 const nami = await createNami({
   hostname: "127.0.0.1",
@@ -72,7 +72,7 @@ nami.server.close()
 Hvis du allerede har en kjørende forekomst av nami, kan du oprete en klientforekomst for at koble til den:
 
 ```javascript
-import { createNamiClient } from "@rsmrtk/sdk"
+import { createNamiClient } from "@nami/sdk"
 
 const client = createNamiClient({
   baseUrl: "http://localhost:4096",
@@ -96,7 +96,7 @@ const client = createNamiClient({
 SDK inkluderer TypeScript-definisjoner for alle API-typer. Importer dem direkte:
 
 ```typescript
-import type { Session, Message, Part } from "@rsmrtk/sdk"
+import type { Session, Message, Part } from "@nami/sdk"
 ```
 
 Alle typer er generert fra serverens OpenAPI-spesifikasjon og tilgængelig i <a href={typesUrl}>types-filen</a>.

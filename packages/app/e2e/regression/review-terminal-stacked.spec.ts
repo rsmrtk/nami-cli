@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test"
-import { mockRsmrtkServer } from "../utils/mock-server"
+import { mockNamiServer } from "../utils/mock-server"
 import { expectSessionTitle } from "../utils/waits"
 
-const directory = "C:/Rsmrtk/ReviewTerminalStacked"
+const directory = "C:/Nami/ReviewTerminalStacked"
 const projectID = "proj_review_terminal_stacked"
 const sessionID = "ses_review_terminal_stacked"
 const title = "Review terminal stacked"
@@ -24,7 +24,7 @@ test("keeps the review tree and terminal sized when both panels are open", async
   let detailVersion = 1
   let detailFailures = 1
   await page.setViewportSize({ width: 1400, height: 900 })
-  await mockRsmrtkServer(page, {
+  await mockNamiServer(page, {
     protocol: "v1",
     directory,
     project: {
@@ -38,13 +38,13 @@ test("keeps the review tree and terminal sized when both panels are open", async
     provider: {
       all: [
         {
-          id: "rsmrtk",
-          name: "Rsmrtk",
+          id: "nami",
+          name: "Nami",
           models: { test: { id: "test", name: "Test", limit: { context: 200_000 } } },
         },
       ],
-      connected: ["rsmrtk"],
-      default: { providerID: "rsmrtk", modelID: "test" },
+      connected: ["nami"],
+      default: { providerID: "nami", modelID: "test" },
     },
     sessions: [
       {
@@ -141,7 +141,7 @@ test("keeps the review tree and terminal sized when both panels are open", async
   await page.addInitScript(() => {
     localStorage.setItem("settings.v3", JSON.stringify({ general: { newLayoutDesigns: true } }))
     localStorage.setItem(
-      "rsmrtk.global.dat:layout",
+      "nami.global.dat:layout",
       JSON.stringify({ review: { diffStyle: "split", panelOpened: true } }),
     )
   })

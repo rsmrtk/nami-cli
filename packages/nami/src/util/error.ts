@@ -1,1 +1,1 @@
-export * from "@rsmrtk/tui/util/error"
+export * from "@nami/tui/util/error"

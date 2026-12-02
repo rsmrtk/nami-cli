@@ -1,29 +1,29 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { httpClient } from "@rsmrtk/core/effect/app-node-platform"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { httpClient } from "@nami/core/effect/app-node-platform"
 import { Context, Effect, FiberMap, Iterable, Layer, Schema, Stream } from "effect"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { FetchHttpClient, HttpBody, HttpClient, HttpClientError, HttpClientRequest } from "effect/unstable/http"
-import { Database } from "@rsmrtk/core/database/database"
+import { Database } from "@nami/core/database/database"
 import { asc } from "drizzle-orm"
 import { eq } from "drizzle-orm"
 import { inArray } from "drizzle-orm"
 import { Project } from "@/project/project"
 import { GlobalBus } from "@/bus/global"
 import { Auth } from "@/auth"
-import { EventV2 } from "@rsmrtk/core/event"
+import { EventV2 } from "@nami/core/event"
 import { EventV2Bridge } from "@/event-v2-bridge"
-import { EventSequenceTable, EventTable } from "@rsmrtk/core/event/sql"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { EventSequenceTable, EventTable } from "@nami/core/event/sql"
+import { FSUtil } from "@nami/core/fs-util"
 import { RuntimeFlags } from "@/effect/runtime-flags"
-import { ProjectV2 } from "@rsmrtk/core/project"
-import { Slug } from "@rsmrtk/core/util/slug"
-import { WorkspaceTable } from "@rsmrtk/core/control-plane/workspace.sql"
+import { ProjectV2 } from "@nami/core/project"
+import { Slug } from "@nami/core/util/slug"
+import { WorkspaceTable } from "@nami/core/control-plane/workspace.sql"
 import { getAdapter, registeredAdapters } from "./adapters"
 import { type Target, type WorkspaceInfo, WorkspaceInfo as WorkspaceInfoSchema } from "./types"
-import { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import { WorkspaceV2 } from "@nami/core/workspace"
 import { Session } from "@/session/session"
 import { SessionPrompt } from "@/session/prompt"
-import { SessionTable } from "@rsmrtk/core/session/sql"
+import { SessionTable } from "@nami/core/session/sql"
 import { SessionID } from "@/session/schema"
 import { NotFoundError } from "@/storage/storage"
 import { errorData } from "@/util/error"
@@ -33,7 +33,7 @@ import { Vcs } from "@/project/vcs"
 import { InstanceStore } from "@/project/instance-store"
 import { WorkspaceAdapterRuntime } from "./workspace-adapter-runtime"
 import { AppNodeBuilderV1 } from "@/effect/app-node-builder-v1"
-import { WorkspaceEvent } from "@rsmrtk/schema/workspace-event"
+import { WorkspaceEvent } from "@nami/schema/workspace-event"
 
 export const Info = Schema.Struct({
   ...WorkspaceInfoSchema.fields,
@@ -146,7 +146,7 @@ export interface Interface {
   readonly startWorkspaceSyncing: (projectID: ProjectV2.ID) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Workspace") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Workspace") {}
 
 export const use = serviceUse(Service)
 
@@ -527,9 +527,9 @@ const layer = Layer.effect(
         .pipe(Effect.orDie)
 
       const env = {
-        RSMRTK_AUTH_CONTENT: JSON.stringify(yield* auth.all()),
-        RSMRTK_WORKSPACE_ID: config.id,
-        RSMRTK_EXPERIMENTAL_WORKSPACES: "true",
+        NAMI_AUTH_CONTENT: JSON.stringify(yield* auth.all()),
+        NAMI_WORKSPACE_ID: config.id,
+        NAMI_EXPERIMENTAL_WORKSPACES: "true",
         OTEL_EXPORTER_OTLP_HEADERS: process.env.OTEL_EXPORTER_OTLP_HEADERS,
         OTEL_EXPORTER_OTLP_ENDPOINT: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
         OTEL_RESOURCE_ATTRIBUTES: process.env.OTEL_RESOURCE_ATTRIBUTES,

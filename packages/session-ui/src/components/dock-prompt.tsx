@@ -1,5 +1,5 @@
 import type { JSX } from "solid-js"
-import { DockShell, DockTray } from "@rsmrtk/ui/dock-surface"
+import { DockShell, DockTray } from "@nami/ui/dock-surface"
 
 export function DockPrompt(props: {
   kind: "question" | "permission"

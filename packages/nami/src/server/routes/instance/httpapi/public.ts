@@ -1,5 +1,5 @@
 import { OpenApi } from "effect/unstable/httpapi"
-import { RsmrtkHttpApi } from "./api"
+import { NamiHttpApi } from "./api"
 import { QueryBooleanOpenApi } from "./groups/query"
 
 type OpenApiParameter = {
@@ -75,7 +75,7 @@ const QueryParameterSchemas: Record<string, OpenApiSchema> = {
 
 const LegacyComponentDescriptions: Record<string, string> = {
   LogLevel: "Log level",
-  ServerConfig: "Server configuration for rsmrtk serve and web commands",
+  ServerConfig: "Server configuration for nami serve and web commands",
   LayoutConfig: "@deprecated Always uses stretch layout.",
 }
 
@@ -449,7 +449,7 @@ function fixSelfReferencingComponents(spec: OpenApiSpec) {
     }
   }
   // Simplest fix: generate the raw spec (without transform) to get correct schemas
-  const raw: OpenApiSpec = OpenApi.fromApi(RsmrtkHttpApi)
+  const raw: OpenApiSpec = OpenApi.fromApi(NamiHttpApi)
   const rawSchemas = raw.components?.schemas
   if (!rawSchemas) return
   for (const name of selfRefs) {
@@ -527,11 +527,11 @@ function normalizeParameter(param: OpenApiParameter, route: string) {
   param.schema = stripOptionalNull(param.schema)
 }
 
-export const PublicApi = RsmrtkHttpApi.annotateMerge(
+export const PublicApi = NamiHttpApi.annotateMerge(
   OpenApi.annotations({
-    title: "rsmrtk",
+    title: "nami",
     version: "1.0.0",
-    description: "rsmrtk api",
+    description: "nami api",
     transform: matchLegacyOpenApi,
   }),
 )

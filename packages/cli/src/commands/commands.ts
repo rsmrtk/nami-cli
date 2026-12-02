@@ -1,10 +1,10 @@
 import { Argument, Flag } from "effect/unstable/cli"
 import { Spec } from "../framework/spec"
 
-declare const RSMRTK_CLI_NAME: string | undefined
+declare const NAMI_CLI_NAME: string | undefined
 
-export const Commands = Spec.make(typeof RSMRTK_CLI_NAME === "string" ? RSMRTK_CLI_NAME : "rsmrtk", {
-  description: "Rsmrtk 2.0 preview command line interface",
+export const Commands = Spec.make(typeof NAMI_CLI_NAME === "string" ? NAMI_CLI_NAME : "nami", {
+  description: "Nami 2.0 preview command line interface",
   commands: [
     Spec.make("api", {
       description: "Make a request to the running server",

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import type { NamiEvent, SessionMessageInfo } from "@rsmrtk/client/promise"
+import type { NamiEvent, SessionMessageInfo } from "@nami/client/promise"
 import { createV2SessionReducer } from "./server-session-v2-reducer"
 
 const event = (input: object) => input as NamiEvent

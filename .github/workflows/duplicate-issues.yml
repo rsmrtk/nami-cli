@@ -43,9 +43,9 @@ jobs:
       - name: Check duplicates and compliance
         if: steps.author.outputs.skip != 'true'
         env:
-          RSMRTK_API_KEY: ${{ secrets.RSMRTK_API_KEY }}
+          NAMI_API_KEY: ${{ secrets.NAMI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RSMRTK_PERMISSION: |
+          NAMI_PERMISSION: |
             {
               "bash": {
                 "*": "deny",
@@ -177,9 +177,9 @@ jobs:
       - name: Recheck compliance
         if: steps.author.outputs.skip != 'true'
         env:
-          RSMRTK_API_KEY: ${{ secrets.RSMRTK_API_KEY }}
+          NAMI_API_KEY: ${{ secrets.NAMI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RSMRTK_PERMISSION: |
+          NAMI_PERMISSION: |
             {
               "bash": {
                 "*": "deny",

@@ -1,4 +1,4 @@
-import type { AssistantMessage, Message } from "@rsmrtk/sdk/v2/client"
+import type { AssistantMessage, Message } from "@nami/sdk/v2/client"
 
 type Provider = {
   id: string

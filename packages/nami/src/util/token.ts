@@ -1,1 +1,1 @@
-export { Token, estimate } from "@rsmrtk/core/util/token"
+export { Token, estimate } from "@nami/core/util/token"

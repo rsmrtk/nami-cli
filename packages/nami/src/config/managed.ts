@@ -5,9 +5,9 @@ import os from "os"
 import path from "path"
 import { Process } from "@/util/process"
 
-const MANAGED_PLIST_DOMAIN = "ai.rsmrtk.managed"
+const MANAGED_PLIST_DOMAIN = "ai.nami.managed"
 
-// Keys injected by macOS/MDM into the managed plist that are not Rsmrtk config
+// Keys injected by macOS/MDM into the managed plist that are not Nami config
 const PLIST_META = new Set([
   "PayloadDisplayName",
   "PayloadIdentifier",
@@ -20,16 +20,16 @@ const PLIST_META = new Set([
 function systemManagedConfigDir(): string {
   switch (process.platform) {
     case "darwin":
-      return "/Library/Application Support/rsmrtk"
+      return "/Library/Application Support/nami"
     case "win32":
-      return path.join(process.env.ProgramData || "C:\\ProgramData", "rsmrtk")
+      return path.join(process.env.ProgramData || "C:\\ProgramData", "nami")
     default:
-      return "/etc/rsmrtk"
+      return "/etc/nami"
   }
 }
 
 export function managedConfigDir() {
-  return process.env.RSMRTK_TEST_MANAGED_CONFIG_DIR || systemManagedConfigDir()
+  return process.env.NAMI_TEST_MANAGED_CONFIG_DIR || systemManagedConfigDir()
 }
 
 export function parseManagedPlist(json: string): string {

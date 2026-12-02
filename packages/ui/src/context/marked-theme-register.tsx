@@ -1,10 +1,10 @@
 import { registerCustomTheme } from "@pierre/diffs"
-import { RsmrtkTheme } from "./marked-theme"
+import { NamiTheme } from "./marked-theme"
 
 let registered = false
 
-export function registerRsmrtkTheme() {
+export function registerNamiTheme() {
   if (registered) return
   registered = true
-  registerCustomTheme("Rsmrtk", () => Promise.resolve(RsmrtkTheme))
+  registerCustomTheme("Nami", () => Promise.resolve(NamiTheme))
 }

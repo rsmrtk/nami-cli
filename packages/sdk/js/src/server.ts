@@ -19,7 +19,7 @@ export type TuiOptions = {
   config?: Config
 }
 
-export async function createRsmrtkServer(options?: ServerOptions) {
+export async function createNamiServer(options?: ServerOptions) {
   options = Object.assign(
     {
       hostname: "127.0.0.1",
@@ -32,10 +32,10 @@ export async function createRsmrtkServer(options?: ServerOptions) {
   const args = [`serve`, `--hostname=${options.hostname}`, `--port=${options.port}`]
   if (options.config?.logLevel) args.push(`--log-level=${options.config.logLevel}`)
 
-  const proc = launch(`rsmrtk`, args, {
+  const proc = launch(`nami`, args, {
     env: {
       ...process.env,
-      RSMRTK_CONFIG_CONTENT: JSON.stringify(options.config ?? {}),
+      NAMI_CONFIG_CONTENT: JSON.stringify(options.config ?? {}),
     },
   })
   let clear = () => {}
@@ -53,7 +53,7 @@ export async function createRsmrtkServer(options?: ServerOptions) {
       output += chunk.toString()
       const lines = output.split("\n")
       for (const line of lines) {
-        if (line.startsWith("rsmrtk server listening")) {
+        if (line.startsWith("nami server listening")) {
           const match = line.match(/on\s+(https?:\/\/[^\s]+)/)
           if (!match) {
             clear()
@@ -99,7 +99,7 @@ export async function createRsmrtkServer(options?: ServerOptions) {
   }
 }
 
-export function createRsmrtkTui(options?: TuiOptions) {
+export function createNamiTui(options?: TuiOptions) {
   const args = []
 
   if (options?.project) {
@@ -115,11 +115,11 @@ export function createRsmrtkTui(options?: TuiOptions) {
     args.push(`--agent=${options.agent}`)
   }
 
-  const proc = launch(`rsmrtk`, args, {
+  const proc = launch(`nami`, args, {
     stdio: "inherit",
     env: {
       ...process.env,
-      RSMRTK_CONFIG_CONTENT: JSON.stringify(options?.config ?? {}),
+      NAMI_CONFIG_CONTENT: JSON.stringify(options?.config ?? {}),
     },
   })
 

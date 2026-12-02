@@ -1,11 +1,11 @@
-import { Database } from "@rsmrtk/core/database/database"
+import { Database } from "@nami/core/database/database"
 import { inArray } from "drizzle-orm"
-import { EventSequenceTable } from "@rsmrtk/core/event/sql"
+import { EventSequenceTable } from "@nami/core/event/sql"
 import { Workspace } from "@/control-plane/workspace"
-import type { WorkspaceV2 } from "@rsmrtk/core/workspace"
+import type { WorkspaceV2 } from "@nami/core/workspace"
 import { Effect } from "effect"
 
-export const HEADER = "x-rsmrtk-sync"
+export const HEADER = "x-nami-sync"
 export type State = Record<string, number>
 
 export function load(db: Database.Interface["db"], ids?: string[]) {

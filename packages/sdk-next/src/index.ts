@@ -1,7 +1,7 @@
-export * as Rsmrtk from "./rsmrtk"
+export * as Nami from "./nami"
 export * as Tool from "./tool"
 
-export { ClientError } from "@rsmrtk/client/effect"
+export { ClientError } from "@nami/client/effect"
 export {
   AbsolutePath,
   Agent,
@@ -13,5 +13,5 @@ export {
   Session,
   SessionInput,
   SessionMessage,
-} from "@rsmrtk/client/effect"
-export type { RsmrtkEvent } from "@rsmrtk/client/effect"
+} from "@nami/client/effect"
+export type { NamiEvent } from "@nami/client/effect"

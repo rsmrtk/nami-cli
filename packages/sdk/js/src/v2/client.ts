@@ -3,9 +3,9 @@ export type { FileSystemEntry as LocationFileSystemEntry } from "./gen/types.gen
 
 import { createClient } from "./gen/client/client.gen.js"
 import { type Config } from "./gen/client/types.gen.js"
-import { RsmrtkClient } from "./gen/sdk.gen.js"
+import { NamiClient } from "./gen/sdk.gen.js"
 import { wrapClientError } from "../error-interceptor.js"
-export { type Config as RsmrtkClientConfig, RsmrtkClient }
+export { type Config as NamiClientConfig, NamiClient }
 
 function pick(value: string | null, fallback?: string, encode?: (value: string) => string) {
   if (!value) return
@@ -22,8 +22,8 @@ function rewrite(request: Request, values: { directory?: string; workspace?: str
   let changed = false
 
   for (const [name, key] of [
-    ["x-rsmrtk-directory", "directory"],
-    ["x-rsmrtk-workspace", "workspace"],
+    ["x-nami-directory", "directory"],
+    ["x-nami-workspace", "workspace"],
   ] as const) {
     const value = pick(
       request.headers.get(name),
@@ -42,12 +42,12 @@ function rewrite(request: Request, values: { directory?: string; workspace?: str
   if (!changed) return request
 
   const next = new Request(url, request)
-  next.headers.delete("x-rsmrtk-directory")
-  next.headers.delete("x-rsmrtk-workspace")
+  next.headers.delete("x-nami-directory")
+  next.headers.delete("x-nami-workspace")
   return next
 }
 
-export function createRsmrtkClient(config?: Config & { directory?: string; experimental_workspaceID?: string }) {
+export function createNamiClient(config?: Config & { directory?: string; experimental_workspaceID?: string }) {
   if (!config?.fetch) {
     const customFetch: any = (req: any) => {
       // @ts-ignore
@@ -63,14 +63,14 @@ export function createRsmrtkClient(config?: Config & { directory?: string; exper
   if (config?.directory) {
     config.headers = {
       ...config.headers,
-      "x-rsmrtk-directory": encodeURIComponent(config.directory),
+      "x-nami-directory": encodeURIComponent(config.directory),
     }
   }
 
   if (config?.experimental_workspaceID) {
     config.headers = {
       ...config.headers,
-      "x-rsmrtk-workspace": config.experimental_workspaceID,
+      "x-nami-workspace": config.experimental_workspaceID,
     }
   }
 
@@ -84,10 +84,10 @@ export function createRsmrtkClient(config?: Config & { directory?: string; exper
   client.interceptors.response.use((response) => {
     const contentType = response.headers.get("content-type")
     if (contentType === "text/html")
-      throw new Error("Request is not supported by this version of Rsmrtk Server (Server responded with text/html)")
+      throw new Error("Request is not supported by this version of Nami Server (Server responded with text/html)")
 
     return response
   })
   client.interceptors.error.use(wrapClientError)
-  return new RsmrtkClient({ client })
+  return new NamiClient({ client })
 }

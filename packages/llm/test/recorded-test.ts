@@ -1,6 +1,6 @@
 import { NodeFileSystem } from "@effect/platform-node"
-import { HttpRecorder } from "@rsmrtk/http-recorder"
-import { HttpRecorderInternal } from "@rsmrtk/http-recorder/internal"
+import { HttpRecorder } from "@nami/http-recorder"
+import { HttpRecorderInternal } from "@nami/http-recorder/internal"
 import { Layer } from "effect"
 import { FetchHttpClient } from "effect/unstable/http"
 import * as path from "node:path"

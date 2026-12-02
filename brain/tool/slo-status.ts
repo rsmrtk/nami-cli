@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { settings } from "./_shared/settings"
 import { noPrometheusError } from "./_shared/prometheus"
 import { load, measure, describe, SLO_PATH } from "./_shared/slo"

@@ -1,15 +1,15 @@
 import path from "path"
 import { describe, expect } from "bun:test"
 import { Effect, Schema } from "effect"
-import { AgentV2 } from "@rsmrtk/core/agent"
-import { Config } from "@rsmrtk/core/config"
-import { ConfigExternalPlugin } from "@rsmrtk/core/config/plugin/external"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { Location } from "@rsmrtk/core/location"
-import { Npm } from "@rsmrtk/core/npm"
-import { PluginV2 } from "@rsmrtk/core/plugin"
-import { PluginHost } from "@rsmrtk/core/plugin/host"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { AgentV2 } from "@nami/core/agent"
+import { Config } from "@nami/core/config"
+import { ConfigExternalPlugin } from "@nami/core/config/plugin/external"
+import { FSUtil } from "@nami/core/fs-util"
+import { Location } from "@nami/core/location"
+import { Npm } from "@nami/core/npm"
+import { PluginV2 } from "@nami/core/plugin"
+import { PluginHost } from "@nami/core/plugin/host"
+import { AbsolutePath } from "@nami/core/schema"
 import { testEffect } from "../lib/effect"
 import { PluginTestLayer } from "../plugin/fixture"
 
@@ -25,7 +25,7 @@ describe("ConfigExternalPlugin", () => {
       const location = yield* Location.Service
       const npm = yield* Npm.Service
       const host = yield* PluginHost.make(plugins)
-      const document = path.join(import.meta.dir, "rsmrtk.json")
+      const document = path.join(import.meta.dir, "nami.json")
 
       yield* ConfigExternalPlugin.Plugin.effect(host).pipe(
         Effect.provideService(PluginV2.Service, plugins),
@@ -82,7 +82,7 @@ describe("ConfigExternalPlugin", () => {
               Effect.succeed([
                 new Config.Document({
                   type: "document",
-                  path: path.join(import.meta.dir, "rsmrtk.json"),
+                  path: path.join(import.meta.dir, "nami.json"),
                   info: decode({
                     plugins: [
                       {
@@ -125,7 +125,7 @@ describe("ConfigExternalPlugin", () => {
               Effect.succeed([
                 new Config.Document({
                   type: "document",
-                  path: path.join(import.meta.dir, "rsmrtk.json"),
+                  path: path.join(import.meta.dir, "nami.json"),
                   info: decode({
                     plugins: [
                       "../plugin/fixtures/missing-plugin.ts",

@@ -1,35 +1,35 @@
 import { expect, test } from "bun:test"
 import { Schema } from "effect"
-import { AgentV2 } from "@rsmrtk/core/agent"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { Agent } from "@rsmrtk/schema/agent"
-import { Location } from "@rsmrtk/schema/location"
-import { Model } from "@rsmrtk/schema/model"
-import { AgentAttachment, FileAttachment, Prompt, Source } from "@rsmrtk/schema/prompt"
-import { Provider } from "@rsmrtk/schema/provider"
-import { Project } from "@rsmrtk/schema/project"
-import { ProjectDirectories } from "@rsmrtk/schema/project-directories"
-import { PermissionV1 } from "@rsmrtk/schema/permission-v1"
-import { Session } from "@rsmrtk/schema/session"
-import { SessionInput } from "@rsmrtk/schema/session-input"
-import { SessionMessage } from "@rsmrtk/schema/session-message"
-import { Workspace } from "@rsmrtk/schema/workspace"
-import { Command } from "@rsmrtk/schema/command"
-import { Connection } from "@rsmrtk/schema/connection"
-import { Credential } from "@rsmrtk/schema/credential"
-import { FileSystem } from "@rsmrtk/schema/filesystem"
-import { Integration } from "@rsmrtk/schema/integration"
-import { LLM } from "@rsmrtk/schema/llm"
-import { Permission } from "@rsmrtk/schema/permission"
-import { Plugin } from "@rsmrtk/schema/plugin"
-import { Pty } from "@rsmrtk/schema/pty"
-import { Reference } from "@rsmrtk/schema/reference"
-import { SessionTodo } from "@rsmrtk/schema/session-todo"
-import { Skill } from "@rsmrtk/schema/skill"
-import { AbsolutePath, DateTimeUtcFromMillis, optional, statics } from "@rsmrtk/schema/schema"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { PluginV2 } from "@rsmrtk/core/plugin"
+import { AgentV2 } from "@nami/core/agent"
+import { ModelV2 } from "@nami/core/model"
+import { SessionV2 } from "@nami/core/session"
+import { Agent } from "@nami/schema/agent"
+import { Location } from "@nami/schema/location"
+import { Model } from "@nami/schema/model"
+import { AgentAttachment, FileAttachment, Prompt, Source } from "@nami/schema/prompt"
+import { Provider } from "@nami/schema/provider"
+import { Project } from "@nami/schema/project"
+import { ProjectDirectories } from "@nami/schema/project-directories"
+import { PermissionV1 } from "@nami/schema/permission-v1"
+import { Session } from "@nami/schema/session"
+import { SessionInput } from "@nami/schema/session-input"
+import { SessionMessage } from "@nami/schema/session-message"
+import { Workspace } from "@nami/schema/workspace"
+import { Command } from "@nami/schema/command"
+import { Connection } from "@nami/schema/connection"
+import { Credential } from "@nami/schema/credential"
+import { FileSystem } from "@nami/schema/filesystem"
+import { Integration } from "@nami/schema/integration"
+import { LLM } from "@nami/schema/llm"
+import { Permission } from "@nami/schema/permission"
+import { Plugin } from "@nami/schema/plugin"
+import { Pty } from "@nami/schema/pty"
+import { Reference } from "@nami/schema/reference"
+import { SessionTodo } from "@nami/schema/session-todo"
+import { Skill } from "@nami/schema/skill"
+import { AbsolutePath, DateTimeUtcFromMillis, optional, statics } from "@nami/schema/schema"
+import { ProviderV2 } from "@nami/core/provider"
+import { PluginV2 } from "@nami/core/plugin"
 
 test("Core reuses the canonical shared schemas", async () => {
   const [
@@ -55,27 +55,27 @@ test("Core reuses the canonical shared schemas", async () => {
     coreSchema,
     coreWorkspace,
   ] = await Promise.all([
-    import("@rsmrtk/core/command"),
-    import("@rsmrtk/core/integration/connection"),
-    import("@rsmrtk/core/credential"),
-    import("@rsmrtk/core/filesystem"),
-    import("@rsmrtk/core/integration"),
-    import("@rsmrtk/core/location"),
-    import("@rsmrtk/llm"),
-    import("@rsmrtk/core/permission"),
-    import("@rsmrtk/core/v1/permission"),
-    import("@rsmrtk/core/project/copy"),
-    import("@rsmrtk/core/pty"),
-    import("@rsmrtk/core/project/schema"),
-    import("@rsmrtk/core/reference"),
-    import("@rsmrtk/core/session/input"),
-    import("@rsmrtk/core/session/message"),
-    import("@rsmrtk/core/session/todo"),
-    import("@rsmrtk/core/session/prompt"),
-    import("@rsmrtk/core/skill"),
-    import("@rsmrtk/core/v2-schema"),
-    import("@rsmrtk/core/schema"),
-    import("@rsmrtk/core/workspace"),
+    import("@nami/core/command"),
+    import("@nami/core/integration/connection"),
+    import("@nami/core/credential"),
+    import("@nami/core/filesystem"),
+    import("@nami/core/integration"),
+    import("@nami/core/location"),
+    import("@nami/llm"),
+    import("@nami/core/permission"),
+    import("@nami/core/v1/permission"),
+    import("@nami/core/project/copy"),
+    import("@nami/core/pty"),
+    import("@nami/core/project/schema"),
+    import("@nami/core/reference"),
+    import("@nami/core/session/input"),
+    import("@nami/core/session/message"),
+    import("@nami/core/session/todo"),
+    import("@nami/core/session/prompt"),
+    import("@nami/core/skill"),
+    import("@nami/core/v2-schema"),
+    import("@nami/core/schema"),
+    import("@nami/core/workspace"),
   ])
 
   const schemas = [

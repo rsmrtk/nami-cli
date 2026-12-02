@@ -69,9 +69,9 @@ describe("util.process", () => {
   })
 
   test("merges environment overrides", async () => {
-    const out = await Process.run(node('process.stdout.write(process.env.RSMRTK_TEST ?? "")'), {
+    const out = await Process.run(node('process.stdout.write(process.env.NAMI_TEST ?? "")'), {
       env: {
-        RSMRTK_TEST: "set",
+        NAMI_TEST: "set",
       },
     })
     expect(out.stdout.toString()).toBe("set")
@@ -80,15 +80,15 @@ describe("util.process", () => {
   test("uses shell in run on Windows", async () => {
     if (process.platform !== "win32") return
 
-    const out = await Process.run(["set", "RSMRTK_TEST_SHELL"], {
+    const out = await Process.run(["set", "NAMI_TEST_SHELL"], {
       shell: true,
       env: {
-        RSMRTK_TEST_SHELL: "ok",
+        NAMI_TEST_SHELL: "ok",
       },
     })
 
     expect(out.code).toBe(0)
-    expect(out.stdout.toString()).toContain("RSMRTK_TEST_SHELL=ok")
+    expect(out.stdout.toString()).toContain("NAMI_TEST_SHELL=ok")
   })
 
   test("runs cmd scripts with spaces on Windows without shell", async () => {

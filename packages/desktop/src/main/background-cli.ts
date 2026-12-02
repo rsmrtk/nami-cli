@@ -9,7 +9,7 @@ import { app } from "electron"
 const execFileAsync = promisify(execFile)
 const root = dirname(fileURLToPath(import.meta.url))
 const stateHome = process.env.XDG_STATE_HOME
-const desktopStateNames = ["ai.rsmrtk.desktop.dev", "ai.rsmrtk.desktop.beta", "ai.rsmrtk.desktop"]
+const desktopStateNames = ["ai.nami.desktop.dev", "ai.nami.desktop.beta", "ai.nami.desktop"]
 
 type Logger = {
   log(message: string, meta?: Record<string, unknown>): void
@@ -47,12 +47,12 @@ export async function startBackgroundCli(logger: Logger, shellStateHome?: string
   })
   logger.log("v2 CLI background service ready", {
     existing: Boolean(found),
-    username: "rsmrtk",
+    username: "nami",
     ...endpoint(url),
   })
   return {
     url,
-    username: "rsmrtk",
+    username: "nami",
     password,
   }
 }
@@ -121,5 +121,5 @@ function endpoint(url: string | undefined) {
 }
 
 function executableName() {
-  return process.platform === "win32" ? "rsmrtk-cli.exe" : "rsmrtk-cli"
+  return process.platform === "win32" ? "nami-cli.exe" : "nami-cli"
 }

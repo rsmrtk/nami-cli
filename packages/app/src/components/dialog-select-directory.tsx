@@ -1,15 +1,15 @@
-import { useDialog } from "@rsmrtk/ui/context/dialog"
-import { Dialog } from "@rsmrtk/ui/dialog"
-import { FileIcon } from "@rsmrtk/ui/file-icon"
-import { List } from "@rsmrtk/ui/list"
-import type { ListRef } from "@rsmrtk/ui/list"
-import { getDirectory, getFilename } from "@rsmrtk/core/util/path"
+import { useDialog } from "@nami/ui/context/dialog"
+import { Dialog } from "@nami/ui/dialog"
+import { FileIcon } from "@nami/ui/file-icon"
+import { List } from "@nami/ui/list"
+import type { ListRef } from "@nami/ui/list"
+import { getDirectory, getFilename } from "@nami/core/util/path"
 import { createMemo, createResource, createSignal } from "solid-js"
 import { useLanguage } from "@/context/language"
 import { ServerConnection } from "@/context/server"
 import { useGlobal } from "@/context/global"
 import { cleanPickerInput, createDirectorySearch, displayPickerPath } from "./directory-picker-domain"
-import type { Path } from "@rsmrtk/sdk/v2/client"
+import type { Path } from "@nami/sdk/v2/client"
 
 interface DialogSelectDirectoryProps {
   title?: string

@@ -1,13 +1,13 @@
-import { Rsmrtk } from "@rsmrtk/client/effect"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { PermissionSaved } from "@rsmrtk/core/permission/saved"
-import { ApplicationTools } from "@rsmrtk/core/tool/application-tools"
-import { createEmbeddedRoutes } from "@rsmrtk/server/routes"
+import { Nami } from "@nami/client/effect"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { PermissionSaved } from "@nami/core/permission/saved"
+import { ApplicationTools } from "@nami/core/tool/application-tools"
+import { createEmbeddedRoutes } from "@nami/server/routes"
 import { Context, Effect, Layer, Scope } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/unstable/http"
 
-export const create = Effect.fn("Rsmrtk.create")(function* () {
+export const create = Effect.fn("Nami.create")(function* () {
   const scope = yield* Scope.Scope
   const memoMap = yield* Layer.makeMemoMap
   const context = yield* Layer.buildWithMemoMap(
@@ -32,7 +32,7 @@ export const create = Effect.fn("Rsmrtk.create")(function* () {
   const fetch = Object.assign((input: RequestInfo | URL, init?: RequestInit) => web.handler(new Request(input, init)), {
     preconnect: () => undefined,
   }) satisfies typeof globalThis.fetch
-  const client = yield* Rsmrtk.make({ baseUrl: "http://rsmrtk.local" }).pipe(
+  const client = yield* Nami.make({ baseUrl: "http://nami.local" }).pipe(
     Effect.provide(FetchHttpClient.layer),
     Effect.provideService(FetchHttpClient.Fetch, fetch),
   )
@@ -44,6 +44,6 @@ export const create = Effect.fn("Rsmrtk.create")(function* () {
 
 export type Interface = Effect.Success<ReturnType<typeof create>>
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/sdk-next/Rsmrtk") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/sdk-next/Nami") {}
 
 export const layer = Layer.effect(Service, create())

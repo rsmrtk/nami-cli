@@ -1,5 +1,5 @@
 import { afterEach, expect } from "bun:test"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Cause, Effect, Exit, Layer } from "effect"
 import path from "path"
 import { disposeAllInstances, TestInstance } from "../fixture/fixture"
@@ -8,9 +8,9 @@ import { Agent } from "../../src/agent/agent"
 import { Auth } from "../../src/auth"
 import { Config } from "../../src/config/config"
 import { RuntimeFlags } from "../../src/effect/runtime-flags"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import { Permission } from "../../src/permission"
-import { PermissionV1 } from "@rsmrtk/core/v1/permission"
+import { PermissionV1 } from "@nami/core/v1/permission"
 import { Plugin } from "../../src/plugin"
 import { Provider } from "../../src/provider/provider"
 import { Skill } from "../../src/skill"
@@ -69,14 +69,14 @@ it.instance("build agent has correct default properties", () =>
   }),
 )
 
-it.instance("plan agent denies edits except .rsmrtk/plans/*", () =>
+it.instance("plan agent denies edits except .nami/plans/*", () =>
   Effect.gen(function* () {
     const plan = yield* load((svc) => svc.get("plan"))
     expect(plan).toBeDefined()
     // Wildcard is denied
     expect(evalPerm(plan, "edit")).toBe("deny")
     // But specific path is allowed
-    expect(Permission.evaluate("edit", ".rsmrtk/plans/foo.md", plan!.permission).action).toBe("allow")
+    expect(Permission.evaluate("edit", ".nami/plans/foo.md", plan!.permission).action).toBe("allow")
   }),
 )
 
@@ -598,7 +598,7 @@ it.instance(
   () =>
     Effect.gen(function* () {
       const test = yield* TestInstance
-      const skillDir = path.join(test.directory, ".rsmrtk", "skill", "perm-skill")
+      const skillDir = path.join(test.directory, ".nami", "skill", "perm-skill")
       yield* Effect.promise(() =>
         Bun.write(
           path.join(skillDir, "SKILL.md"),
@@ -612,11 +612,11 @@ description: Permission skill.
         ),
       )
 
-      const home = process.env.RSMRTK_TEST_HOME
-      process.env.RSMRTK_TEST_HOME = test.directory
+      const home = process.env.NAMI_TEST_HOME
+      process.env.NAMI_TEST_HOME = test.directory
       yield* Effect.addFinalizer(() =>
         Effect.sync(() => {
-          process.env.RSMRTK_TEST_HOME = home
+          process.env.NAMI_TEST_HOME = home
         }),
       )
 

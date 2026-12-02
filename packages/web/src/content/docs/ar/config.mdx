@@ -44,10 +44,10 @@ description: استخدام ملف إعدادات Nami بصيغة JSON.
 
 1. **الإعدادات البعيدة** (من `.well-known/nami`) - الإعدادات الافتراضية على مستوى المؤسسة
 2. **الإعدادات العامة** (`~/.config/nami/nami.json`) - تفضيلات المستخدم
-3. **إعدادات مخصصة** (`RSMRTK_CONFIG` env var) - تجاوزات مخصصة
+3. **إعدادات مخصصة** (`NAMI_CONFIG` env var) - تجاوزات مخصصة
 4. **إعدادات المشروع** (`nami.json` داخل المشروع) - إعدادات خاصة بالمشروع
 5. **أدلة `.nami`** - الوكلاء، الأوامر، الإضافات
-6. **إعدادات ضمنية** (`RSMRTK_CONFIG_CONTENT` env var) - تجاوزات وقت التشغيل
+6. **إعدادات ضمنية** (`NAMI_CONFIG_CONTENT` env var) - تجاوزات وقت التشغيل
 
 هذا يعني أن إعدادات المشروع يمكنها تجاوز الإعدادات العامة، وأن الإعدادات العامة يمكنها تجاوز الإعدادات الافتراضية البعيدة على مستوى المؤسسة.
 
@@ -117,10 +117,10 @@ description: استخدام ملف إعدادات Nami بصيغة JSON.
 
 ### مسار مخصص
 
-حدّد مسار ملف إعدادات مخصصًا باستخدام متغير البيئة `RSMRTK_CONFIG`.
+حدّد مسار ملف إعدادات مخصصًا باستخدام متغير البيئة `NAMI_CONFIG`.
 
 ```bash
-export RSMRTK_CONFIG=/path/to/my/custom-config.json
+export NAMI_CONFIG=/path/to/my/custom-config.json
 nami run "Hello world"
 ```
 
@@ -130,12 +130,12 @@ nami run "Hello world"
 
 ### دليل مخصص
 
-حدّد دليل إعدادات مخصصًا باستخدام متغير البيئة `RSMRTK_CONFIG_DIR`.
+حدّد دليل إعدادات مخصصًا باستخدام متغير البيئة `NAMI_CONFIG_DIR`.
 سيتم البحث داخل هذا الدليل عن الوكلاء والأوامر والأوضاع والإضافات تمامًا مثل
 الدليل القياسي `.nami`، ويجب أن يتبع نفس البنية.
 
 ```bash
-export RSMRTK_CONFIG_DIR=/path/to/my/config-directory
+export NAMI_CONFIG_DIR=/path/to/my/config-directory
 nami run "Hello world"
 ```
 
@@ -639,7 +639,7 @@ nami run "Hello world"
 ```json title="nami.json"
 {
   "$schema": "https://nami.ai/config.json",
-  "model": "{env:RSMRTK_MODEL}",
+  "model": "{env:NAMI_MODEL}",
   "provider": {
     "anthropic": {
       "models": {},

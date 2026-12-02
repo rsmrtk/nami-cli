@@ -622,7 +622,7 @@ Options:
       --pure        run without external plugins                                           [boolean]"
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk acp --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami acp --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -642,15 +642,15 @@ start ACP (Agent Client Protocol) server
       --hostname     hostname to listen on                  [строка] [за замовчуванням: "127.0.0.1"]
       --mdns         enable mDNS service discovery (defaults hostname to 0.0.0.0)
                                                                  [boolean] [за замовчуванням: false]
-      --mdns-domain  custom domain name for mDNS service (default: rsmrtk.local)
-                                                         [строка] [за замовчуванням: "rsmrtk.local"]
+      --mdns-domain  custom domain name for mDNS service (default: nami.local)
+                                                         [строка] [за замовчуванням: "nami.local"]
       --cors         additional domains to allow for CORS            [масива] [за замовчуванням: []]
       --cwd          working directory                                   [строка] [за замовчуванням:
                            "<HOME>"]
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk mcp --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami mcp --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -676,7 +676,7 @@ manage MCP (Model Context Protocol) servers
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk attach --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami attach --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -684,7 +684,7 @@ exports[`rsmrtk CLI help-text snapshots every documented command emits stable he
 
 nami attach <url>
 
-attach to a running rsmrtk server
+attach to a running nami server
 
 Позиційні:
   url  http://localhost:4096                                                  [строка] [обов'язково]
@@ -699,15 +699,15 @@ attach to a running rsmrtk server
   -c, --continue      continue the last session                                            [boolean]
   -s, --session       session id to continue                                                [строка]
       --fork          fork the session when continuing (use with --continue or --session)  [boolean]
-  -p, --password      basic auth password (defaults to RSMRTK_SERVER_PASSWORD)              [строка]
-  -u, --username      basic auth username (defaults to RSMRTK_SERVER_USERNAME or 'rsmrtk')  [строка]
+  -p, --password      basic auth password (defaults to NAMI_SERVER_PASSWORD)              [строка]
+  -u, --username      basic auth username (defaults to NAMI_SERVER_USERNAME or 'nami')  [строка]
       --mini          start the minimal interactive interface    [boolean] [за замовчуванням: false]
       --no-replay     disable mini session history replay on resume and after resize       [boolean]
       --replay-limit  cap visible mini replay to the newest N messages                       [число]
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk run --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami run --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -715,7 +715,7 @@ exports[`rsmrtk CLI help-text snapshots every documented command emits stable he
 
 nami run [message..]
 
-run rsmrtk with a message
+run nami with a message
 
 Позиційні:
   message  message to send                                           [масива] [за замовчуванням: []]
@@ -737,9 +737,9 @@ run rsmrtk with a message
                        [строка] [доступні варіанти: "default", "json"] [за замовчуванням: "default"]
   -f, --file         file(s) to attach to message                                           [масива]
       --title        title for the session (uses truncated prompt if no value provided)     [строка]
-      --attach       attach to a running rsmrtk server (e.g., http://localhost:4096)        [строка]
-  -p, --password     basic auth password (defaults to RSMRTK_SERVER_PASSWORD)               [строка]
-  -u, --username     basic auth username (defaults to RSMRTK_SERVER_USERNAME or 'rsmrtk')   [строка]
+      --attach       attach to a running nami server (e.g., http://localhost:4096)        [строка]
+  -p, --password     basic auth password (defaults to NAMI_SERVER_PASSWORD)               [строка]
+  -u, --username     basic auth username (defaults to NAMI_SERVER_USERNAME or 'nami')   [строка]
       --dir          directory to run in, path on remote server if attaching                [строка]
       --port         port for the local server (defaults to random port if no value provided)[число]
       --variant      model variant (provider-specific reasoning effort, e.g., high, max, minimal)
@@ -751,7 +751,7 @@ run rsmrtk with a message
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk debug --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami debug --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -785,7 +785,7 @@ debugging and troubleshooting tools
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk providers --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami providers --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -809,7 +809,7 @@ manage AI providers and credentials
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk agent --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami agent --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -832,7 +832,7 @@ manage agents
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk upgrade --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami upgrade --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -840,7 +840,7 @@ exports[`rsmrtk CLI help-text snapshots every documented command emits stable he
 
 nami upgrade [target]
 
-upgrade rsmrtk to the latest or a specific version
+upgrade nami to the latest or a specific version
 
 Позиційні:
   target  version to upgrade to, for ex '0.1.48' or 'v0.1.48'                               [строка]
@@ -856,7 +856,7 @@ upgrade rsmrtk to the latest or a specific version
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk uninstall --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami uninstall --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -864,7 +864,7 @@ exports[`rsmrtk CLI help-text snapshots every documented command emits stable he
 
 nami uninstall
 
-uninstall rsmrtk and remove all related files
+uninstall nami and remove all related files
 
 Опції:
   -h, --help         show help                                                             [boolean]
@@ -879,7 +879,7 @@ uninstall rsmrtk and remove all related files
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk serve --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami serve --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -887,7 +887,7 @@ exports[`rsmrtk CLI help-text snapshots every documented command emits stable he
 
 nami serve
 
-starts a headless rsmrtk server
+starts a headless nami server
 
 Опції:
   -h, --help         show help                                                             [boolean]
@@ -899,13 +899,13 @@ starts a headless rsmrtk server
       --hostname     hostname to listen on                  [строка] [за замовчуванням: "127.0.0.1"]
       --mdns         enable mDNS service discovery (defaults hostname to 0.0.0.0)
                                                                  [boolean] [за замовчуванням: false]
-      --mdns-domain  custom domain name for mDNS service (default: rsmrtk.local)
-                                                         [строка] [за замовчуванням: "rsmrtk.local"]
+      --mdns-domain  custom domain name for mDNS service (default: nami.local)
+                                                         [строка] [за замовчуванням: "nami.local"]
       --cors         additional domains to allow for CORS            [масива] [за замовчуванням: []]
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk web --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami web --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -913,7 +913,7 @@ exports[`rsmrtk CLI help-text snapshots every documented command emits stable he
 
 nami web
 
-start rsmrtk server and open web interface
+start nami server and open web interface
 
 Опції:
   -h, --help         show help                                                             [boolean]
@@ -925,13 +925,13 @@ start rsmrtk server and open web interface
       --hostname     hostname to listen on                  [строка] [за замовчуванням: "127.0.0.1"]
       --mdns         enable mDNS service discovery (defaults hostname to 0.0.0.0)
                                                                  [boolean] [за замовчуванням: false]
-      --mdns-domain  custom domain name for mDNS service (default: rsmrtk.local)
-                                                         [строка] [за замовчуванням: "rsmrtk.local"]
+      --mdns-domain  custom domain name for mDNS service (default: nami.local)
+                                                         [строка] [за замовчуванням: "nami.local"]
       --cors         additional domains to allow for CORS            [масива] [за замовчуванням: []]
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk models --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami models --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -955,7 +955,7 @@ list all available models
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk stats --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami stats --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -979,7 +979,7 @@ show token usage and cost statistics
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk export --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami export --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1002,7 +1002,7 @@ export session data as JSON
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk import --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami import --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1024,7 +1024,7 @@ import session data from JSON file or URL
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk github --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami github --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1047,7 +1047,7 @@ manage GitHub agent
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk pr --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami pr --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1055,7 +1055,7 @@ exports[`rsmrtk CLI help-text snapshots every documented command emits stable he
 
 nami pr <number>
 
-fetch and checkout a GitHub PR branch, then run rsmrtk
+fetch and checkout a GitHub PR branch, then run nami
 
 Позиційні:
   number  PR number to checkout                                                [число] [обов'язково]
@@ -1069,7 +1069,7 @@ fetch and checkout a GitHub PR branch, then run rsmrtk
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk session --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami session --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1092,7 +1092,7 @@ manage sessions
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk plugin --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami plugin --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1116,7 +1116,7 @@ install plugin and update config
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk db --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami db --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1144,7 +1144,7 @@ database tools
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk mcp list --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami mcp list --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1163,7 +1163,7 @@ list MCP servers and their status
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk mcp add --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami mcp add --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1188,7 +1188,7 @@ add an MCP server
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk mcp auth --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami mcp auth --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1213,7 +1213,7 @@ authenticate with an OAuth-enabled MCP server
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk mcp logout --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami mcp logout --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1235,7 +1235,7 @@ remove OAuth credentials for an MCP server
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk providers list --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami providers list --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1254,7 +1254,7 @@ list providers and credentials
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk providers login --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami providers login --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1265,7 +1265,7 @@ nami providers login [url]
 log in to a provider
 
 Позиційні:
-  url  rsmrtk auth provider                                                                 [строка]
+  url  nami auth provider                                                                 [строка]
 
 Опції:
   -h, --help        show help                                                              [boolean]
@@ -1278,7 +1278,7 @@ log in to a provider
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk providers logout --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami providers logout --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1300,7 +1300,7 @@ log out from a configured provider
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk agent create --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami agent create --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1327,7 +1327,7 @@ create a new agent
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk agent list --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami agent list --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1346,7 +1346,7 @@ list all available agents
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk session list --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami session list --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1368,7 +1368,7 @@ list sessions
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk session delete --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami session delete --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1390,7 +1390,7 @@ delete a session
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk github install --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami github install --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1409,7 +1409,7 @@ install the GitHub agent
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk github run --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami github run --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 
@@ -1430,7 +1430,7 @@ run the GitHub agent
 "
 `;
 
-exports[`rsmrtk CLI help-text snapshots every documented command emits stable help text: rsmrtk db path --help 1`] = `
+exports[`nami CLI help-text snapshots every documented command emits stable help text: nami db path --help 1`] = `
 "⠀                            
 █▀▀▄ █▀▀▀ █▄▄█ █▀▀▄ ████ █ ▄▀
 █▄▄▀ ▀▀▀█ █  █ █▄▄▀  ██  ██▀ 

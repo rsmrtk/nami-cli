@@ -1154,7 +1154,7 @@ class Event extends _HeyApiClient {
   }
 }
 
-export class RsmrtkClient extends _HeyApiClient {
+export class NamiClient extends _HeyApiClient {
   /**
    * Respond to a permission request
    */

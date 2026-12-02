@@ -8,53 +8,53 @@ import {
   InvalidRequestReason,
   type LLMClientShape,
   type LLMRequest,
-} from "@rsmrtk/llm"
-import * as OpenAIChat from "@rsmrtk/llm/protocols/openai-chat"
-import { Database } from "@rsmrtk/core/database/database"
-import { makeLocationNode } from "@rsmrtk/core/effect/app-node"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNodePlatform } from "@rsmrtk/core/effect/app-node-platform"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { EventV2 } from "@rsmrtk/core/event"
-import { PermissionV2 } from "@rsmrtk/core/permission"
-import { EventTable } from "@rsmrtk/core/event/sql"
-import { Project } from "@rsmrtk/core/project"
-import { ProjectTable } from "@rsmrtk/core/project/sql"
-import { QuestionV2 } from "@rsmrtk/core/question"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { Snapshot } from "@rsmrtk/core/snapshot"
-import { ContextSnapshotDecodeError } from "@rsmrtk/core/session/error"
-import { SessionEvent } from "@rsmrtk/core/session/event"
-import { SessionInput } from "@rsmrtk/core/session/input"
-import { SessionMessage } from "@rsmrtk/core/session/message"
-import { Prompt } from "@rsmrtk/core/session/prompt"
-import { SessionProjector } from "@rsmrtk/core/session/projector"
-import { SessionExecution } from "@rsmrtk/core/session/execution"
-import { SessionRunCoordinator } from "@rsmrtk/core/session/run-coordinator"
-import { SessionRunner } from "@rsmrtk/core/session/runner"
-import * as SessionRunnerLLM from "@rsmrtk/core/session/runner/llm"
-import { SessionRunnerModel } from "@rsmrtk/core/session/runner/model"
-import { ToolRegistry } from "@rsmrtk/core/tool/registry"
-import { ApplicationTools } from "@rsmrtk/core/tool/application-tools"
-import { AgentV2 } from "@rsmrtk/core/agent"
-import { Config } from "@rsmrtk/core/config"
-import { ConfigCompaction } from "@rsmrtk/core/config/compaction"
-import { Tool } from "@rsmrtk/core/tool/tool"
+} from "@nami/llm"
+import * as OpenAIChat from "@nami/llm/protocols/openai-chat"
+import { Database } from "@nami/core/database/database"
+import { makeLocationNode } from "@nami/core/effect/app-node"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNodePlatform } from "@nami/core/effect/app-node-platform"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { EventV2 } from "@nami/core/event"
+import { PermissionV2 } from "@nami/core/permission"
+import { EventTable } from "@nami/core/event/sql"
+import { Project } from "@nami/core/project"
+import { ProjectTable } from "@nami/core/project/sql"
+import { QuestionV2 } from "@nami/core/question"
+import { AbsolutePath } from "@nami/core/schema"
+import { SessionV2 } from "@nami/core/session"
+import { Snapshot } from "@nami/core/snapshot"
+import { ContextSnapshotDecodeError } from "@nami/core/session/error"
+import { SessionEvent } from "@nami/core/session/event"
+import { SessionInput } from "@nami/core/session/input"
+import { SessionMessage } from "@nami/core/session/message"
+import { Prompt } from "@nami/core/session/prompt"
+import { SessionProjector } from "@nami/core/session/projector"
+import { SessionExecution } from "@nami/core/session/execution"
+import { SessionRunCoordinator } from "@nami/core/session/run-coordinator"
+import { SessionRunner } from "@nami/core/session/runner"
+import * as SessionRunnerLLM from "@nami/core/session/runner/llm"
+import { SessionRunnerModel } from "@nami/core/session/runner/model"
+import { ToolRegistry } from "@nami/core/tool/registry"
+import { ApplicationTools } from "@nami/core/tool/application-tools"
+import { AgentV2 } from "@nami/core/agent"
+import { Config } from "@nami/core/config"
+import { ConfigCompaction } from "@nami/core/config/compaction"
+import { Tool } from "@nami/core/tool/tool"
 import {
   SessionContextEpochTable,
   SessionInputTable,
   SessionMessageTable,
   SessionTable,
-} from "@rsmrtk/core/session/sql"
-import { SessionStore } from "@rsmrtk/core/session/store"
-import { SystemContext } from "@rsmrtk/core/system-context"
-import { SystemContextRegistry } from "@rsmrtk/core/system-context/registry"
-import { SkillGuidance } from "@rsmrtk/core/skill/guidance"
-import { ReferenceGuidance } from "@rsmrtk/core/reference/guidance"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { Location } from "@rsmrtk/core/location"
-import { ProviderV2 } from "@rsmrtk/core/provider"
+} from "@nami/core/session/sql"
+import { SessionStore } from "@nami/core/session/store"
+import { SystemContext } from "@nami/core/system-context"
+import { SystemContextRegistry } from "@nami/core/system-context/registry"
+import { SkillGuidance } from "@nami/core/skill/guidance"
+import { ReferenceGuidance } from "@nami/core/reference/guidance"
+import { ModelV2 } from "@nami/core/model"
+import { Location } from "@nami/core/location"
+import { ProviderV2 } from "@nami/core/provider"
 import { Cause, DateTime, Deferred, Effect, Exit, Fiber, Layer, Schema, Stream } from "effect"
 import { asc, eq } from "drizzle-orm"
 import { testEffect } from "./lib/effect"
@@ -1103,12 +1103,12 @@ describe("SessionRunnerLLM", () => {
       expect(requests).toHaveLength(2)
       expect(requests.map((request) => request.http?.headers)).toEqual([
         {
-          "x-rsmrtk-session-id": sessionID,
+          "x-nami-session-id": sessionID,
           "x-session-affinity": sessionID,
           "X-Session-Id": sessionID,
         },
         {
-          "x-rsmrtk-session-id": sessionID,
+          "x-nami-session-id": sessionID,
           "x-session-affinity": sessionID,
           "X-Session-Id": sessionID,
         },
@@ -2530,7 +2530,7 @@ describe("SessionRunnerLLM", () => {
       yield* session.resume(sessionID)
 
       expect(requests[0]?.http?.headers).toEqual({
-        "x-rsmrtk-session-id": sessionID,
+        "x-nami-session-id": sessionID,
         "x-session-affinity": sessionID,
         "X-Session-Id": sessionID,
       })
@@ -2555,8 +2555,8 @@ describe("SessionRunnerLLM", () => {
       yield* session.resume(sessionID)
 
       expect(requests[0]?.http?.headers).toEqual({
-        "x-rsmrtk-session-id": sessionID,
-        "x-rsmrtk-parent-session-id": parentID,
+        "x-nami-session-id": sessionID,
+        "x-nami-parent-session-id": parentID,
         "x-session-affinity": sessionID,
         "X-Session-Id": sessionID,
         "x-parent-session-id": parentID,

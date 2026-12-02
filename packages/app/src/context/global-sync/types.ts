@@ -12,10 +12,10 @@ import type {
   SessionStatus,
   Todo,
   VcsInfo,
-} from "@rsmrtk/sdk/v2/client"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
-import { NormalizedProviderListResponse } from "@rsmrtk/session-ui/context"
-import type { CommandInfo, McpResource, McpServer, SessionMessageInfo } from "@rsmrtk/client/promise"
+} from "@nami/sdk/v2/client"
+import type { FileDiffInfo } from "@nami/client/promise"
+import { NormalizedProviderListResponse } from "@nami/session-ui/context"
+import type { CommandInfo, McpResource, McpServer, SessionMessageInfo } from "@nami/client/promise"
 import type { Accessor } from "solid-js"
 import type { SetStoreFunction, Store } from "solid-js/store"
 

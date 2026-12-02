@@ -1,18 +1,18 @@
 import path from "path"
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
-import { Catalog } from "@rsmrtk/core/catalog"
-import { Integration } from "@rsmrtk/core/integration"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { EventV2 } from "@rsmrtk/core/event"
-import { Flag } from "@rsmrtk/core/flag/flag"
-import { Location } from "@rsmrtk/core/location"
-import { ModelV2 } from "@rsmrtk/core/model"
-import { ModelsDev } from "@rsmrtk/core/models-dev"
-import { ModelsDevPlugin } from "@rsmrtk/core/plugin/models-dev"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { AbsolutePath } from "@rsmrtk/core/schema"
+import { Catalog } from "@nami/core/catalog"
+import { Integration } from "@nami/core/integration"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { EventV2 } from "@nami/core/event"
+import { Flag } from "@nami/core/flag/flag"
+import { Location } from "@nami/core/location"
+import { ModelV2 } from "@nami/core/model"
+import { ModelsDev } from "@nami/core/models-dev"
+import { ModelsDevPlugin } from "@nami/core/plugin/models-dev"
+import { ProviderV2 } from "@nami/core/provider"
+import { AbsolutePath } from "@nami/core/schema"
 import { location } from "../fixture/location"
 import { testEffect } from "../lib/effect"
 import { catalogHost, host, integrationHost } from "./host"
@@ -128,11 +128,11 @@ describe("ModelsDevPlugin", () => {
     Effect.acquireUseRelease(
       Effect.sync(() => {
         const previous = {
-          path: Flag.RSMRTK_MODELS_PATH,
-          disabled: Flag.RSMRTK_DISABLE_MODELS_FETCH,
+          path: Flag.NAMI_MODELS_PATH,
+          disabled: Flag.NAMI_DISABLE_MODELS_FETCH,
         }
-        Flag.RSMRTK_MODELS_PATH = path.join(import.meta.dir, "fixtures", "models-dev.json")
-        Flag.RSMRTK_DISABLE_MODELS_FETCH = true
+        Flag.NAMI_MODELS_PATH = path.join(import.meta.dir, "fixtures", "models-dev.json")
+        Flag.NAMI_DISABLE_MODELS_FETCH = true
         return previous
       }),
       () =>
@@ -162,8 +162,8 @@ describe("ModelsDevPlugin", () => {
         }).pipe(Effect.provide(AppNodeBuilder.build(ModelsDev.node))),
       (previous) =>
         Effect.sync(() => {
-          Flag.RSMRTK_MODELS_PATH = previous.path
-          Flag.RSMRTK_DISABLE_MODELS_FETCH = previous.disabled
+          Flag.NAMI_MODELS_PATH = previous.path
+          Flag.NAMI_DISABLE_MODELS_FETCH = previous.disabled
         }),
     ),
   )

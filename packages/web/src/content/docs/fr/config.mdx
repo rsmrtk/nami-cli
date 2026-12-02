@@ -45,10 +45,10 @@ Les sources de configuration sont chargées dans cet ordre (les sources ultérie
 
 1. **Configuration distante** (à partir de `.well-known/nami`) - paramètres par défaut de l'organisation
 2. **Configuration globale** (`~/.config/nami/nami.json`) - préférences utilisateur
-3. **Configuration personnalisée** (`RSMRTK_CONFIG` env var) - remplacements personnalisés
+3. **Configuration personnalisée** (`NAMI_CONFIG` env var) - remplacements personnalisés
 4. **Configuration du projet** (`nami.json` dans le projet) - paramètres spécifiques au projet
 5. **Répertoires `.nami`** - agents, commandes, plugins
-6. **Configuration en ligne** (`RSMRTK_CONFIG_CONTENT` env var) - remplacements d'exécution
+6. **Configuration en ligne** (`NAMI_CONFIG_CONTENT` env var) - remplacements d'exécution
 
 Cela signifie que les configurations de projet peuvent remplacer les valeurs par défaut globales, et que les configurations globales peuvent remplacer les valeurs par défaut de l'organisation distante.
 
@@ -122,10 +122,10 @@ Il peut également être archivé en toute sécurité dans Git et utilise le mê
 
 ### Chemin personnalisé
 
-Spécifiez un chemin de fichier de configuration personnalisé à l'aide de la variable d'environnement `RSMRTK_CONFIG`.
+Spécifiez un chemin de fichier de configuration personnalisé à l'aide de la variable d'environnement `NAMI_CONFIG`.
 
 ```bash
-export RSMRTK_CONFIG=/path/to/my/custom-config.json
+export NAMI_CONFIG=/path/to/my/custom-config.json
 nami run "Hello world"
 ```
 
@@ -135,10 +135,10 @@ La configuration personnalisée est chargée entre les configurations globales e
 
 ### Répertoire personnalisé
 
-Spécifiez un répertoire de configuration personnalisé à l'aide de `RSMRTK_CONFIG_DIR` variable d'environnement. Ce répertoire sera recherché pour les agents, les commandes, modes et plugins tout comme le répertoire standard `.nami`, et devrait suivre la même structure.
+Spécifiez un répertoire de configuration personnalisé à l'aide de `NAMI_CONFIG_DIR` variable d'environnement. Ce répertoire sera recherché pour les agents, les commandes, modes et plugins tout comme le répertoire standard `.nami`, et devrait suivre la même structure.
 
 ```bash
-export RSMRTK_CONFIG_DIR=/path/to/my/config-directory
+export NAMI_CONFIG_DIR=/path/to/my/config-directory
 nami run "Hello world"
 ```
 
@@ -171,7 +171,7 @@ Utilisez un fichier dédié `tui.json` (ou `tui.jsonc`) pour les paramètres sp�
 }
 ```
 
-Utilisez `RSMRTK_TUI_CONFIG` pour pointer vers un fichier de configuration TUI personnalisé.
+Utilisez `NAMI_TUI_CONFIG` pour pointer vers un fichier de configuration TUI personnalisé.
 
 Les anciennes clés `theme`, `keybinds` et `tui` dans `nami.json` sont obsolètes et migrées automatiquement lorsque cela est possible.
 
@@ -640,7 +640,7 @@ Utilisez `{env:VARIABLE_NAME}` pour remplacer les variables d'environnement :
 ```json title="nami.json"
 {
   "$schema": "https://nami.ai/config.json",
-  "model": "{env:RSMRTK_MODEL}",
+  "model": "{env:NAMI_MODEL}",
   "provider": {
     "anthropic": {
       "models": {},

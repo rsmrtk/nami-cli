@@ -1,4 +1,4 @@
-import type { Model } from "@rsmrtk/sdk/v2"
+import type { Model } from "@nami/sdk/v2"
 import { Schema } from "effect"
 
 const reasoningOption = Schema.Struct({

@@ -2,7 +2,7 @@ import fuzzysort from "fuzzysort"
 import type {
   WslInstalledDistro,
   WslOnlineDistro,
-  WslRsmrtkCheck,
+  WslNamiCheck,
   WslServersPlatform,
   WslServerRuntime,
   WslServersState,
@@ -24,7 +24,7 @@ export type AddServerPrimaryButton = {
   variant: "neutral" | "contrast"
   label: AddServerText
   disabled: boolean
-  action: "install-rsmrtk" | "add" | null
+  action: "install-nami" | "add" | null
   loading: boolean
   width: string | null
 }
@@ -51,10 +51,10 @@ function isHiddenDistro(name: string) {
 export const wslRuntimeRetryable = (runtime: WslServerRuntime) =>
   runtime.kind === "failed" || runtime.kind === "stopped"
 
-export function wslRsmrtkAction(check?: WslRsmrtkCheck) {
+export function wslNamiAction(check?: WslNamiCheck) {
   if (!check) return
-  if (!check.resolvedPath) return "wsl.onboarding.installRsmrtk"
-  if (check.matchesDesktop === false) return "wsl.onboarding.updateRsmrtk"
+  if (!check.resolvedPath) return "wsl.onboarding.installNami"
+  if (check.matchesDesktop === false) return "wsl.onboarding.updateNami"
 }
 
 export function wslDistroReady(state: WslServersState | undefined, name: string) {
@@ -80,7 +80,7 @@ export function addServerViewModel(input: {
   const existingServerDistros = new Set((state?.servers ?? []).map((item) => item.config.distro))
   const addableInstalledDistros = visibleInstalledDistros.filter((item) => !existingServerDistros.has(item.name))
   const selectedDistro = addServerSelectedDistro(input.selectedDistro, visibleInstalledDistros, addableInstalledDistros)
-  const rsmrtkCheck = selectedDistro ? (state?.rsmrtkChecks[selectedDistro] ?? null) : null
+  const namiCheck = selectedDistro ? (state?.namiChecks[selectedDistro] ?? null) : null
   const installableDistros = addServerInstallableDistros(visibleInstalledDistros, visibleOnlineDistros)
   const filteredInstallableDistros = addServerFilteredInstallableDistros(installableDistros, input.catalogSearch)
   const catalogTarget = addServerCatalogTarget(input.catalogTarget, filteredInstallableDistros)
@@ -93,7 +93,7 @@ export function addServerViewModel(input: {
     visibleOnlineDistros,
     addableInstalledDistros,
     selectedDistro,
-    rsmrtkCheck,
+    namiCheck,
     wslReady: !!state?.runtime?.available && !state?.pendingRestart,
     distroStatuses: Object.fromEntries(
       addableInstalledDistros.flatMap((item) => {
@@ -105,7 +105,7 @@ export function addServerViewModel(input: {
     primaryButton: addServerPrimaryButton({
       state,
       selectedDistro,
-      rsmrtkCheck,
+      namiCheck,
       adding: input.adding,
       probingAddable: input.probingAddable,
     }),
@@ -165,16 +165,16 @@ function addServerDistroStatus(input: {
   if (!probe.hasBash || !probe.hasCurl) {
     return { label: { key: "wsl.onboarding.distroStatus.missingTools" }, tone: "warning" }
   }
-  const check = input.state?.rsmrtkChecks[input.name]
+  const check = input.state?.namiChecks[input.name]
   if (!check) {
     if (input.probingAddable || (job?.kind === "probe-addable" && job.distros.includes(input.name))) {
       return checkingStatus()
     }
     return
   }
-  if (check.matchesDesktop === false) return { label: { key: "wsl.onboarding.updateRsmrtk" }, tone: "warning" }
-  if (!check.resolvedPath) return { label: { key: "wsl.onboarding.distroStatus.rsmrtkMissing" }, tone: "warning" }
-  if (check.error) return { label: { key: "wsl.onboarding.installRsmrtk" }, tone: "warning" }
+  if (check.matchesDesktop === false) return { label: { key: "wsl.onboarding.updateNami" }, tone: "warning" }
+  if (!check.resolvedPath) return { label: { key: "wsl.onboarding.distroStatus.namiMissing" }, tone: "warning" }
+  if (check.error) return { label: { key: "wsl.onboarding.installNami" }, tone: "warning" }
   return { label: { key: "wsl.onboarding.distroStatus.ready" }, tone: "success" }
 }
 
@@ -185,22 +185,22 @@ function checkingStatus(): DistroStatus {
 function addServerPrimaryButton(input: {
   state: WslServersState | undefined
   selectedDistro: string | null
-  rsmrtkCheck: WslRsmrtkCheck | null
+  namiCheck: WslNamiCheck | null
   adding: boolean
   probingAddable: boolean
 }): AddServerPrimaryButton {
   const ready = !!input.selectedDistro && wslDistroReady(input.state, input.selectedDistro)
   const probingSelected = input.probingAddable && !addServerSelectedDistroSettled(input.state, input.selectedDistro)
-  const probingRsmrtk =
+  const probingNami =
     probingSelected ||
     (ready &&
-      (!input.rsmrtkCheck ||
+      (!input.namiCheck ||
         (!!input.selectedDistro &&
           input.state?.job?.kind === "probe-addable" &&
           input.state.job.distros.includes(input.selectedDistro))))
-  const installingRsmrtk =
-    input.state?.job?.kind === "install-rsmrtk" && input.state.job.distro === input.selectedDistro
-  if (!ready || probingRsmrtk) {
+  const installingNami =
+    input.state?.job?.kind === "install-nami" && input.state.job.distro === input.selectedDistro
+  if (!ready || probingNami) {
     return {
       variant: "contrast",
       label: probingSelected ? { key: "wsl.onboarding.distroStatus.checking" } : { key: "wsl.server.add" },
@@ -210,18 +210,18 @@ function addServerPrimaryButton(input: {
       width: null,
     }
   }
-  if (!addServerRsmrtkReady(input.rsmrtkCheck)) {
-    const update = !!input.rsmrtkCheck?.resolvedPath && input.rsmrtkCheck.matchesDesktop === false
+  if (!addServerNamiReady(input.namiCheck)) {
+    const update = !!input.namiCheck?.resolvedPath && input.namiCheck.matchesDesktop === false
     return {
       variant: "neutral",
-      label: installingRsmrtk
-        ? { key: "wsl.onboarding.updatingRsmrtk" }
+      label: installingNami
+        ? { key: "wsl.onboarding.updatingNami" }
         : update
-          ? { key: "wsl.onboarding.updateRsmrtk" }
-          : { key: "wsl.onboarding.installRsmrtk" },
+          ? { key: "wsl.onboarding.updateNami" }
+          : { key: "wsl.onboarding.installNami" },
       disabled: !!input.state?.job || input.adding,
-      action: "install-rsmrtk",
-      loading: installingRsmrtk,
+      action: "install-nami",
+      loading: installingNami,
       width: update ? "138px" : "129px",
     }
   }
@@ -235,7 +235,7 @@ function addServerPrimaryButton(input: {
   }
 }
 
-function addServerRsmrtkReady(check: WslRsmrtkCheck | null) {
+function addServerNamiReady(check: WslNamiCheck | null) {
   return !!check?.resolvedPath && check.matchesDesktop !== false && !check.error
 }
 
@@ -245,7 +245,7 @@ function addServerSelectedDistroSettled(state: WslServersState | undefined, sele
   if (installed?.version === 1) return false
   if (!state?.distroProbes[selectedDistro]) return false
   if (!wslDistroReady(state, selectedDistro)) return true
-  return !!state.rsmrtkChecks[selectedDistro]
+  return !!state.namiChecks[selectedDistro]
 }
 
 function addServerInstallableDistros(installedDistros: WslInstalledDistro[], onlineDistros: WslOnlineDistro[]) {
@@ -286,7 +286,7 @@ export function addableProbePlan(input: {
   const pending = ordered.flatMap((item) => {
     if (item.version === 1) return []
     if (!state.distroProbes[item.name]) return [`distro:${item.name}`]
-    if (wslDistroReady(state, item.name) && !state.rsmrtkChecks[item.name]) return [`rsmrtk:${item.name}`]
+    if (wslDistroReady(state, item.name) && !state.namiChecks[item.name]) return [`nami:${item.name}`]
     return []
   })
   if (!pending.length) return

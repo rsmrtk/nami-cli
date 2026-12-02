@@ -1,12 +1,12 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import { Effect, Layer, Context, Schema, Scope } from "effect"
 import { formatPatch, structuredPatch } from "diff"
 import { InstanceState } from "@/effect/instance-state"
-import { Watcher } from "@rsmrtk/core/filesystem/watcher"
+import { Watcher } from "@nami/core/filesystem/watcher"
 import { Git } from "@/git"
 import { EventV2Bridge } from "@/event-v2-bridge"
-import { EventV2 } from "@rsmrtk/core/event"
-import { VcsEvent } from "@rsmrtk/schema/vcs-event"
+import { EventV2 } from "@nami/core/event"
+import { VcsEvent } from "@nami/schema/vcs-event"
 
 const PATCH_CONTEXT_LINES = 2_147_483_647
 const MAX_PATCH_BYTES = 10_000_000
@@ -293,7 +293,7 @@ interface State {
   root: Git.Base | undefined
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Vcs") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Vcs") {}
 
 const layer: Layer.Layer<Service, never, Git.Service | EventV2Bridge.Service> = Layer.effect(
   Service,

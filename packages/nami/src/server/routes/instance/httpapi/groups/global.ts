@@ -1,8 +1,8 @@
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
-import { EventV2 } from "@rsmrtk/core/event"
+import { ConfigV1 } from "@nami/core/v1/config/config"
+import { EventV2 } from "@nami/core/event"
 import { EventManifest } from "@/event-manifest"
 import { InstanceDisposed } from "@/server/event"
-import "@rsmrtk/core/account"
+import "@nami/core/account"
 import "@/server/event"
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiError, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
@@ -82,7 +82,7 @@ export const GlobalApi = HttpApi.make("global").add(
         OpenApi.annotations({
           identifier: "global.health",
           summary: "Get health",
-          description: "Get health information about the Rsmrtk server.",
+          description: "Get health information about the Nami server.",
         }),
       ),
       HttpApiEndpoint.get("event", GlobalPaths.event, {
@@ -91,7 +91,7 @@ export const GlobalApi = HttpApi.make("global").add(
         OpenApi.annotations({
           identifier: "global.event",
           summary: "Get global events",
-          description: "Subscribe to global events from the Rsmrtk system using server-sent events.",
+          description: "Subscribe to global events from the Nami system using server-sent events.",
         }),
       ),
       HttpApiEndpoint.get("configGet", GlobalPaths.config, {
@@ -100,7 +100,7 @@ export const GlobalApi = HttpApi.make("global").add(
         OpenApi.annotations({
           identifier: "global.config.get",
           summary: "Get global configuration",
-          description: "Retrieve the current global Rsmrtk configuration settings and preferences.",
+          description: "Retrieve the current global Nami configuration settings and preferences.",
         }),
       ),
       HttpApiEndpoint.patch("configUpdate", GlobalPaths.config, {
@@ -111,7 +111,7 @@ export const GlobalApi = HttpApi.make("global").add(
         OpenApi.annotations({
           identifier: "global.config.update",
           summary: "Update global configuration",
-          description: "Update global Rsmrtk configuration settings and preferences.",
+          description: "Update global Nami configuration settings and preferences.",
         }),
       ),
       HttpApiEndpoint.post("dispose", GlobalPaths.dispose, {
@@ -120,7 +120,7 @@ export const GlobalApi = HttpApi.make("global").add(
         OpenApi.annotations({
           identifier: "global.dispose",
           summary: "Dispose instance",
-          description: "Clean up and dispose all Rsmrtk instances, releasing all resources.",
+          description: "Clean up and dispose all Nami instances, releasing all resources.",
         }),
       ),
       HttpApiEndpoint.post("upgrade", GlobalPaths.upgrade, {
@@ -130,8 +130,8 @@ export const GlobalApi = HttpApi.make("global").add(
       }).annotateMerge(
         OpenApi.annotations({
           identifier: "global.upgrade",
-          summary: "Upgrade rsmrtk",
-          description: "Upgrade rsmrtk to the specified version.",
+          summary: "Upgrade nami",
+          description: "Upgrade nami to the specified version.",
         }),
       ),
     )

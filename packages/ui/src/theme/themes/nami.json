@@ -1,7 +1,7 @@
 {
   "$schema": "https://nami.ai/desktop-theme.json",
-  "name": "Rsmrtk",
-  "id": "rsmrtk",
+  "name": "Nami",
+  "id": "nami",
   "light": {
     "palette": {
       "neutral": "#ffffff",

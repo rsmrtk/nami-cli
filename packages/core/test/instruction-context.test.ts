@@ -2,15 +2,15 @@ import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
 import fs from "fs/promises"
 import path from "path"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { FSUtil } from "@rsmrtk/core/fs-util"
-import { Global } from "@rsmrtk/core/global"
-import { InstructionContext } from "@rsmrtk/core/instruction-context"
-import { Location } from "@rsmrtk/core/location"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SystemContext } from "@rsmrtk/core/system-context"
-import { SystemContextRegistry } from "@rsmrtk/core/system-context/registry"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { FSUtil } from "@nami/core/fs-util"
+import { Global } from "@nami/core/global"
+import { InstructionContext } from "@nami/core/instruction-context"
+import { Location } from "@nami/core/location"
+import { AbsolutePath } from "@nami/core/schema"
+import { SystemContext } from "@nami/core/system-context"
+import { SystemContextRegistry } from "@nami/core/system-context/registry"
 import { location } from "./fixture/location"
 import { tmpdir } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
@@ -257,9 +257,9 @@ describe("InstructionContext", () => {
 
   it.effect("honors the project instruction opt-out", () =>
     Effect.gen(function* () {
-      const previous = process.env.RSMRTK_DISABLE_PROJECT_CONFIG
+      const previous = process.env.NAMI_DISABLE_PROJECT_CONFIG
       let scanned = false
-      process.env.RSMRTK_DISABLE_PROJECT_CONFIG = "1"
+      process.env.NAMI_DISABLE_PROJECT_CONFIG = "1"
 
       yield* SystemContextRegistry.Service.pipe(
         Effect.flatMap((service) => service.load()),
@@ -280,8 +280,8 @@ describe("InstructionContext", () => {
         ),
         Effect.ensuring(
           Effect.sync(() => {
-            if (previous === undefined) delete process.env.RSMRTK_DISABLE_PROJECT_CONFIG
-            else process.env.RSMRTK_DISABLE_PROJECT_CONFIG = previous
+            if (previous === undefined) delete process.env.NAMI_DISABLE_PROJECT_CONFIG
+            else process.env.NAMI_DISABLE_PROJECT_CONFIG = previous
           }),
         ),
       )

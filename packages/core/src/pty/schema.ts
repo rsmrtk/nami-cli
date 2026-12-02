@@ -1,1 +1,1 @@
-export { ID as PtyID } from "@rsmrtk/schema/pty"
+export { ID as PtyID } from "@nami/schema/pty"

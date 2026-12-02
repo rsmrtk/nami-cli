@@ -1,6 +1,6 @@
-import type { Message, Part, PermissionRequest, QuestionRequest, SessionStatus, Todo } from "@rsmrtk/sdk/v2/client"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
-import type { SessionMessageInfo } from "@rsmrtk/client/promise"
+import type { Message, Part, PermissionRequest, QuestionRequest, SessionStatus, Todo } from "@nami/sdk/v2/client"
+import type { FileDiffInfo } from "@nami/client/promise"
+import type { SessionMessageInfo } from "@nami/client/promise"
 
 export const SESSION_CACHE_LIMIT = 40
 

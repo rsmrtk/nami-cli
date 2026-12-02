@@ -1,6 +1,6 @@
 import type {
   AgentPart,
-  RsmrtkClient,
+  NamiClient,
   Event,
   FilePart,
   LspStatus,
@@ -15,7 +15,7 @@ import type {
   SessionStatus,
   TextPart,
   Config as SdkConfig,
-} from "@rsmrtk/sdk/v2"
+} from "@nami/sdk/v2"
 import type { CliRenderer, KeyEvent, RGBA, Renderable, SlotMode } from "@opentui/core"
 import type { Binding, Keymap } from "@opentui/keymap"
 import {
@@ -611,7 +611,7 @@ export type TuiPluginApi = {
   kv: TuiKV
   state: TuiState
   theme: TuiTheme
-  client: RsmrtkClient
+  client: NamiClient
   event: TuiEventBus
   renderer: CliRenderer
   slots: TuiSlots

@@ -8,9 +8,9 @@ import {
 } from "jsonc-parser"
 
 import * as ConfigPaths from "@/config/paths"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import { Filesystem } from "@/util/filesystem"
-import { Flock } from "@rsmrtk/core/util/flock"
+import { Flock } from "@nami/core/util/flock"
 import { isRecord } from "@/util/record"
 
 import { parsePluginSpecifier, readPackageThemes, readPluginPackage, resolvePluginTarget } from "./shared"
@@ -31,7 +31,7 @@ export type PatchDeps = {
   readText: (file: string) => Promise<string>
   write: (file: string, text: string) => Promise<void>
   exists: (file: string) => Promise<boolean>
-  files: (dir: string, name: "rsmrtk" | "tui") => string[]
+  files: (dir: string, name: "nami" | "tui") => string[]
 }
 
 export type PatchInput = {
@@ -334,11 +334,11 @@ function patchDir(input: PatchInput) {
   if (input.global) return input.config ?? Global.Path.config
   const git = input.vcs === "git" && input.worktree !== "/"
   const root = git ? input.worktree : input.directory
-  return path.join(root, ".rsmrtk")
+  return path.join(root, ".nami")
 }
 
-function patchName(kind: Kind): "rsmrtk" | "tui" {
-  if (kind === "server") return "rsmrtk"
+function patchName(kind: Kind): "nami" | "tui" {
+  if (kind === "server") return "nami"
   return "tui"
 }
 

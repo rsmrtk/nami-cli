@@ -1,33 +1,33 @@
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
+import { LayerNode } from "@nami/core/effect/layer-node"
 import os from "os"
-import { ConfigV1 } from "@rsmrtk/core/v1/config/config"
+import { ConfigV1 } from "@nami/core/v1/config/config"
 import fuzzysort from "fuzzysort"
 import { Config } from "@/config/config"
 import { mapValues, mergeDeep, omit, pickBy, sortBy } from "remeda"
 import { NoSuchModelError, type Provider as SDK } from "ai"
-import { Npm } from "@rsmrtk/core/npm"
-import { Hash } from "@rsmrtk/core/util/hash"
+import { Npm } from "@nami/core/npm"
+import { Hash } from "@nami/core/util/hash"
 import { Plugin } from "../plugin"
-import { serviceUse } from "@rsmrtk/core/effect/service-use"
+import { serviceUse } from "@nami/core/effect/service-use"
 import { type LanguageModelV3 } from "@ai-sdk/provider"
-import { ModelsDev } from "@rsmrtk/core/models-dev"
+import { ModelsDev } from "@nami/core/models-dev"
 import { Auth } from "../auth"
 import { Env } from "../env"
-import { InstallationVersion } from "@rsmrtk/core/installation/version"
+import { InstallationVersion } from "@nami/core/installation/version"
 import { iife } from "@/util/iife"
-import { Global } from "@rsmrtk/core/global"
+import { Global } from "@nami/core/global"
 import path from "path"
 import { pathToFileURL } from "url"
 import { Effect, Layer, Context, Schema, Types } from "effect"
 import { EffectBridge } from "@/effect/bridge"
 import { InstanceState } from "@/effect/instance-state"
 import { EffectPromise } from "@/effect/promise"
-import { FSUtil } from "@rsmrtk/core/fs-util"
+import { FSUtil } from "@nami/core/fs-util"
 import { isRecord } from "@/util/record"
-import { optional } from "@rsmrtk/core/schema"
+import { optional } from "@nami/core/schema"
 import { ProviderTransform } from "./transform"
-import { ProviderV2 } from "@rsmrtk/core/provider"
-import { ModelV2 } from "@rsmrtk/core/model"
+import { ProviderV2 } from "@nami/core/provider"
+import { ModelV2 } from "@nami/core/model"
 import { ModelStatus } from "./model-status"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { ProviderError } from "./error"
@@ -170,7 +170,7 @@ const BUNDLED_PROVIDERS: Record<string, () => Promise<(opts: any) => BundledSDK>
   "@ai-sdk/alibaba": () => import("@ai-sdk/alibaba").then((m) => m.createAlibaba),
   "gitlab-ai-provider": () => import("gitlab-ai-provider").then((m) => m.createGitLab),
   "@ai-sdk/github-copilot": () =>
-    import("@rsmrtk/core/github-copilot/copilot-provider").then((m) => m.createOpenaiCompatible),
+    import("@nami/core/github-copilot/copilot-provider").then((m) => m.createOpenaiCompatible),
   "venice-ai-sdk-provider": () => import("venice-ai-sdk-provider").then((m) => m.createVenice),
 }
 
@@ -217,7 +217,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
           },
         },
       }),
-    rsmrtk: Effect.fnUntraced(function* (input: Info) {
+    nami: Effect.fnUntraced(function* (input: Info) {
       const env = yield* dep.env()
       const hasKey = iife(() => {
         if (input.env.some((item) => env[item])) return true
@@ -226,7 +226,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
       const ok =
         hasKey ||
         Boolean(yield* dep.auth(input.id)) ||
-        Boolean((yield* dep.config()).provider?.["rsmrtk"]?.options?.apiKey)
+        Boolean((yield* dep.config()).provider?.["nami"]?.options?.apiKey)
 
       if (!ok) {
         for (const [key, value] of Object.entries(input.models)) {
@@ -421,7 +421,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
           }
 
           // Region resolution precedence (highest to lowest):
-          // 1. options.region from rsmrtk.json provider config
+          // 1. options.region from nami.json provider config
           // 2. defaultRegion from AWS_REGION environment variable
           // 3. Default "us-east-1" (baked into defaultRegion)
           const region = options?.region ?? defaultRegion
@@ -505,8 +505,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             "HTTP-Referer": "https://nami.ai/",
-            "X-Title": "rsmrtk",
-            "X-Source": "rsmrtk",
+            "X-Title": "nami",
+            "X-Source": "nami",
           },
         },
       }),
@@ -516,7 +516,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             "HTTP-Referer": "https://nami.ai/",
-            "X-Title": "rsmrtk",
+            "X-Title": "nami",
           },
         },
       }),
@@ -526,8 +526,8 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             "HTTP-Referer": "https://nami.ai/",
-            "X-Title": "rsmrtk",
-            "X-BILLING-INVOKE-ORIGIN": "Rsmrtk",
+            "X-Title": "nami",
+            "X-BILLING-INVOKE-ORIGIN": "Nami",
           },
         },
       }),
@@ -537,7 +537,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             "http-referer": "https://nami.ai/",
-            "x-title": "rsmrtk",
+            "x-title": "nami",
           },
         },
       }),
@@ -642,7 +642,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             "HTTP-Referer": "https://nami.ai/",
-            "X-Title": "rsmrtk",
+            "X-Title": "nami",
           },
         },
       }),
@@ -663,7 +663,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
       const directory = yield* InstanceState.directory
 
       const aiGatewayHeaders = {
-        "User-Agent": `rsmrtk/${InstallationVersion} gitlab-ai-provider/${GITLAB_PROVIDER_VERSION} (${os.platform()} ${os.release()}; ${os.arch()})`,
+        "User-Agent": `nami/${InstallationVersion} gitlab-ai-provider/${GITLAB_PROVIDER_VERSION} (${os.platform()} ${os.release()}; ${os.arch()})`,
         "anthropic-beta": "context-1m-2025-08-07",
         ...providerConfig?.options?.aiGatewayHeaders,
       }
@@ -796,7 +796,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           apiKey,
           headers: {
-            "User-Agent": `rsmrtk/${InstallationVersion} cloudflare-workers-ai (${os.platform()} ${os.release()}; ${os.arch()})`,
+            "User-Agent": `nami/${InstallationVersion} cloudflare-workers-ai (${os.platform()} ${os.release()}; ${os.arch()})`,
           },
         },
         async getModel(sdk: any, modelID: string) {
@@ -841,7 +841,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
       if (!apiToken) {
         throw new Error(
           "CLOUDFLARE_API_TOKEN (or CF_AIG_TOKEN) is required for Cloudflare AI Gateway. " +
-            "Set it via environment variable or run `rsmrtk auth cloudflare-ai-gateway`.",
+            "Set it via environment variable or run `nami auth cloudflare-ai-gateway`.",
         )
       }
 
@@ -866,7 +866,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         skipCache: input.options?.skipCache,
         collectLog: input.options?.collectLog,
         headers: {
-          "User-Agent": `rsmrtk/${InstallationVersion} cloudflare-ai-gateway (${os.platform()} ${os.release()}; ${os.arch()})`,
+          "User-Agent": `nami/${InstallationVersion} cloudflare-ai-gateway (${os.platform()} ${os.release()}; ${os.arch()})`,
         },
       }
 
@@ -938,7 +938,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "X-Cerebras-3rd-Party-Integration": "rsmrtk",
+            "X-Cerebras-3rd-Party-Integration": "nami",
           },
         },
       }),
@@ -948,7 +948,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         options: {
           headers: {
             "HTTP-Referer": "https://nami.ai/",
-            "X-Title": "rsmrtk",
+            "X-Title": "nami",
           },
         },
       }),
@@ -975,7 +975,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
           autoload: false,
           async getModel() {
             throw new Error(
-              `Snowflake Cortex: missing credentials (${missing}). Provide a bearer token (OAuth, JWT, or PAT) via env var, rsmrtk auth, or provider options.`,
+              `Snowflake Cortex: missing credentials (${missing}). Provide a bearer token (OAuth, JWT, or PAT) via env var, nami auth, or provider options.`,
             )
           },
         }
@@ -1265,7 +1265,7 @@ interface State {
   varsLoaders: Record<string, CustomVarsLoader>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@rsmrtk/Provider") {}
+export class Service extends Context.Service<Service, Interface>()("@nami/Provider") {}
 
 export const use = serviceUse(Service)
 
@@ -1990,7 +1990,7 @@ const layer = Layer.effect(
         return undefined
       }
 
-      const priority = providerID.startsWith("rsmrtk")
+      const priority = providerID.startsWith("nami")
         ? ["gpt-nano"]
         : providerID.startsWith("github-copilot")
           ? ["gpt-mini", ...smallModelFamilyPriority]

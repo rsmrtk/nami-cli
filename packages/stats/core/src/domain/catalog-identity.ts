@@ -1,7 +1,7 @@
 import { statModel } from "./model-normalization"
 
 const CATALOG_URL = "https://models.nami.ai/catalog.json"
-const STATS_PROVIDERS = ["rsmrtk", "rsmrtk-go"] as const
+const STATS_PROVIDERS = ["nami", "nami-go"] as const
 const cache: { value?: CatalogIdentity; expiresAt?: number } = {}
 
 export type CatalogIdentity = {
@@ -55,7 +55,7 @@ export function catalogIdentity(value: unknown): CatalogIdentity {
       })
     })
   })
-  if (offerings.size === 0) throw new Error("Model catalog has no canonical Rsmrtk offerings")
+  if (offerings.size === 0) throw new Error("Model catalog has no canonical Nami offerings")
 
   return {
     offerings,

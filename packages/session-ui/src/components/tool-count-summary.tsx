@@ -1,5 +1,5 @@
 import { Index, createMemo } from "solid-js"
-import type { UiI18nPluralKey } from "@rsmrtk/ui/context"
+import type { UiI18nPluralKey } from "@nami/ui/context"
 import { AnimatedCountLabel } from "./tool-count-label"
 
 export type CountItem = {

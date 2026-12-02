@@ -465,7 +465,7 @@ class HeyApiRegistry<T> {
   get(key?: string): T {
     const instance = this.instances.get(key ?? this.defaultKey)
     if (!instance) {
-      throw new Error(`No SDK client found. Create one with "new RsmrtkClient()" to fix this error.`)
+      throw new Error(`No SDK client found. Create one with "new NamiClient()" to fix this error.`)
     }
     return instance
   }
@@ -580,7 +580,7 @@ export class App extends HeyApiClient {
   /**
    * List agents
    *
-   * Get a list of all available AI agents in the Rsmrtk system.
+   * Get a list of all available AI agents in the Nami system.
    */
   public agents<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -610,7 +610,7 @@ export class App extends HeyApiClient {
   /**
    * List skills
    *
-   * Get a list of all available skills in the Rsmrtk system.
+   * Get a list of all available skills in the Nami system.
    */
   public skills<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -685,7 +685,7 @@ export class Capabilities extends HeyApiClient {
   /**
    * Get experimental capabilities
    *
-   * Get experimental features enabled on the Rsmrtk server.
+   * Get experimental features enabled on the Nami server.
    */
   public get<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -789,7 +789,7 @@ export class Console extends HeyApiClient {
   /**
    * Switch active Console org
    *
-   * Persist a new active Console account/org selection for the current local Rsmrtk state.
+   * Persist a new active Console account/org selection for the current local Nami state.
    */
   public switchOrg<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -830,7 +830,7 @@ export class Session extends HeyApiClient {
   /**
    * List sessions
    *
-   * Get a list of all Rsmrtk sessions across projects, sorted by most recently updated. Archived sessions are excluded by default.
+   * Get a list of all Nami sessions across projects, sorted by most recently updated. Archived sessions are excluded by default.
    */
   public list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -1788,7 +1788,7 @@ export class Config extends HeyApiClient {
   /**
    * Get global configuration
    *
-   * Retrieve the current global Rsmrtk configuration settings and preferences.
+   * Retrieve the current global Nami configuration settings and preferences.
    */
   public get<ThrowOnError extends boolean = false>(options?: Options<never, ThrowOnError>) {
     return (options?.client ?? this.client).get<GlobalConfigGetResponses, GlobalConfigGetErrors, ThrowOnError>({
@@ -1800,7 +1800,7 @@ export class Config extends HeyApiClient {
   /**
    * Update global configuration
    *
-   * Update global Rsmrtk configuration settings and preferences.
+   * Update global Nami configuration settings and preferences.
    */
   public update<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -1826,7 +1826,7 @@ export class Global extends HeyApiClient {
   /**
    * Get health
    *
-   * Get health information about the Rsmrtk server.
+   * Get health information about the Nami server.
    */
   public health<ThrowOnError extends boolean = false>(options?: Options<never, ThrowOnError>) {
     return (options?.client ?? this.client).get<GlobalHealthResponses, GlobalHealthErrors, ThrowOnError>({
@@ -1838,7 +1838,7 @@ export class Global extends HeyApiClient {
   /**
    * Get global events
    *
-   * Subscribe to global events from the Rsmrtk system using server-sent events.
+   * Subscribe to global events from the Nami system using server-sent events.
    */
   public event<ThrowOnError extends boolean = false>(options?: Options<never, ThrowOnError>) {
     return (options?.client ?? this.client).sse.get<GlobalEventResponses, GlobalEventErrors, ThrowOnError>({
@@ -1850,7 +1850,7 @@ export class Global extends HeyApiClient {
   /**
    * Dispose instance
    *
-   * Clean up and dispose all Rsmrtk instances, releasing all resources.
+   * Clean up and dispose all Nami instances, releasing all resources.
    */
   public dispose<ThrowOnError extends boolean = false>(options?: Options<never, ThrowOnError>) {
     return (options?.client ?? this.client).post<GlobalDisposeResponses, GlobalDisposeErrors, ThrowOnError>({
@@ -1860,9 +1860,9 @@ export class Global extends HeyApiClient {
   }
 
   /**
-   * Upgrade rsmrtk
+   * Upgrade nami
    *
-   * Upgrade rsmrtk to the specified version.
+   * Upgrade nami to the specified version.
    */
   public upgrade<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -1925,7 +1925,7 @@ export class Config2 extends HeyApiClient {
   /**
    * Get configuration
    *
-   * Retrieve the current Rsmrtk configuration settings and preferences.
+   * Retrieve the current Nami configuration settings and preferences.
    */
   public get<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -1955,7 +1955,7 @@ export class Config2 extends HeyApiClient {
   /**
    * Update configuration
    *
-   * Update Rsmrtk configuration settings and preferences.
+   * Update Nami configuration settings and preferences.
    */
   public update<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -2433,7 +2433,7 @@ export class Instance extends HeyApiClient {
   /**
    * Dispose instance
    *
-   * Clean up and dispose the current Rsmrtk instance, releasing all resources.
+   * Clean up and dispose the current Nami instance, releasing all resources.
    */
   public dispose<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -2465,7 +2465,7 @@ export class Path extends HeyApiClient {
   /**
    * Get paths
    *
-   * Retrieve the current working directory and related path information for the Rsmrtk instance.
+   * Retrieve the current working directory and related path information for the Nami instance.
    */
   public get<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -2667,7 +2667,7 @@ export class Command extends HeyApiClient {
   /**
    * List commands
    *
-   * Get a list of all available commands in the Rsmrtk system.
+   * Get a list of all available commands in the Nami system.
    */
   public list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -3038,7 +3038,7 @@ export class Project extends HeyApiClient {
   /**
    * List all projects
    *
-   * Get a list of projects that have been opened with Rsmrtk.
+   * Get a list of projects that have been opened with Nami.
    */
   public list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -3068,7 +3068,7 @@ export class Project extends HeyApiClient {
   /**
    * Get current project
    *
-   * Retrieve the currently active project that Rsmrtk is working with.
+   * Retrieve the currently active project that Nami is working with.
    */
   public current<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -3235,7 +3235,7 @@ export class Pty extends HeyApiClient {
   /**
    * List PTY sessions
    *
-   * Get a list of all active pseudo-terminal (PTY) sessions managed by Rsmrtk.
+   * Get a list of all active pseudo-terminal (PTY) sessions managed by Nami.
    */
   public list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -3870,7 +3870,7 @@ export class Session2 extends HeyApiClient {
   /**
    * List sessions
    *
-   * Get a list of all Rsmrtk sessions, sorted by most recently updated.
+   * Get a list of all Nami sessions, sorted by most recently updated.
    */
   public list<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -3912,7 +3912,7 @@ export class Session2 extends HeyApiClient {
   /**
    * Create session
    *
-   * Create a new Rsmrtk session for interacting with AI assistants and managing conversations.
+   * Create a new Nami session for interacting with AI assistants and managing conversations.
    */
   public create<ThrowOnError extends boolean = false>(
     parameters?: {
@@ -4029,7 +4029,7 @@ export class Session2 extends HeyApiClient {
   /**
    * Get session
    *
-   * Retrieve detailed information about a specific Rsmrtk session.
+   * Retrieve detailed information about a specific Nami session.
    */
   public get<ThrowOnError extends boolean = false>(
     parameters: {
@@ -6015,7 +6015,7 @@ export class Session3 extends HeyApiClient {
   /**
    * List active sessions
    *
-   * Retrieve foreground Session drains currently owned by this Rsmrtk process. Sessions absent from the result are inactive.
+   * Retrieve foreground Session drains currently owned by this Nami process. Sessions absent from the result are inactive.
    */
   public active<ThrowOnError extends boolean = false>(options?: Options<never, ThrowOnError>) {
     return (options?.client ?? this.client).get<V2SessionActiveResponses, V2SessionActiveErrors, ThrowOnError>({
@@ -6284,7 +6284,7 @@ export class Session3 extends HeyApiClient {
   /**
    * Interrupt session execution
    *
-   * Interrupt active execution owned by this Rsmrtk process. Idle interruption is a no-op.
+   * Interrupt active execution owned by this Nami process. Idle interruption is a no-op.
    */
   public interrupt<ThrowOnError extends boolean = false>(
     parameters: {
@@ -7581,12 +7581,12 @@ export class V2 extends HeyApiClient {
   }
 }
 
-export class RsmrtkClient extends HeyApiClient {
-  public static readonly __registry = new HeyApiRegistry<RsmrtkClient>()
+export class NamiClient extends HeyApiClient {
+  public static readonly __registry = new HeyApiRegistry<NamiClient>()
 
   constructor(args?: { client?: Client; key?: string }) {
     super(args)
-    RsmrtkClient.__registry.set(this, args?.key)
+    NamiClient.__registry.set(this, args?.key)
   }
 
   private _auth?: Auth

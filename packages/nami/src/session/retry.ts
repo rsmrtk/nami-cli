@@ -1,5 +1,5 @@
-import type { NamedError } from "@rsmrtk/core/util/error"
-import { SessionV1 } from "@rsmrtk/core/v1/session"
+import type { NamedError } from "@nami/core/util/error"
+import { SessionV1 } from "@nami/core/v1/session"
 import { Cause, Clock, Duration, Effect, Schedule } from "effect"
 import { MessageV2 } from "./message-v2"
 import { iife } from "@/util/iife"
@@ -103,7 +103,7 @@ export function retryable(error: Err, provider: string) {
           reason: "free_tier_limit",
           provider,
           title: "Free limit reached",
-          message: "Subscribe to Rsmrtk Go for reliable access to the best open-source models for $10/month.",
+          message: "Subscribe to Nami Go for reliable access to the best open-source models for $10/month.",
           label: "subscribe",
           link: GO_UPSELL_URL,
         },

@@ -4,19 +4,19 @@ import fs from "fs/promises"
 import path from "path"
 import { eq } from "drizzle-orm"
 import { Effect } from "effect"
-import { MoveSession } from "@rsmrtk/core/control-plane/move-session"
-import { Database } from "@rsmrtk/core/database/database"
-import { AppNodeBuilder } from "@rsmrtk/core/effect/app-node-builder"
-import { LayerNode } from "@rsmrtk/core/effect/layer-node"
-import { EventV2 } from "@rsmrtk/core/event"
-import { Project } from "@rsmrtk/core/project"
-import { ProjectTable } from "@rsmrtk/core/project/sql"
-import { ProjectDirectories } from "@rsmrtk/core/project/directories"
-import { AbsolutePath } from "@rsmrtk/core/schema"
-import { SessionV2 } from "@rsmrtk/core/session"
-import { SessionProjector } from "@rsmrtk/core/session/projector"
-import { SessionTable } from "@rsmrtk/core/session/sql"
-import { SessionStore } from "@rsmrtk/core/session/store"
+import { MoveSession } from "@nami/core/control-plane/move-session"
+import { Database } from "@nami/core/database/database"
+import { AppNodeBuilder } from "@nami/core/effect/app-node-builder"
+import { LayerNode } from "@nami/core/effect/layer-node"
+import { EventV2 } from "@nami/core/event"
+import { Project } from "@nami/core/project"
+import { ProjectTable } from "@nami/core/project/sql"
+import { ProjectDirectories } from "@nami/core/project/directories"
+import { AbsolutePath } from "@nami/core/schema"
+import { SessionV2 } from "@nami/core/session"
+import { SessionProjector } from "@nami/core/session/projector"
+import { SessionTable } from "@nami/core/session/sql"
+import { SessionStore } from "@nami/core/session/store"
 import { tmpdir } from "./fixture/tmpdir"
 import { testEffect } from "./lib/effect"
 
@@ -43,7 +43,7 @@ async function initRepo(directory: string) {
   await $`git config core.autocrlf false`.cwd(directory).quiet()
   await $`git config core.fsmonitor false`.cwd(directory).quiet()
   await $`git config commit.gpgsign false`.cwd(directory).quiet()
-  await $`git config user.email test@rsmrtk.test`.cwd(directory).quiet()
+  await $`git config user.email test@nami.test`.cwd(directory).quiet()
   await $`git config user.name Test`.cwd(directory).quiet()
   await fs.writeFile(path.join(directory, "tracked.txt"), "initial\n")
   await $`git add tracked.txt`.cwd(directory).quiet()

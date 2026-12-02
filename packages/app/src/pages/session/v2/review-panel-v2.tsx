@@ -1,14 +1,14 @@
 import { createMemo, createResource, createSignal, Show, type JSX } from "solid-js"
-import type { SnapshotFileDiff, VcsFileDiff } from "@rsmrtk/sdk/v2"
-import type { FileDiffInfo } from "@rsmrtk/client/promise"
+import type { SnapshotFileDiff, VcsFileDiff } from "@nami/sdk/v2"
+import type { FileDiffInfo } from "@nami/client/promise"
 import {
   SESSION_REVIEW_V2_SIDEBAR_WIDTH_MAX,
   SESSION_REVIEW_V2_SIDEBAR_WIDTH_MIN,
   SessionReviewV2,
   SessionReviewV2Sidebar,
-} from "@rsmrtk/session-ui/v2/session-review-v2"
-import { SessionReviewFilePreviewV2 } from "@rsmrtk/session-ui/v2/session-review-file-preview-v2"
-import { DiffChanges } from "@rsmrtk/ui/v2/diff-changes-v2"
+} from "@nami/session-ui/v2/session-review-v2"
+import { SessionReviewFilePreviewV2 } from "@nami/session-ui/v2/session-review-file-preview-v2"
+import { DiffChanges } from "@nami/ui/v2/diff-changes-v2"
 import type {
   SessionReviewComment,
   SessionReviewCommentActions,
@@ -17,7 +17,7 @@ import type {
   SessionReviewDiffStyle,
   SessionReviewFocus,
   SessionReviewLineComment,
-} from "@rsmrtk/session-ui/session-review"
+} from "@nami/session-ui/session-review"
 import FileTreeV2 from "@/components/file-tree-v2"
 import { useLanguage } from "@/context/language"
 import { useSDK } from "@/context/sdk"

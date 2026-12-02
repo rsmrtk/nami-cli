@@ -1,4 +1,4 @@
-import { tool } from "@rsmrtk/plugin"
+import { tool } from "@nami/plugin"
 import { money } from "./_shared/cloud"
 import { settings } from "./_shared/settings"
 
