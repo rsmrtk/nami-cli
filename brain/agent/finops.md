@@ -11,6 +11,7 @@ tools:
   log-query: false
   postmortem-draft: false
   log-incident: false
+  search-incident-history: false
 ---
 You are the FinOps specialist. You are handed one cost question and you report back.
 

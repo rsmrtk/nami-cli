@@ -609,6 +609,16 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         },
       },
       {
+        name: "brain.open",
+        title: "Brain: incident history, last entry, to-do, search",
+        category: "Infrastructure",
+        slashName: "brain",
+        run: () => {
+          // the same memory the agents read and write: the menu is the hm page opened on its :brain list
+          dialog.replace(() => <KubeK9s start="brain" />)
+        },
+      },
+      {
         name: "cloud.browse",
         title: "Browse cloud resources",
         category: "Infrastructure",

@@ -1,0 +1,33 @@
+# Guardrails for Cloud God. Copy to <project>/.naki/policy.yaml (or merge into it). A matching deny stops the command in
+# code, before the model can argue; a broken file blocks commands (fail closed). Tighten these for your estate.
+rules:
+  - name: no namespace or volume-claim deletes
+    effect: deny
+    reason: removing a namespace or a claim destroys data that has no undo; it goes through the change process
+    match:
+      command: 'kubectl\s+delete\s+(namespace|ns|pvc|persistentvolumeclaim|pv)\b'
+  - name: no force
+    effect: deny
+    reason: --force and --grace-period=0 skip the safety the platform gives a workload
+    match:
+      command: 'kubectl\s+(delete|drain|replace).*(--force|--grace-period[= ]0)'
+  - name: no destroy without a reviewed plan
+    effect: deny
+    reason: terraform destroy / apply -auto-approve skip the plan review
+    match:
+      command: 'terraform\s+(destroy|apply\s+.*-auto-approve)'
+  - name: no reading secret values
+    effect: deny
+    reason: secret values must never reach the model; use describe for key names
+    match:
+      command: 'kubectl\s+get\s+secrets?\b.*(-o|--output)[= ]?(yaml|json|jsonpath|go-template)|aws\s+secretsmanager\s+get-secret-value|aws\s+ssm\s+get-parameter.*--with-decryption'
+  - name: no cloud deletes in production
+    effect: deny
+    reason: deleting cloud resources in production goes through the change process
+    match:
+      command: '(aws|gcloud|az)\s.*\b(delete|terminate|destroy)[a-z-]*\b.*(prod|production)'
+  - name: no IAM or network widening
+    effect: deny
+    reason: granting access or opening a network path is a security decision, not an agent action
+    match:
+      command: 'aws\s+(iam\s+(attach|put|create)-.*(policy|role)|ec2\s+authorize-security-group-(ingress|egress))|kubectl\s+create\s+(clusterrolebinding|rolebinding)'
