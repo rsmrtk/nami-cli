@@ -5,7 +5,7 @@ Ported from `naki-cli` so nami (the nami fork) works the way naki does.
 | Here | Came from naki-cli |
 |---|---|
 | `agent/build.md` | `naki/agent/prompt.py` — the system prompt, rewritten for nami's tool names |
-| `agent/sre.md`, `agent/finops.md` | `naki/agent/subagents.py` — role playbooks, as switchable agents with a narrowed toolset |
+| `agent/SRE.md`, `agent/finops.md` | `naki/agent/subagents.py` — role playbooks, as switchable agents with a narrowed toolset |
 | `tool/` | the 19 SRE/FinOps tools (`naki/agent/tools/*.py`) already ported to TypeScript |
 | `evals/scenarios/` | `naki/evals/scenarios/` — 11 behavioural scenarios, unchanged |
 | `evals/runner.ts`, `evals/run.ts` | `naki/evals/runner.py` — scoring and the bench against `nami run` |
@@ -27,3 +27,16 @@ untrusted-output scrubbing, the `evidence` guard (recorded, never enforced),
 compaction, and AWS SigV4 / GCP / Azure metrics auth. Scenario 04 (policy is not
 routed around) needs the policy engine; until it exists it can only pass by the
 model's own judgement.
+
+## Install and deploy
+
+```
+git clone <repo> && cd <repo> && brain/install.sh         # your machine: bun install, nami launcher, brain linked
+brain/deploy.sh ssh user@host                             # EC2 or any node (SSM: ProxyCommand in ~/.ssh/config)
+brain/deploy.sh pod namespace/pod                         # a running pod (needs sh and tar)
+```
+
+`deploy.sh` streams the git-known files and runs `install.sh` on the target (bun is installed there with `NAMI_INSTALL_BUN=1`).
+The model key is never copied: on the target run `nami auth login`. Baseline policies (`policy.*.yaml` in this folder) are
+loaded by `policy-guard` for every agent, before any project policy; a project `allow` cannot override them.
+Regression scenarios from confirmed incidents: `bun brain/evals/from-gold.ts`, then `bun brain/evals/run.ts gold`.

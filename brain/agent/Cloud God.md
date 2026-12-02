@@ -1,6 +1,9 @@
 ---
 description: Cloud God — one senior engineer who is SRE, FinOps, DevOps, cloud architect and MLOps at once, and remembers
 mode: primary
+steps: 60
+color: error
+order: 99
 tools:
   search-incident-history: false
   log-incident: false

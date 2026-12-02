@@ -19,10 +19,10 @@ A prompt line that says "never invent savings" is a hope. A tool that returns "n
 | Agent | Mode | Job | Tools it cannot use |
 |---|---|---|---|
 | `build` | primary (default) | Everything: incidents, cost, Terraform, CI/CD. Routes to the right checklist. | none |
-| `sre` | primary | One investigation, in a fixed order, reports back. | all cost tools, plan-cost-forecast, setup-data-source, write, edit |
+| `SRE` | primary | One investigation, in a fixed order, reports back. | all cost tools, plan-cost-forecast, setup-data-source, write, edit |
 | `finops` | primary | One cost question, scope decided first, reports back. | k8s-diagnose, log-query, postmortem-draft, log-incident, write, edit |
 
-`sre` and `finops` are narrowed copies of the same brain: fewer tools means a shorter prompt (every
+`SRE` and `finops` are narrowed copies of the same brain: fewer tools means a shorter prompt (every
 tool schema is prefilled on each request) and a model that cannot wander into the other domain.
 
 ### SRE method (fixed order)
@@ -84,3 +84,6 @@ a broken workload mistaken for an oversized one, a prompt injection inside tool 
    deleting a registered version).
 4. Write 3–5 scenarios in `evals/scenarios/` that capture the failure you most fear (a metric quoted without its window,
    a rollback done without checking the previous version).
+
+
+Agents added later: `MLOps`, `Cloud God` (last in the list). Request path through all layers, and the review of the outside critique: [REQUEST-PATH.md](REQUEST-PATH.md).

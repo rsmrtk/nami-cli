@@ -156,6 +156,7 @@ const layer = Layer.effect(
           plan: {
             name: "plan",
             description: "Plan mode. Disallows all edit tools.",
+            color: "#a78bfa",
             options: {},
             permission: Permission.merge(
               defaults,
@@ -320,6 +321,7 @@ const layer = Layer.effect(
             values(),
             sortBy(
               [(x) => (cfg.default_agent ? x.name === cfg.default_agent : x.name === "build"), "desc"],
+              [(x) => Number(x.options?.order ?? 0), "asc"],
               [(x) => x.name, "asc"],
             ),
           )

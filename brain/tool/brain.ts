@@ -22,6 +22,7 @@ export default tool({
     incident: tool.schema.string().describe("Incident number such as 7 or INC-0007. Defaults to the current one.").optional(),
     status: tool.schema.enum(["open", "mitigated", "resolved"]).optional(),
     severity: tool.schema.enum(["sev1", "sev2", "sev3", "sev4"]).optional(),
+    scope: tool.schema.string().describe("For recall: where you are working, as cluster or cluster/namespace. Hits from elsewhere are flagged.").optional(),
     user_confirmed: tool.schema.boolean().describe("Set true ONLY if the user has just told you to confirm this. Required for confirm.").optional(),
   },
   async execute(args) {
@@ -39,9 +40,9 @@ export default tool({
         case "recall": {
           if (!args.text) throw new Error("recall needs text: the symptom, service or keywords")
           const cfg = embedConfig()
-          const r = await brain.recall(args.text, cfg ? httpEmbedder(cfg) : undefined, { limit: 6 })
+          const r = await brain.recall(args.text, cfg ? httpEmbedder(cfg) : undefined, { limit: 6, context: args.scope?.split("/")[0], namespace: args.scope?.split("/")[1] })
           if (!r.hits.length) return out(`Nothing like "${args.text}" in the memory (${r.mode}${r.why ? `: ${r.why}` : ""}). Treat it as new, and note what you find.`)
-          const rows = r.hits.map((h) => `[${h.tier.toUpperCase()}] ${h.ref}${h.status ? ` (${h.status})` : ""}  ${h.title}\n    ${h.text.slice(0, 380)}`)
+          const rows = r.hits.map((h) => `[${h.tier.toUpperCase()}] ${h.ref}${h.status ? ` (${h.status})` : ""}${h.note ? ` [${h.note}]` : ""}  ${h.title}\n    ${h.text.slice(0, 380)}`)
           return out(`${r.hits.length} match(es), ${r.mode === "hybrid" ? "by words and meaning" : `by words only (${r.why})`}. GOLD is confirmed; SILVER is not, say so when you rely on it.\n\n${rows.join("\n")}`)
         }
         case "overview": {

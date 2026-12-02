@@ -1,6 +1,7 @@
 ---
 description: FinOps specialist — cloud and cluster cost analysis, savings
 mode: primary
+color: success
 tools:
   write: false
   edit: false
