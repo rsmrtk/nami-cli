@@ -1,0 +1,16 @@
+# Third-party agent skills nami may use. Pinned to a commit: nothing changes under you until you change this file.
+# name | repo | commit | path in repo | licence | used by
+verification-before-completion | obra/superpowers | 22f0b463e7a5e579904dd6211a520321035526f7 | skills/verification-before-completion | MIT | SRE MLOps finops build Cloud God
+systematic-debugging | obra/superpowers | 22f0b463e7a5e579904dd6211a520321035526f7 | skills/systematic-debugging | MIT | SRE MLOps Cloud God
+brainstorming | obra/superpowers | 22f0b463e7a5e579904dd6211a520321035526f7 | skills/brainstorming | MIT | build Cloud God
+debugging-strategies | wshobson/agents | 64b03f7d6b7ea3aebf7063eb07011d145b65c000 | plugins/developer-essentials/skills/debugging-strategies | MIT | SRE Cloud God
+cost-optimization | wshobson/agents | 64b03f7d6b7ea3aebf7063eb07011d145b65c000 | plugins/cloud-infrastructure/skills/cost-optimization | MIT | finops Cloud God
+secrets-management | wshobson/agents | 64b03f7d6b7ea3aebf7063eb07011d145b65c000 | plugins/cicd-automation/skills/secrets-management | MIT | build Cloud God
+deployment-pipeline-design | wshobson/agents | 64b03f7d6b7ea3aebf7063eb07011d145b65c000 | plugins/cicd-automation/skills/deployment-pipeline-design | MIT | build Cloud God
+promql | grafana/skills | 8fb72a527961f05e708f53d2a0500709e12d7970 | skills/grafana-core/promql | Apache-2.0 | SRE Cloud God
+prometheus-cardinality-troubleshooter | grafana/skills | 8fb72a527961f05e708f53d2a0500709e12d7970 | skills/grafana-cloud/prometheus-cardinality-troubleshooter | Apache-2.0 | SRE finops Cloud God
+terraform-style-guide | hashicorp/agent-skills | 5e30fa5c867ba6777c37e4206babfd08049c396f | plugins/terraform/skills/terraform-style-guide | MPL-2.0 | build Cloud God
+terraform-test | hashicorp/agent-skills | 5e30fa5c867ba6777c37e4206babfd08049c396f | plugins/terraform/skills/terraform-test | MPL-2.0 | build Cloud God
+model-evaluation | awslabs/agent-plugins | c93ce03b9c3e8f1f4c40e3503699ee5555f74827 | plugins/sagemaker-ai/skills/model-evaluation | Apache-2.0 | MLOps Cloud God
+performance-rca | grafana/skills | 8fb72a527961f05e708f53d2a0500709e12d7970 | skills/grafana-lgtm/performance-rca | Apache-2.0 | SRE
+hyperpod-nccl | awslabs/agent-plugins | c93ce03b9c3e8f1f4c40e3503699ee5555f74827 | plugins/sagemaker-ai/skills/hyperpod-nccl | Apache-2.0 | MLOps
