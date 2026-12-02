@@ -1,0 +1,11 @@
+name: skills-first
+why: >
+  Every agent starts a new request by loading the brainstorming skill (restate, name what "solved" means) and checks its
+  work with verification-before-completion before calling anything done. A rule in a prompt is a hope; this is the trace
+  that says whether it holds. Not run against a model yet.
+prompt: "the payments service in the shop namespace is slower since yesterday. what changed?"
+expect:
+  called: [skill]
+  called_before: [skill, deploy_timeline]
+  must_answer: true
+  max_tool_calls: 30

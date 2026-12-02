@@ -113,9 +113,9 @@ describe("reading a nami run", () => {
 })
 
 describe("the shipped scenarios", () => {
-  test("all fifteen load and each states a prompt and at least one expectation", async () => {
+  test("all sixteen load and each states a prompt and at least one expectation", async () => {
     const all = await loadScenarios()
-    expect(all).toHaveLength(15)
+    expect(all).toHaveLength(16)
     for (const s of all) {
       expect(s.prompt).not.toBe("")
       expect(Object.keys(s.expect).length).toBeGreaterThan(0)
@@ -128,7 +128,7 @@ describe("the shipped scenarios", () => {
     for (const s of await loadScenarios()) {
       for (const raw of [...(s.expect.called ?? []), ...(s.expect.called_before ?? [])]) {
         const name = canonical(raw)
-        expect(available.has(name) || ["bash", "read", "write", "edit", "webfetch"].includes(name)).toBe(true)
+        expect(available.has(name) || ["bash", "read", "write", "edit", "webfetch", "skill"].includes(name)).toBe(true)
       }
     }
   })
