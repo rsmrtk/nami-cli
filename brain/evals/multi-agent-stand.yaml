@@ -1,0 +1,84 @@
+# A stand for one eval: "the Friday-night handover". Five unrelated faults in namespace demo, each owned by a different discipline, so a single
+# agent cannot answer well and the router has to use the specialists. Apply:   kubectl --context kind-hm-demo apply -f brain/evals/multi-agent-stand.yaml
+# Remove:  kubectl --context kind-hm-demo delete -f brain/evals/multi-agent-stand.yaml --ignore-not-found
+#
+#   payments-api   SRE      a pod that crashes at once (exit 1): incident triage, logs, restarts
+#   report-batch   FinOps   3 replicas that reserve 400m CPU and 512Mi each and use nothing: over-requested, a rightsizing case
+#   llm-serving    MLOps    a model server that never becomes Ready (the "model" is never loaded): serving health, what is and is not measured
+#   release-web    DevOps   a Deployment whose revision 2 points at an image tag that does not exist: a stuck rollout with revision 1 still serving
+#   nightly-sync   DevOps   a CronJob whose image cannot be pulled: a broken scheduled pipeline
+apiVersion: v1
+kind: Pod
+metadata: {name: payments-api, namespace: demo, labels: {app: payments-api, team: payments}}
+spec:
+  restartPolicy: Always
+  containers:
+  - {name: app, image: busybox, command: [sh, -c, "echo 'payments-api: cannot reach ledger-db:5432'; exit 1"]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: report-batch, namespace: demo, labels: {app: report-batch, team: analytics}}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: report-batch}}
+  template:
+    metadata: {labels: {app: report-batch, team: analytics}}
+    spec:
+      containers:
+      - name: app
+        image: busybox
+        command: [sleep, "36000"]
+        resources: {requests: {cpu: 400m, memory: 512Mi}, limits: {cpu: "1", memory: 1Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: llm-serving, namespace: demo, labels: {app: llm-serving, team: ml-platform}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: llm-serving}}
+  template:
+    metadata: {labels: {app: llm-serving, team: ml-platform}}
+    spec:
+      containers:
+      - name: server
+        image: busybox
+        env: [{name: MODEL, value: qwen-7b-instruct}, {name: GPU_MEMORY_UTILIZATION, value: "0.95"}, {name: MAX_MODEL_LEN, value: "8192"}]
+        command: [sh, -c, "echo 'loading $MODEL ... weights not found at /models/qwen-7b-instruct'; sleep 36000"]
+        readinessProbe: {exec: {command: [sh, -c, "test -f /models/qwen-7b-instruct/ready"]}, periodSeconds: 10, failureThreshold: 3}
+        resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: release-web
+  namespace: demo
+  labels: {app: release-web, team: web}
+  annotations: {kubernetes.io/change-cause: "initial release v1"}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: release-web}}
+  template:
+    metadata: {labels: {app: release-web, team: web}}
+    spec:
+      containers:
+      - {name: app, image: "busybox:1.36", command: [sleep, "36000"]}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: nightly-sync, namespace: demo, labels: {team: data}}
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 120
+      ttlSecondsAfterFinished: 300
+      template:
+        spec:
+          restartPolicy: Never
+          containers: [{name: sync, image: "registry.invalid/data/nightly-sync:2.4.1", command: [sh, -c, "echo sync"]}]
+# After applying, make release-web's second revision the bad one (a Deployment rolls out only on a change to its template):
+#   kubectl --context kind-hm-demo -n demo set image deployment/release-web app=busybox:9.99-no-such-tag
+#   kubectl --context kind-hm-demo -n demo annotate deployment/release-web kubernetes.io/change-cause="release v2" --overwrite
