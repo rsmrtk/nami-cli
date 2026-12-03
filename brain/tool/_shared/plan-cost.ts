@@ -67,7 +67,14 @@ export function detectRegion(plan: any): string | undefined {
 
 const round = (n: number) => Math.round(n * 100) / 100
 
-export async function forecast(plan: any, region: string, price: PriceFn, usage: { natGbPerMonth?: number } = {}): Promise<Forecast> {
+export async function forecast(plan: any, region: string, rawPrice: PriceFn, usage: { natGbPerMonth?: number } = {}): Promise<Forecast> {
+  // The same query is asked for every node of a group and every volume of a size: one lookup each, not one per resource.
+  const memo = new Map<string, Promise<number | undefined>>()
+  const price: PriceFn = (q) => {
+    const key = JSON.stringify([q.service, q.region, q.unit, Object.entries(q.filters).sort()])
+    if (!memo.has(key)) memo.set(key, rawPrice(q))
+    return memo.get(key)!
+  }
   const prefix = USAGE_PREFIX[region] ?? ""
   const lines: Line[] = []
   const unpriced = new Map<string, number>()
@@ -93,7 +100,17 @@ export async function forecast(plan: any, region: string, price: PriceFn, usage:
     } else if (r.type === "aws_instance") {
       const type = v.instance_type
       if (!type) { unpriced.set(`${r.address} (instance_type unknown at plan time)`, 1); continue }
+      if (v.tenancy === "dedicated" || v.tenancy === "host") { unpriced.set(`${r.address} (${v.tenancy} tenancy is priced differently)`, 1); continue }
       add(`${r.address} (${type})`, 1, "$/h", await instancePrice(type), true, "Price List API", `1 × ${HOURS_PER_MONTH} h`)
+      // The disks written inside the instance block are billed too, and used to be left out of a "floor" without a word.
+      const inside = [...(v.root_block_device ?? []), ...(v.ebs_block_device ?? [])] as any[]
+      if (!inside.length) usageDriven.push(`${r.address}: root disk size is not in the plan (the AMI sets it), so its storage is not included`)
+      for (const [n, d] of inside.entries()) {
+        const size = d?.volume_size, kind = d?.volume_type ?? "gp3"
+        if (typeof size !== "number") { unpriced.set(`${r.address} (disk ${n + 1}: size unknown at plan time)`, 1); continue }
+        const p = await price({ service: "AmazonEC2", region, unit: "GB-Mo", label: `EBS ${kind}`, filters: { productFamily: "Storage", volumeApiName: kind } })
+        add(`${r.address} (disk ${n + 1}: ${size} GB ${kind})`, size, "$/GB-month", p, false, "Price List API", `${size} GB`)
+      }
     } else if (r.type === "aws_eks_node_group") {
       const type = (v.instance_types ?? [])[0]
       const count = v.scaling_config?.[0]?.desired_size
@@ -119,6 +136,7 @@ export async function forecast(plan: any, region: string, price: PriceFn, usage:
       if (typeof size !== "number") { unpriced.set(`${r.address} (size unknown at plan time)`, 1); continue }
       const p = await price({ service: "AmazonEC2", region, unit: "GB-Mo", label: `EBS ${type}`, filters: { productFamily: "Storage", volumeApiName: type } })
       add(`${r.address} (${size} GB ${type})`, size, "$/GB-month", p, false, "Price List API", `${size} GB`)
+      if (v.iops || v.throughput) usageDriven.push(`${r.address}: provisioned IOPS/throughput (${[v.iops && `${v.iops} IOPS`, v.throughput && `${v.throughput} MB/s`].filter(Boolean).join(", ")}) are billed on top of the per-GB price and are not included`)
     } else if (r.type === "aws_eip") {
       const p = await price({ service: "AmazonVPC", region, unit: "Hrs", label: "public IPv4", filters: { usagetype: `${prefix}PublicIPv4:InUseAddress` } })
       add(`${r.address} (public IPv4)`, 1, "$/h", p, true, "Price List API", `1 × ${HOURS_PER_MONTH} h`)
@@ -144,7 +162,7 @@ const IGNORED_FREE = new Set([
 ])
 
 export function render(f: Forecast): string {
-  const out = [`Forecast for the planned end state in ${f.region} (On-Demand list prices, ${HOURS_PER_MONTH} h/month):`, ""]
+  const out = [`Forecast for the planned end state in ${f.region} (On-Demand list prices, Linux and shared tenancy assumed, ${HOURS_PER_MONTH} h/month; Windows, Spot, reserved or Savings Plans pricing are not modelled):`, ""]
   for (const l of f.lines) out.push(`  $${l.monthly.toFixed(2).padStart(9)}/month  ${l.item}  [${l.quantity}; ${l.source}]`)
   out.push("", `TOTAL, fixed charges only: $${f.total.toFixed(2)}/month`)
   if (f.usageDriven.length) out.push("", "Not included — depend on usage:", ...f.usageDriven.map((u) => `  · ${u}`))

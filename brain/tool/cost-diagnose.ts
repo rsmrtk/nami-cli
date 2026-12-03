@@ -1,5 +1,5 @@
 import { tool } from "@nami/plugin"
-import { CloudError, runCli, formatDelta, monthWindows } from "./_shared/cloud"
+import { CloudError, runCli, formatDelta, lookbackDays, monthWindows } from "./_shared/cloud"
 import { PROVIDERS, detectProvider } from "./_shared/clouds"
 
 // Ported from naki-cli (naki/agent/tools/cost_diagnose.py) — AWS path only.
@@ -10,28 +10,39 @@ import { PROVIDERS, detectProvider } from "./_shared/clouds"
 
 const VALID_GROUPS = new Set(["SERVICE", "LINKED_ACCOUNT", "REGION", "USAGE_TYPE"])
 
-function totalsByKey(payload: any): Record<string, number> {
+export function totalsByKey(payloads: any[]): Record<string, number> {
   const totals: Record<string, number> = {}
-  for (const period of payload?.ResultsByTime ?? []) {
-    for (const group of period.Groups ?? []) {
-      const key = (group.Keys ?? ["(ungrouped)"])[0]
-      const amount = parseFloat(group.Metrics?.UnblendedCost?.Amount ?? "0")
-      if (Number.isFinite(amount)) totals[key] = (totals[key] ?? 0) + amount
+  for (const payload of payloads) {
+    for (const period of payload?.ResultsByTime ?? []) {
+      for (const group of period.Groups ?? []) {
+        const key = (group.Keys ?? ["(ungrouped)"])[0]
+        const amount = parseFloat(group.Metrics?.UnblendedCost?.Amount ?? "0")
+        if (Number.isFinite(amount)) totals[key] = (totals[key] ?? 0) + amount
+      }
     }
   }
   return totals
 }
 
+// Cost Explorer returns one page at a time and a NextPageToken when there is more (many services, or USAGE_TYPE, easily exceed
+// a page). Reading only the first page makes the total, and every "biggest mover", too small without any sign of it.
 async function fetchAws(start: string, end: string, groupBy: string): Promise<Record<string, number>> {
-  const payload = await runCli([
-    "aws", "ce", "get-cost-and-usage",
-    "--time-period", `Start=${start},End=${end}`,
-    "--granularity", "MONTHLY",
-    "--metrics", "UnblendedCost",
-    "--group-by", `Type=DIMENSION,Key=${groupBy}`,
-    "--output", "json",
-  ])
-  return totalsByKey(payload)
+  const pages: any[] = []
+  let token: string | undefined
+  do {
+    const payload = await runCli([
+      "aws", "ce", "get-cost-and-usage",
+      "--time-period", `Start=${start},End=${end}`,
+      "--granularity", "MONTHLY",
+      "--metrics", "UnblendedCost",
+      "--group-by", `Type=DIMENSION,Key=${groupBy}`,
+      "--output", "json",
+      ...(token ? ["--next-page-token", token] : []),
+    ])
+    pages.push(payload)
+    token = payload?.NextPageToken || undefined
+  } while (token && pages.length < 50)
+  return totalsByKey(pages)
 }
 
 function renderComparison(current: Record<string, number>, previous: Record<string, number>, groupBy: string): string {
@@ -66,7 +77,9 @@ export default tool({
     provider: tool.schema.enum(["aws", "gcp", "azure"]).describe("Which cloud. Omit to use whichever CLI is authenticated.").optional(),
   },
   async execute(args) {
-    const days = args.days ?? 30
+    const checked = lookbackDays(args.days)
+    if ("error" in checked) return { title: "cost_diagnose", output: `Error: ${checked.error}` }
+    const days = checked.days
     const groupBy = (args.group_by || "SERVICE").toUpperCase()
     if (!VALID_GROUPS.has(groupBy)) return { title: "cost_diagnose", output: `Error: group_by must be one of ${[...VALID_GROUPS].sort().join(", ")}` }
 
@@ -89,7 +102,7 @@ export default tool({
     try {
       const current = await fetchAws(curStart, curEnd, groupBy)
       const previous = await fetchAws(prevStart, prevEnd, groupBy)
-      const header = `AWS cost, ${curStart} → ${curEnd} vs ${prevStart} → ${prevEnd}`
+      const header = `AWS cost (UnblendedCost as billed: credits, refunds and tax included), ${curStart} → ${curEnd} (end day not included, the last day or two may be incomplete) vs ${prevStart} → ${prevEnd}`
       return { title: "cost_diagnose", output: note + `${header}\n\n${renderComparison(current, previous, groupBy)}` }
     } catch (exc: any) {
       if (exc instanceof CloudError) return { title: "cost_diagnose", output: `Error: ${exc.message}` }

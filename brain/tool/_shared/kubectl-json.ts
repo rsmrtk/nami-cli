@@ -11,7 +11,7 @@ export function hasKubectl(): Promise<boolean> {
 // than thrown, with the error trimmed to something a reader can act on.
 export function kubectlJson(args: string[], timeoutMs = 45_000): Promise<{ data: any | null; error: string }> {
   return new Promise((resolve) => {
-    execFile("kubectl", [...args, "-o", "json"], { timeout: timeoutMs }, (error, stdout, stderr) => {
+    execFile("kubectl", [...args, "-o", "json"], { maxBuffer: 256 * 1024 * 1024, timeout: timeoutMs }, (error, stdout, stderr) => {
       if (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
           resolve({ data: null, error: "kubectl is not installed" })

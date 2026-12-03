@@ -9,7 +9,7 @@ import { execFile } from "node:child_process"
 
 function run(cmd: string, args: string[]): Promise<string> {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout: 20_000 }, (error, stdout, stderr) => {
+    execFile(cmd, args, { maxBuffer: 256 * 1024 * 1024, timeout: 20_000 }, (error, stdout, stderr) => {
       const out = stdout.trim()
       if (error && (error as NodeJS.ErrnoException).killed) {
         resolve("(timed out after 20s)")

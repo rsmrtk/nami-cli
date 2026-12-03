@@ -3,7 +3,19 @@ import { settings } from "./settings"
 
 // Ported from naki-cli (naki/agent/tools/metric_query.py + slo_status.py).
 
-const UNITS: Record<string, number> = { m: 60, h: 3600, d: 86400 }
+const UNITS: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400, w: 604800 }
+
+// A URL may carry `user:password@`; the error text goes to the model and into the session log, so the credentials are dropped.
+export function hideCredentials(url: string): string {
+  try {
+    const u = new URL(url)
+    u.username = ""
+    u.password = ""
+    return u.toString().replace(/\/$/, "")
+  } catch {
+    return url.replace(/\/\/[^/@]*@/, "//")
+  }
+}
 
 export function parseDuration(text: string | undefined): number {
   const trimmed = (text ?? "").trim().toLowerCase()
@@ -13,6 +25,7 @@ export function parseDuration(text: string | undefined): number {
     const value = parseFloat(trimmed.slice(0, -1))
     return Number.isFinite(value) ? Math.trunc(value * UNITS[unit]!) : 3600
   }
+  if (/[a-z]$/.test(trimmed)) return 3600 // a unit we do not know ("5y") is not seconds: use the default window
   const value = parseFloat(trimmed)
   return Number.isFinite(value) ? Math.trunc(value) : 3600
 }
@@ -75,7 +88,7 @@ export async function queryRange(query: string, start: number, end: number, step
   } catch (exc: any) {
     return {
       result: null,
-      error: `Error querying Prometheus at ${settings.prometheusUrl}: ${exc.message} [auth: ${describeAuth(settings.prometheusUrl)}]`,
+      error: `Error querying Prometheus at ${hideCredentials(settings.prometheusUrl)}: ${exc.message} [auth: ${describeAuth(settings.prometheusUrl)}]`,
     }
   }
 }

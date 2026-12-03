@@ -144,22 +144,30 @@ function underProvisioned(row: Row): string {
   return ""
 }
 
-async function historySeconds(namespace: string, window: string): Promise<[number | null, string]> {
-  const query =
-    `max(max_over_time(timestamp(container_memory_working_set_bytes{namespace="${namespace}",container!=""})[${window}:1m]) ` +
-    `- min_over_time(timestamp(container_memory_working_set_bytes{namespace="${namespace}",container!=""})[${window}:1m]))`
-  return instant(query)
+// A deployment's pods are named <deployment>-<replicaset hash>-<5 chars>. Matching `<deployment>-.*` also caught the pods of
+// `<deployment>-gateway`, and a "." in a name was a wildcard. The name is escaped and the two generated parts are required.
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+export const podSelector = (row: { namespace: string; container: string; workload: string }) =>
+  `namespace="${row.namespace}",container="${row.container}",pod=~"${escapeRegex(row.workload)}-[a-z0-9]{6,10}-[a-z0-9]{5}"`
+
+// How much usage history exists for THIS workload. Measured per workload, not per namespace: a namespace that is three weeks old
+// says nothing about a deployment created yesterday, and a percentile over a day of data is not one over a week.
+export const historyQuery = (row: { namespace: string; container: string; workload: string }, window: string) => {
+  const selector = podSelector(row)
+  return `max(max_over_time(timestamp(container_memory_working_set_bytes{${selector}})[${window}:1m])) - min(min_over_time(timestamp(container_memory_working_set_bytes{${selector}})[${window}:1m]))`
+}
+
+async function historySeconds(row: Row, window: string): Promise<[number | null, string]> {
+  return instant(historyQuery(row, window))
 }
 
 async function cpuP95(row: Row, window: string): Promise<number | null> {
-  const selector = `namespace="${row.namespace}",container="${row.container}",pod=~"${row.workload}-.*"`
-  const [value] = await instant(`quantile_over_time(0.95, max(rate(container_cpu_usage_seconds_total{${selector}}[5m]))[${window}:5m])`)
+  const [value] = await instant(`quantile_over_time(0.95, max(rate(container_cpu_usage_seconds_total{${podSelector(row)}}[5m]))[${window}:5m])`)
   return value
 }
 
 async function memPeak(row: Row, window: string): Promise<number | null> {
-  const selector = `namespace="${row.namespace}",container="${row.container}",pod=~"${row.workload}-.*"`
-  const [value] = await instant(`max_over_time(max(container_memory_working_set_bytes{${selector}})[${window}:1m])`)
+  const [value] = await instant(`max_over_time(max(container_memory_working_set_bytes{${podSelector(row)}})[${window}:1m])`)
   return value
 }
 
@@ -167,15 +175,16 @@ async function budgetBlock(namespace: string, workload: string): Promise<string 
   const { slos } = await Slo.load()
   for (const definition of Object.values(slos)) {
     const target = definition.service || definition.name
-    if (!workload.includes(target) && !target.includes(workload)) continue
+    // the SLO's service is this workload, or this workload is one of its parts ("api" and "api-worker"), never just a shared substring
+    if (workload !== target && !workload.startsWith(target + "-") && !target.startsWith(workload + "-")) continue
     const status = await Slo.measure(definition)
+    // An SLO that is defined but cannot be measured is not "all clear": nothing says the service has room to shrink.
+    if (status.sli === null) return `SLO '${definition.name}' could not be measured (${status.problems[0] ?? "no data"}), so there is no evidence the service can lose capacity`
     const remaining = Slo.budgetRemaining(status)
     if (remaining !== null && remaining <= 0) {
       return `error budget for SLO '${definition.name}' is exhausted (SLI ${status.sli?.toFixed(4)} against ${definition.objective}%) — cutting capacity now would spend reliability that is already gone`
     }
-    if (status.alerts.some((a) => a.toLowerCase().startsWith("page") || a.toLowerCase().includes("page"))) {
-      return `SLO '${definition.name}' is paging — not the moment to shrink it`
-    }
+    if (status.alerts.length) return `SLO '${definition.name}' is burning its budget (${status.alerts[0]}) — not the moment to shrink it`
   }
   return null
 }
@@ -267,8 +276,6 @@ export default tool({
     if (!rows.length) return { title: "k8s_rightsizing", output: "No deployments found in scope." }
 
     const namespaces = [...new Set(rows.map((r) => r.namespace))].sort()
-    const historyByNs = new Map<string, [number | null, string]>()
-    for (const ns of namespaces) historyByNs.set(ns, await historySeconds(ns, window))
     const wantedSeconds = parseDuration(window)
 
     const sections: string[] = []
@@ -277,17 +284,19 @@ export default tool({
     let recommending = false
 
     for (const namespace of namespaces) {
-      const [held, problem] = historyByNs.get(namespace)!
-      const enough = held !== null && held >= wantedSeconds * 0.8
       const lines: string[] = []
+      const shortest: { held: number | null; problem: string }[] = []
 
       for (const row of rows.filter((r) => r.namespace === namespace)) {
+        const [held, problem] = await historySeconds(row, window)
+        shortest.push({ held, problem })
+        const enough = held !== null && held >= wantedSeconds * 0.8
         row.cpuP95 = await cpuP95(row, window)
         row.memPeak = await memPeak(row, window)
 
         if (!enough) {
           lines.push(`  ${row.workload}/${row.container}: ${measuredLine(row)}  [observation only]`)
-          Evidence.recordDecline(namespace, row.workload, `only ${((held ?? 0) / 3600).toFixed(1)}h of usage history against a ${window} window`)
+          Evidence.recordDecline(namespace, row.workload, `only ${((held ?? 0) / 3600).toFixed(1)}h of usage history for this workload against a ${window} window`)
           continue
         }
 
@@ -315,12 +324,13 @@ export default tool({
         recommending = recommending || Boolean(cpuSaved || memSaved)
       }
 
+      const known = shortest.filter((h) => h.held !== null).map((h) => h.held as number)
+      const short = shortest.filter((h) => h.held === null || h.held < wantedSeconds * 0.8).length
       let note: string
-      if (held === null && problem) note = `usage history unknown — ${problem}`
-      else if (held === null) note = "no usage history in Prometheus for this namespace"
+      if (!known.length) note = shortest.find((h) => h.problem)?.problem ? `usage history unknown: ${shortest.find((h) => h.problem)!.problem}` : "no usage history in Prometheus for this namespace"
       else {
-        note = `usage history: ${(held / 3600).toFixed(1)}h of the ${window} window asked for`
-        if (!enough) note += " — under 80% coverage, so nothing is recommended here. A percentile over two minutes of data looks exactly like one over three weeks."
+        note = `usage history per workload: ${(Math.min(...known) / 3600).toFixed(1)}h to ${(Math.max(...known) / 3600).toFixed(1)}h of the ${window} window asked for`
+        if (short) note += `: ${short} workload(s) under 80% coverage get no recommendation. A percentile over two minutes of data looks exactly like one over three weeks.`
       }
       sections.push(`=== ${namespace} ===\n  (${note})\n` + lines.join("\n"))
     }

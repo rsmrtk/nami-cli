@@ -1,5 +1,5 @@
 import { tool } from "@nami/plugin"
-import { CloudError, runCli, money } from "./_shared/cloud"
+import { CloudError, lookbackDays, runCli, money } from "./_shared/cloud"
 import { PROVIDERS, detectProvider } from "./_shared/clouds"
 import * as Patterns from "./_shared/patterns"
 
@@ -59,11 +59,20 @@ async function dailySeriesAws(start: string, end: string): Promise<[string, numb
 }
 
 async function anomaliesAws(start: string, end: string): Promise<string> {
-  const payload = await runCli(["aws", "ce", "get-anomalies", "--date-interval", `StartDate=${start},EndDate=${end}`, "--output", "json"])
-  const anomalies = payload?.Anomalies ?? []
+  const anomalies: any[] = []
+  let token: string | undefined
+  let pages = 0
+  do {
+    const payload = await runCli(["aws", "ce", "get-anomalies", "--date-interval", `StartDate=${start},EndDate=${end}`, "--output", "json", ...(token ? ["--next-page-token", token] : [])])
+    anomalies.push(...(payload?.Anomalies ?? []))
+    token = payload?.NextPageToken || undefined
+  } while (token && ++pages < 20)
   if (!anomalies.length) return "  none reported by AWS Cost Anomaly Detection"
 
-  return anomalies
+  // biggest first: with more than ten findings, the ones left out must be the small ones
+  const impactOf = (a: any) => parseFloat(a.Impact?.TotalImpact) || 0
+  const lines = [...anomalies]
+    .sort((a, b) => impactOf(b) - impactOf(a))
     .slice(0, 10)
     .map((anomaly: any) => {
       const impact = anomaly.Impact ?? {}
@@ -72,7 +81,8 @@ async function anomaliesAws(start: string, end: string): Promise<string> {
       const cause = root ? [root.Service, root.Region, root.UsageType].filter(Boolean).join(", ") : "(no root cause attributed)"
       return `  ${anomaly.AnomalyStartDate ?? "?"} → ${anomaly.AnomalyEndDate ?? "ongoing"}  impact ${total}  ${cause}`
     })
-    .join("\n")
+  if (anomalies.length > 10) lines.push(`  … and ${anomalies.length - 10} more, smaller ones not shown`)
+  return lines.join("\n")
 }
 
 export default tool({
@@ -82,7 +92,9 @@ export default tool({
     provider: tool.schema.enum(["aws", "gcp", "azure"]).describe("Which cloud. Omit to use whichever CLI is authenticated.").optional(),
   },
   async execute(args) {
-    const days = args.days ?? 30
+    const checked = lookbackDays(args.days)
+    if ("error" in checked) return { title: "cost_anomaly_scan", output: `Error: ${checked.error}` }
+    const days = checked.days
     const end = new Date()
     const start = new Date(end)
     start.setUTCDate(start.getUTCDate() - days)

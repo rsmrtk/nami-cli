@@ -119,17 +119,23 @@ export async function measure(definition: SLODefinition): Promise<SLOStatus> {
     status.problems.push(problem)
     return status
   }
-  status.sli = sli
+  if (sli > 1.0001 || sli < 0) {
+    status.problems.push(`the SLI came out as ${sli.toFixed(4)}, outside 0..1: the good and total queries do not describe the same events`)
+    return status
+  }
+  status.sli = Math.min(sli, 1)
   const budget = errorBudget(definition.objective)
   status.budgetConsumed = budget > 0 ? Math.min((1 - sli) / budget, 1) : 0
 
   for (const window of SHORT_WINDOWS) {
     const [value, windowProblem] = await ratioOver(definition, window)
-    if (value === null) {
+    if (value === null || value > 1.0001 || value < 0) {
+      if (value !== null) status.problems.push(`${window}: ratio ${value.toFixed(4)} is outside 0..1`)
+      else
       status.problems.push(`${window}: ${windowProblem}`)
       continue
     }
-    status.burnRates[window] = burnRate(value, definition.objective)
+    status.burnRates[window] = burnRate(Math.min(value, 1), definition.objective)
   }
   status.alerts = evaluateAlerts(status.burnRates)
   return status
@@ -159,7 +165,10 @@ export function describe(status: SLOStatus): string {
     lines.push(`  burn rate: ${rates}`)
   }
 
-  lines.push(...(status.alerts.length ? status.alerts.map((a) => `  ${a}`) : ["  no burn-rate alert would be firing"]))
+  const unmeasured = SHORT_WINDOWS.filter((w) => status.burnRates[w] === undefined)
+  if (status.alerts.length) lines.push(...status.alerts.map((a) => `  ${a}`))
+  else if (unmeasured.length) lines.push(`  cannot say whether an alert would fire: ${unmeasured.join(", ")} could not be measured`)
+  else lines.push("  no burn-rate alert would be firing")
   lines.push(...status.problems.map((p) => `  ! ${p}`))
   return lines.join("\n")
 }

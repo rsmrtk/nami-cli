@@ -16,7 +16,7 @@ export async function runCli(cmd: string[], timeoutMs = 60_000): Promise<any> {
   if (!(await hasBinary(binary))) throw new CloudError(`${binary} CLI is not installed on this machine.`)
 
   const { code, stdout, stderr, timedOut } = await new Promise<{ code: number; stdout: string; stderr: string; timedOut: boolean }>((resolve) => {
-    execFile(cmd[0]!, cmd.slice(1), { timeout: timeoutMs }, (error, stdout, stderr) => {
+    execFile(cmd[0]!, cmd.slice(1), { maxBuffer: 256 * 1024 * 1024, timeout: timeoutMs }, (error, stdout, stderr) => {
       resolve({ code: error ? ((error as any).code ?? 1) : 0, stdout, stderr, timedOut: Boolean(error && (error as any).killed) })
     })
   })
@@ -87,7 +87,14 @@ export function monthWindows(days = 30): [string, string, string, string] {
 }
 
 export function money(value: number): string {
-  return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  return `${value < 0 ? "-" : ""}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}
+
+/** A look-back window in whole days, 1..365: a model can pass 0, -5, 2.5 or 9999 and each would give a wrong or empty report. */
+export function lookbackDays(value: number | undefined, fallback = 30): { days: number } | { error: string } {
+  const days = value ?? fallback
+  if (!Number.isInteger(days) || days < 1 || days > 365) return { error: `days must be a whole number from 1 to 365, got ${days}` }
+  return { days }
 }
 
 export function formatDelta(current: number, previous: number): string {

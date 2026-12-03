@@ -63,7 +63,7 @@ function parseKubectlTarget(command: string): Target | null {
 
 function kubectlJson(args: string[]): Promise<any | null> {
   return new Promise((resolve) => {
-    execFile("kubectl", [...args, "-o", "json"], { timeout: 15_000 }, (error, stdout) => {
+    execFile("kubectl", [...args, "-o", "json"], { maxBuffer: 256 * 1024 * 1024, timeout: 15_000 }, (error, stdout) => {
       if (error || !stdout.trim()) {
         resolve(null)
         return

@@ -178,7 +178,7 @@ describe("what the agent reads", () => {
     slo: { ...definition(), service: "checkout" },
     sli: 0.9995,
     budgetConsumed: 0.5,
-    burnRates: { "1h": 0.5 },
+    burnRates: { "5m": 0.5, "30m": 0.5, "1h": 0.5, "2h": 0.5, "6h": 0.5, "1d": 0.5, "3d": 0.5 },
     alerts: [],
     problems: [],
     ...over,
@@ -194,5 +194,12 @@ describe("what the agent reads", () => {
     expect(rendered).toContain("99.950%")
     expect(rendered).toContain("50.0% remaining")
     expect(rendered).toContain("no burn-rate alert would be firing")
+  })
+})
+
+describe("an SLO that cannot be trusted is not read as all clear", () => {
+  const partial: slo.SLOStatus = { slo: { name: "api", objective: 99.9, window: "30d", good: "g", total: "t", service: "api" }, sli: 0.9995, budgetConsumed: 0.5, burnRates: { "1h": 0.5 }, alerts: [], problems: [] }
+  test("missing windows are said to be missing, not read as no alert", () => {
+    expect(slo.describe(partial)).toContain("cannot say whether an alert would fire")
   })
 })

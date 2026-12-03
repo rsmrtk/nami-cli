@@ -23,7 +23,7 @@ const PLANS = {
 
 const run = (cmd: string[]) =>
   new Promise<string>((resolve) =>
-    execFile(cmd[0]!, cmd.slice(1), { timeout: 120_000 }, (error, stdout, stderr) =>
+    execFile(cmd[0]!, cmd.slice(1), { maxBuffer: 256 * 1024 * 1024, timeout: 120_000 }, (error, stdout, stderr) =>
       resolve(error ? `FAILED (${cmd.join(" ")}): ${(stderr || error.message).trim().split("\n")[0]}` : `ok: ${cmd.join(" ")}${stdout.trim() ? `\n${stdout.trim()}` : ""}`),
     ),
   )
