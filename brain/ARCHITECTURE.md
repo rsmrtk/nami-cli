@@ -87,3 +87,19 @@ a broken workload mistaken for an oversized one, a prompt injection inside tool 
 
 
 Agents added later: `MLOps`, `Cloud God` (last in the list). Request path through all layers, and the review of the outside critique: [REQUEST-PATH.md](REQUEST-PATH.md).
+
+## 5. A specialist is an entity, not a list of rules
+
+| Part | Where | What it is |
+|---|---|---|
+| **Identity and method** | `agent/<Name>.md` | Who it is, how it works (fixed order), what it must say it could not measure. Short: it is paid for on every request. |
+| **Playbooks (skills)** | `skills/<name>/SKILL.md` | One recurring job each: when to use it, the method, what never to do. Loaded on demand, before acting. A skill is a method, never evidence. |
+| **Reference knowledge** | `knowledge/<domain>/*.md`, searched by the `knowledge` tool | Failure patterns, cost patterns, serving essentials, delivery, provider and tool comparisons, how to read benchmarks. Searched, not preloaded: tokens are only spent on what a question needs. General knowledge, never a measurement. |
+| **Tools and guards** | `tool/`, `plugin/` | Facts and refusals. Anything that must be true lives here. |
+| **Memory** | `brain` + incident store | Past incidents and confirmed lessons; only a person confirms. |
+
+Agents: **Chat** (everyday; hands specialist work to the specialists with `task`), **SRE**, **FinOps**, **MLOps**, **DevOps** (each with its own playbooks and its own knowledge domain), and **Cloud God** (all playbooks, all domains, plus cross-discipline reasoning).
+
+**Mode: One man army** is a second shift, not a loop. Code polls Alertmanager (`shift.yaml`) and spends no model tokens while it is quiet. A NEW alert that passes the filters (severity, cooldown, hourly cap, storm rule) gets its own fresh session with the specialist its labels route to, a time limit, and a fixed answer format (`VERDICT / CAUSE / CONFIDENCE / IMPACT / NEXT`). Code, not the model, posts the finding to Slack or Telegram (secrets removed) and writes the shift log; coming back, the log is summarised worst first. If the verdict is missing it goes to a human, never read as good news. If Alertmanager cannot be read, the shift says it is blind. Everything it does is read-only by code (`plugin/auto-guard.ts`): no file changes, no sub-agents, no web, shell reads only, no secrets.
+
+Adding knowledge: drop a markdown file under `knowledge/<domain>/`; headings are the search units. Adding a playbook: `skills/<name>/SKILL.md` with frontmatter, then name it in the agent's `permission.skill` (twelve at most per specialist).
