@@ -15,6 +15,7 @@ import { isConsoleManagedProvider } from "../util/provider-origin"
 import { useConnected } from "./use-connected"
 import { useBindings } from "../keymap"
 import { useClipboard } from "../context/clipboard"
+import { EscButton } from "../ui/esc-button"
 
 const PROVIDER_PRIORITY: Record<string, number> = {
   nami: 0,
@@ -289,9 +290,7 @@ function AutoMethod(props: AutoMethodProps) {
         <text attributes={TextAttributes.BOLD} fg={theme.text}>
           {props.title}
         </text>
-        <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
-          esc
-        </text>
+        <EscButton />
       </box>
       <box gap={1}>
         <Link href={props.authorization.url} fg={theme.primary} />

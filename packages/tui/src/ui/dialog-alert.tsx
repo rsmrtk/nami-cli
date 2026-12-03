@@ -2,6 +2,7 @@ import { TextAttributes } from "@opentui/core"
 import { useTheme } from "../context/theme"
 import { useDialog, type DialogContext } from "./dialog"
 import { useBindings } from "../keymap"
+import { EscButton } from "./esc-button"
 
 export type DialogAlertProps = {
   title: string
@@ -32,9 +33,7 @@ export function DialogAlert(props: DialogAlertProps) {
         <text attributes={TextAttributes.BOLD} fg={theme.text}>
           {props.title}
         </text>
-        <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
-          esc
-        </text>
+        <EscButton />
       </box>
       <box paddingBottom={1}>
         <text fg={theme.textMuted}>{props.message}</text>

@@ -5,6 +5,7 @@ import { createStore } from "solid-js/store"
 import { onMount, Show } from "solid-js"
 import { useTuiConfig } from "../config"
 import { useBindings } from "../keymap"
+import { EscButton } from "./esc-button"
 
 export type DialogExportOptionsProps = {
   defaultFilename: string
@@ -89,9 +90,7 @@ export function DialogExportOptions(props: DialogExportOptionsProps) {
         <text attributes={TextAttributes.BOLD} fg={theme.text}>
           Export Options
         </text>
-        <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
-          esc
-        </text>
+        <EscButton />
       </box>
       <box gap={1}>
         <box>

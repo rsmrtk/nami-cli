@@ -19,6 +19,7 @@ import { Locale } from "../util/locale"
 import { getScrollAcceleration } from "../util/scroll"
 import { useTuiConfig } from "../config"
 import { formatKeyBindings, useBindings, useKeymapSelector } from "../keymap"
+import { EscButton } from "./esc-button"
 
 export interface DialogSelectProps<T> {
   title: string
@@ -563,9 +564,7 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
               {props.title}
             </text>
           )}
-          <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
-            esc
-          </text>
+          <EscButton />
         </box>
         <Show when={props.renderFilter !== false}>
           <box paddingTop={1}>

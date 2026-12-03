@@ -6,6 +6,7 @@ import { useDialog, type DialogContext } from "../ui/dialog"
 import { Link } from "../ui/link"
 import { BgPulse } from "./bg-pulse"
 import { useBindings } from "../keymap"
+import { EscButton } from "../ui/esc-button"
 
 const GO_URL = "https://nami.ai/go"
 const PAD_X = 3
@@ -88,9 +89,7 @@ export function DialogRetryAction(props: DialogRetryActionProps) {
           <text attributes={TextAttributes.BOLD} fg={theme.text} bg={textBg()}>
             {props.title}
           </text>
-          <text fg={theme.textMuted} bg={textBg()} onMouseUp={() => dialog.clear()}>
-            esc
-          </text>
+          <EscButton />
         </box>
         <box gap={0}>
           <text fg={theme.textMuted} bg={textBg()}>

@@ -1,5 +1,6 @@
 import { TextAttributes } from "@opentui/core"
 import { useTheme } from "../context/theme"
+import { EscButton } from "./esc-button"
 import { useDialog } from "./dialog"
 import { useBindings, useCommandShortcut } from "../keymap"
 
@@ -21,9 +22,7 @@ export function DialogHelp() {
         <text attributes={TextAttributes.BOLD} fg={theme.text}>
           Help
         </text>
-        <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
-          esc/enter
-        </text>
+        <EscButton label="esc/enter" />
       </box>
       <box paddingBottom={1}>
         <text fg={theme.textMuted}>
