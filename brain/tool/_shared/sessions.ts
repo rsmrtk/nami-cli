@@ -13,6 +13,23 @@ export function ensure(db: Database) {
   )`)
 }
 
+// What each guard actually caught, for the sidebar's Guards list. `detail` never holds a secret: a redaction stores the kinds
+// and counts, a block stores the command with its secrets already removed.
+export type GuardEvent = { id: number; session_id: string; ts: string; kind: "redacted" | "denied"; tool: string; label: string; detail: string }
+
+function ensureGuard(db: Database) {
+  db.exec(`CREATE TABLE IF NOT EXISTS guard_event (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, ts TEXT NOT NULL, kind TEXT NOT NULL,
+    tool TEXT NOT NULL DEFAULT '', label TEXT NOT NULL DEFAULT '', detail TEXT NOT NULL DEFAULT ''
+  )`)
+  db.exec("CREATE INDEX IF NOT EXISTS guard_event_session ON guard_event(session_id, id)")
+}
+
+export function logGuard(db: Database, session_id: string, event: Pick<GuardEvent, "kind" | "tool" | "label" | "detail">) {
+  ensureGuard(db)
+  db.query("INSERT INTO guard_event(session_id,ts,kind,tool,label,detail) VALUES (?,?,?,?,?,?)").run(session_id, new Date().toISOString(), event.kind, event.tool, event.label, event.detail.slice(0, 700))
+}
+
 const now = () => new Date().toISOString()
 
 export function start(db: Database, id: string, title = "", directory = ""): number {

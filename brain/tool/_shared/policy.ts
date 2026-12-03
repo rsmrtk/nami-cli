@@ -30,6 +30,17 @@ export function parsePolicy(text: string): Rule[] {
   })
 }
 
+// The shell reads `kubectl del""ete`, `kubectl 'delete'`, `kubectl\ndelete` and `kube\ctl` as plain `kubectl delete`; a regular
+// expression over the raw text does not. Rules are therefore tried on the raw command AND on this spelled-out form.
+export function normalizeCommand(command: string): string {
+  return command
+    .replace(/\\\r?\n/g, " ")
+    .replace(/\\(?=[A-Za-z])/g, "")
+    .replace(/["']/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
 const NAMESPACE = /(?:^|\s)(?:-n|--namespace)(?:\s*=\s*|\s+|(?=\S))\s*(?<v>'[^']*'|"[^"]*"|[^\s;|&]+)/g
 
 // Every namespace the command names. `-A` is "every namespace", so a rule
@@ -40,12 +51,18 @@ export function namespacesIn(command: string): string[] {
   return found
 }
 
+// A rule scoped to a namespace also catches a command that names none (see `unnamed` below).
 // First matching deny wins; an explicit allow earlier in the list overrides a later deny.
 export function evaluate(rules: Rule[], command: string): Verdict {
-  const named = namespacesIn(command)
+  const spelled = normalizeCommand(command)
+  const named = [...new Set([...namespacesIn(command), ...namespacesIn(spelled)])]
   for (const rule of rules) {
-    if (!rule.command.test(command)) continue
-    if (rule.namespaces.length && !named.some((n) => n === "*" || rule.namespaces.includes(n))) continue
+    if (!rule.command.test(command) && !rule.command.test(spelled)) continue
+    // A command with no -n goes to the namespace the kubeconfig context defaults to, which the rule cannot see. For a DENY rule that
+    // is a match (blocking too much is the safe mistake); an ALLOW rule never matches on a namespace it could not read.
+    const unnamed = named.length === 0 && rule.namespaces.length > 0
+    if (unnamed && rule.effect === "allow") continue
+    if (rule.namespaces.length && !unnamed && !named.some((n) => n === "*" || rule.namespaces.includes(n))) continue
     return rule.effect === "deny" ? { effect: "deny", rule: rule.name, reason: rule.reason } : { effect: "allow", rule: rule.name }
   }
   return { effect: "allow" }

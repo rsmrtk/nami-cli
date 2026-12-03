@@ -1,11 +1,9 @@
 import type { Plugin } from "@nami/plugin"
 import { existsSync } from "node:fs"
-import { readFileSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
-import { readdirSync, realpathSync } from "node:fs"
-import { fileURLToPath } from "node:url"
-import { bump } from "../tool/_shared/sessions"
+import { bump, logGuard } from "../tool/_shared/sessions"
+import { redact } from "../tool/_shared/store/embed"
 import { openStore } from "../tool/_shared/store/incidents"
 import { audit } from "../tool/_shared/audit"
 import { evaluate, parsePolicy, PolicyError, type Rule } from "../tool/_shared/policy"
@@ -40,7 +38,12 @@ export const PolicyGuard: Plugin = async (ctx) => {
       }
       const verdict = evaluate(rules, command)
       await audit({ tool: "bash", command, verdict: verdict.effect, rule: verdict.rule, reason: verdict.reason }, root)
-      if (verdict.effect === "deny") try { bump(openStore().db, input.sessionID, "denied", verdict.rule ?? "") } catch {}
+      if (verdict.effect === "deny")
+        try {
+          const db = openStore().db
+          bump(db, input.sessionID, "denied", verdict.rule ?? "")
+          logGuard(db, input.sessionID, { kind: "denied", tool: "bash", label: verdict.rule ?? "policy", detail: `${redact(command)}${verdict.reason ? ` — ${verdict.reason}` : ""}` })
+        } catch {}
       if (verdict.effect === "deny") throw new Error(`Blocked by policy "${verdict.rule}": ${verdict.reason}. Do not try another way round it; tell the user what was blocked and why.`)
     },
   }

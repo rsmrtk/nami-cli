@@ -20,6 +20,14 @@ test("sessions are numbered and counted without anyone asking, and the TUI reads
   const rows = sessions()
   expect(rows.map((r) => sessionId(r.num))).toEqual(["S-0002", "S-0001"])
   expect(rows[0]).toMatchObject({ id: "ses_b", title: "second renamed", steps: 1, redacted: 1 })
+  // the Guards list shows WHAT was caught: the kind of secret, never the secret
+  const { guardEvents } = await import("../../packages/tui/src/util/brain-db")
+  const caught = guardEvents("ses_b")
+  expect(caught).toHaveLength(1)
+  expect(caught[0]).toMatchObject({ kind: "redacted", tool: "bash", label: "password / token value" })
+  expect(caught[0]!.detail).toMatch(/^password \/ token value ×1 ‹\d+ chars›$/)
+  expect(JSON.stringify(caught)).not.toContain("abcdef123456")
+  expect(guardEvents("ses_a")).toEqual([])
 })
 
 test("sessions from before the log are numbered once, oldest first, and the one already logged keeps its data", async () => {

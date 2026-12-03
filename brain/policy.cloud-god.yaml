@@ -1,3 +1,5 @@
+# Patterns tolerate flags between the tool and the verb (`kubectl -n x delete ns y`, `terraform -chdir=d destroy`, `aws --profile p iam ...`)
+# and stop at a pipe or `;`, so one command cannot hide behind another. They err on the side of blocking.
 # Guardrails for Cloud God. Copy to <project>/.naki/policy.yaml (or merge into it). A matching deny stops the command in
 # code, before the model can argue; a broken file blocks commands (fail closed). Tighten these for your estate.
 rules:
@@ -5,22 +7,22 @@ rules:
     effect: deny
     reason: removing a namespace or a claim destroys data that has no undo; it goes through the change process
     match:
-      command: 'kubectl\s+delete\s+(namespace|ns|pvc|persistentvolumeclaim|pv)\b'
+      command: '\b(kubectl|oc)\b[^|;&]*\bdelete\b[^|;&]*\b(namespaces?|ns|pvc|persistentvolumeclaims?|pv|persistentvolumes?)\b'
   - name: no force
     effect: deny
     reason: --force and --grace-period=0 skip the safety the platform gives a workload
     match:
-      command: 'kubectl\s+(delete|drain|replace).*(--force|--grace-period[= ]0)'
+      command: '\b(kubectl|oc)\b[^|;&]*\b(delete|drain|replace)\b[^|;&]*(--force|--grace-period[= ]0)'
   - name: no destroy without a reviewed plan
     effect: deny
     reason: terraform destroy / apply -auto-approve skip the plan review
     match:
-      command: 'terraform\s+(destroy|apply\s+.*-auto-approve)'
+      command: '\b(terraform|tofu)\b[^|;&]*\b(destroy|apply\b[^|;&]*-auto-approve)'
   - name: no reading secret values
     effect: deny
     reason: secret values must never reach the model; use describe for key names
     match:
-      command: 'kubectl\s+get\s+secrets?\b.*(-o|--output)[= ]?(yaml|json|jsonpath|go-template)|aws\s+secretsmanager\s+get-secret-value|aws\s+ssm\s+get-parameter.*--with-decryption'
+      command: '\b(kubectl|oc)\b[^|;&]*\bget\b[^|;&]*\bsecrets?\b[^|;&]*(-o|--output)[= ]?(yaml|json|jsonpath|go-template)|\baws\b[^|;&]*\bsecretsmanager\s+get-secret-value|\baws\b[^|;&]*\bssm\s+get-parameters?(-by-path)?\b[^|;&]*--with-decryption'
   - name: no cloud deletes in production
     effect: deny
     reason: deleting cloud resources in production goes through the change process
@@ -30,4 +32,9 @@ rules:
     effect: deny
     reason: granting access or opening a network path is a security decision, not an agent action
     match:
-      command: 'aws\s+(iam\s+(attach|put|create)-.*(policy|role)|ec2\s+authorize-security-group-(ingress|egress))|kubectl\s+create\s+(clusterrolebinding|rolebinding)'
+      command: '\baws\b[^|;&]*\b(iam\s+(attach|put|create)-[a-z-]*(policy|role)|ec2\s+authorize-security-group-(ingress|egress))|\b(kubectl|oc)\b[^|;&]*\bcreate\b[^|;&]*\b(clusterrolebinding|rolebinding)\b'
+  - name: no hidden execution
+    effect: deny
+    reason: eval, piping into a shell, decoding and running, or a variable used as the command hides what runs from every other rule; run the command itself
+    match:
+      command: '\beval\b|\|\s*(sudo\s+)?(ba|z|da)?sh\b|\b(ba|z|da)?sh\s+-c\b|base64\s+(-d|-D|--decode)|(^|[;&|(]\s*)\$\{?[A-Za-z_][A-Za-z_0-9]*\}?\s+\S|\$\(\s*(echo|printf|cat)\b'
