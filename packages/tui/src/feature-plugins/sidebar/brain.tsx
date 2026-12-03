@@ -1,7 +1,7 @@
 import type { TuiPlugin, TuiPluginApi } from "@nami/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
-import { createMemo, createSignal, onCleanup, Show } from "solid-js"
-import { brainStats, incidentId, kubeContext, sessionByRef, sessionId } from "../../util/brain-db"
+import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
+import { brainStats, guardEvents, incidentId, kubeContext, sessionByRef, sessionId } from "../../util/brain-db"
 
 const id = "internal:sidebar-brain"
 
@@ -15,6 +15,8 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
   onCleanup(() => clearInterval(timer))
   const row = createMemo(() => (tick(), sessionByRef(props.session_id)))
   const mem = createMemo(() => (tick(), brainStats()))
+  const [guardsOpen, setGuardsOpen] = createSignal(false)
+  const caught = createMemo(() => (tick(), guardsOpen() ? guardEvents(props.session_id) : []))
   const ctx = createMemo(() => (tick(), kubeContext()))
   const budget = createMemo(() => {
     const name = row()?.agent || props.api.state.session.messages(props.session_id).findLast((m) => m.role === "user")?.agent
@@ -50,9 +52,12 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
       </Show>
       <Show when={(row()?.denied ?? 0) > 0 || (row()?.redacted ?? 0) > 0}>
         <box>
-          <text fg={theme().text}>
-            <b>Guards</b>
-          </text>
+          <box flexDirection="row" gap={1} onMouseDown={() => setGuardsOpen((x) => !x)}>
+            <text fg={theme().text}>{guardsOpen() ? "▼" : "▶"}</text>
+            <text fg={theme().text}>
+              <b>Guards</b>
+            </text>
+          </box>
           <Show when={(row()?.denied ?? 0) > 0}>
             <text fg={theme().warning}>
               {row()!.denied} blocked{row()!.last_denied ? ` (${row()!.last_denied})` : ""}
@@ -60,6 +65,23 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
           </Show>
           <Show when={(row()?.redacted ?? 0) > 0}>
             <text fg={theme().textMuted}>{row()!.redacted} output(s) had secrets removed</text>
+          </Show>
+          <Show when={guardsOpen()}>
+            <Show when={caught().length === 0}>
+              <text fg={theme().textMuted}>nothing recorded for this session yet</text>
+            </Show>
+            <For each={caught()}>
+              {(event) => (
+                <box>
+                  <text fg={event.kind === "denied" ? theme().warning : theme().text} wrapMode="word">
+                    {event.kind === "denied" ? "blocked" : "redacted"} · {event.tool} · {event.ts.slice(11, 19)}
+                  </text>
+                  <text fg={theme().textMuted} wrapMode="word">
+                    {event.kind === "denied" ? `${event.label}: ${event.detail}` : event.detail || event.label}
+                  </text>
+                </box>
+              )}
+            </For>
           </Show>
         </box>
       </Show>

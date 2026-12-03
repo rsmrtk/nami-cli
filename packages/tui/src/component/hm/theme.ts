@@ -1,4 +1,4 @@
-// hm inside nami: the colours are nami's own theme, not a second copy. KubeK9s binds nami's theme context once; every
+// hm inside nami: the colours are nami's own theme, not a second copy. KubeHm binds nami's theme context once; every
 // read below then goes through nami's reactive proxy, so /themes recolours these pages too.
 import { tint as namiTint, type Theme } from "../../theme"
 

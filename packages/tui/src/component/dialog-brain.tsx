@@ -3,7 +3,7 @@ import { DialogSelect } from "../ui/dialog-select"
 import { useDialog } from "../ui/dialog"
 import { useRoute } from "../context/route"
 import { incidentId, incidents, sessionId, sessions } from "../util/brain-db"
-import { KubeK9s } from "./kube-k9s"
+import { KubeHm } from "./kube-hm-page"
 
 // /brain: every numbered session and every incident in one searchable list. A session opens in nami; an incident opens
 // on its page in the memory menu; the last row is the full menu (to-do, lessons, search, confirm, post-mortem).
@@ -35,8 +35,8 @@ export function DialogBrain() {
           dialog.clear()
           return route.navigate({ type: "session", sessionID: v.slice(2) })
         }
-        if (v.startsWith("i:")) return dialog.replace(() => <KubeK9s start={`incident ${v.slice(2)}`} />)
-        dialog.replace(() => <KubeK9s start="brain" />)
+        if (v.startsWith("i:")) return dialog.replace(() => <KubeHm start={`incident ${v.slice(2)}`} />)
+        dialog.replace(() => <KubeHm start="brain" />)
       }}
     />
   )
