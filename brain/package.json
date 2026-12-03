@@ -8,6 +8,8 @@
     "eval": "bun evals/run.ts"
   },
   "dependencies": {
+    "dictionary-uk": "^4.0.0",
+    "nspell": "2.1.5",
     "yaml": "2.9.1"
   }
 }
