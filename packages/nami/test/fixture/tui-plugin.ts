@@ -139,7 +139,7 @@ export function createTuiPluginApi(opts: Opts = {}): HostPluginApi {
         : fallback
   const client = () => read()
   let depth = 0
-  let size: "medium" | "large" | "xlarge" | "full" = "medium"
+  let size: "small" | "medium" | "large" | "xlarge" | "full" = "medium"
   const has = opts.theme?.has ?? (() => false)
   let selected = opts.theme?.selected ?? "nami"
   const set =
