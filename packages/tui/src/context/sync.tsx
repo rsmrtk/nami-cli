@@ -31,6 +31,7 @@ import { useArgs } from "./args"
 import { batch, onMount } from "solid-js"
 import path from "path"
 import { useKV } from "./kv"
+import { onPatrol } from "../util/patrol"
 import { usePermission } from "./permission"
 
 const emptyConsoleState: ConsoleState = {
@@ -195,6 +196,13 @@ export const {
 
         case "permission.asked": {
           const request = event.properties
+          // A session on patrol answers by itself: nobody is there to click. Reads go through; a file edit is refused. Shell commands that
+          // change anything never reach execution (brain/plugin/auto-guard.ts), so "once" here cannot make a change. Separate from the
+          // approve-everything permission mode below, which this does not touch.
+          if (onPatrol(request.sessionID)) {
+            void sdk.client.permission.reply({ requestID: request.id, reply: request.permission === "edit" ? "reject" : "once", directory, workspace })
+            break
+          }
           if (permission.mode === "auto") {
             void sdk.client.permission.reply({
               requestID: request.id,

@@ -6,6 +6,7 @@ import path from "node:path"
 // Read side of nami's own books for the sidebar and /brain. The writer is brain/plugin/session-log.ts; the table is
 // created there (brain/tool/_shared/sessions.ts). Read-only here, and every call is safe: no database is not an error.
 export type SessionRow = { id: string; num: number; title: string; started_at: string; last_at: string; agent: string; steps: number; denied: number; redacted: number; last_denied: string }
+export type GuardEventRow = { id: number; ts: string; kind: "redacted" | "denied"; tool: string; label: string; detail: string }
 export type IncidentRow = { id: string; num: number; title: string; status: string; severity: string; confirmed: number }
 
 const file = () => process.env.HM_INCIDENTS_DB ?? path.join(process.env.HM_DATA_DIR ?? path.join(os.homedir(), ".local", "share", "hm"), "incidents.db")
@@ -29,6 +30,9 @@ export const incidentId = (n: number) => `INC-${String(n).padStart(4, "0")}`
 
 export const sessions = (limit = 30) => read((db) => db.query("SELECT * FROM session_log ORDER BY num DESC LIMIT ?").all(limit) as SessionRow[], [])
 export const sessionByRef = (id: string) => read((db) => (db.query("SELECT * FROM session_log WHERE id = ?").get(id) as SessionRow | null) ?? undefined, undefined)
+// What the guards caught in one session, newest first (table written by brain/tool/_shared/sessions.ts; none yet is fine).
+export const guardEvents = (session_id: string, limit = 50) =>
+  read((db) => db.query("SELECT id,ts,kind,tool,label,detail FROM guard_event WHERE session_id = ? ORDER BY id DESC LIMIT ?").all(session_id, limit) as GuardEventRow[], [])
 export const incidents = (limit = 30) => read((db) => db.query("SELECT id,num,title,status,severity,confirmed FROM incident ORDER BY num DESC LIMIT ?").all(limit) as IncidentRow[], [])
 
 export const brainStats = () =>

@@ -1,0 +1,25 @@
+# The second shift (Mode: One man army). Nothing here is a permission: what it may do is fixed in code (brain/plugin/auto-guard.ts: reads only,
+# no secrets, no file changes). This file only says what to watch, how much it may spend, and who handles what.
+#
+# While no alert is firing it costs NO model tokens: code polls Alertmanager. Slack and Jira alerts are fed by Alertmanager too, so reading
+# Alertmanager sees the same alerts. Where it reports is set by environment variables (they are secrets):
+#   NAMI_ALERTMANAGER_URL=http://localhost:9093      (or alertmanager_url below)   NAMI_ALERTMANAGER_TOKEN=...   (if it needs one)
+#   NAMI_SLACK_WEBHOOK=https://hooks.slack.com/...   NAMI_TELEGRAM_TOKEN=... NAMI_TELEGRAM_CHAT=...
+alertmanager_url: ""
+interval_seconds: 60
+min_severity: warning            # info alerts are not worth a model's time
+max_investigations_per_hour: 6   # a hard cap on spend, whatever happens
+cooldown_minutes: 120            # the same alert is not investigated again inside this time
+storm_threshold: 8               # this many NEW alerts at once = a storm: one summary, only the worst 3 investigated
+investigation_timeout_minutes: 10
+blind_after_failures: 5          # this many failed reads in a row and you are told the shift cannot see
+default_agent: SRE
+routes:                          # first match wins; matched against the alert name and its label values
+  - { match: "cost|billing|spend|budget", agent: finops }
+  - { match: "gpu|inference|model|triton|vllm|embedding|drift", agent: MLOps }
+  - { match: "pipeline|deploy|argocd|flux|helm|terraform|rollout|release", agent: DevOps }
+rules: |
+  You are on SHIFT, the second pair of hands. Nobody is watching and nobody will answer. You change nothing: a shell command that is not a
+  read is refused by code, and so is every file change. Never read or print secrets. Every claim names the command or metric that showed it;
+  a theory without a measurement is a guess and is labelled one. If the cause needs a change, do NOT attempt it: write the exact command and
+  what it touches under NEXT. Stop as soon as you can answer. If you are not sure, say `unclear`, never `explained`.

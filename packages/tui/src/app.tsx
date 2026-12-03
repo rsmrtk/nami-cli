@@ -39,6 +39,7 @@ import { DataProvider } from "./context/data"
 import { LocationProvider } from "./context/location"
 import { LocalProvider, useLocal } from "./context/local"
 import { PermissionProvider } from "./context/permission"
+import { AutopilotProvider } from "./context/autopilot"
 import { DialogModel } from "./component/dialog-model"
 import { useConnected } from "./component/use-connected"
 import { DialogMcp } from "./component/dialog-mcp"
@@ -49,8 +50,8 @@ import { DialogHelp } from "./ui/dialog-help"
 import { DialogAgent } from "./component/dialog-agent"
 import { DialogBrain } from "./component/dialog-brain"
 import { DialogSessionList } from "./component/dialog-session-list"
-import { KubeK9s } from "./component/kube-k9s"
-import { CloudK9s } from "./component/cloud-k9s"
+import { KubeHm } from "./component/kube-hm-page"
+import { CloudHm } from "./component/cloud-hm-page"
 import { DialogCloudKinds } from "./component/dialog-cloud-kinds"
 import { DialogIntegrations } from "./component/dialog-integrations"
 import { kubeNavGo, kubeNavReset } from "./component/kube-nav"
@@ -314,6 +315,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                                                 <DataProvider>
                                                   <ThemeProvider mode={mode}>
                                                     <LocalProvider>
+                                                      <AutopilotProvider>
                                                       <PromptStashProvider>
                                                         <DialogProvider>
                                                           <FrecencyProvider>
@@ -332,6 +334,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
                                                           </FrecencyProvider>
                                                         </DialogProvider>
                                                       </PromptStashProvider>
+                                                      </AutopilotProvider>
                                                     </LocalProvider>
                                                   </ThemeProvider>
                                                 </DataProvider>
@@ -606,7 +609,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         category: "Infrastructure",
         slashName: "clusters",
         run: () => {
-          dialog.replace(() => <KubeK9s />)
+          dialog.replace(() => <KubeHm />)
         },
       },
       {
@@ -624,7 +627,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         category: "Infrastructure",
         slashName: "cloud",
         run: () => {
-          dialog.replace(() => <CloudK9s />)
+          dialog.replace(() => <CloudHm />)
         },
       },
       {

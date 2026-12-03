@@ -18,11 +18,20 @@ fi
 mkdir -p "$cfg" "$bin"
 if [ -d "$cfg/tool" ] && [ ! -L "$cfg/tool" ]; then mv "$cfg/tool" "$cfg/tool.pre-brain"; fi
 for d in tool agent plugin; do ln -sfn "$here/$d" "$cfg/$d"; done
+ln -sfn "$here/shift.yaml" "$cfg/shift.yaml"
+# our own playbooks live next to the third-party ones in the skills folder, one link each (nothing there is overwritten)
+mkdir -p "$cfg/skills"
+for d in "$here"/skills/*/; do ln -sfn "${d%/}" "$cfg/skills/$(basename "$d")"; done
 
 # launcher: runs nami from this checkout, in the directory you call it from
 cat > "$bin/nami" <<LAUNCH
 #!/bin/sh
 here=\$PWD
+# NAMI_PERIMETER=1: nothing leaves the machine except calls to your model: no update check, no model-catalog download, no sharing,
+# no language-server downloads, no per-project config from a repository you just cloned.
+if [ -n "\$NAMI_PERIMETER" ]; then
+  export NAMI_DISABLE_AUTOUPDATE=1 NAMI_DISABLE_MODELS_FETCH=1 NAMI_DISABLE_SHARE=1 NAMI_DISABLE_LSP_DOWNLOAD=1 NAMI_DISABLE_PROJECT_CONFIG=1 NAMI_DISABLE_EXTERNAL_SKILLS=1
+fi
 cd "$root/packages/nami" || exit 1
 if [ \$# -eq 0 ]; then exec bun run src/index.ts "\$here"; fi
 if [ "\$1" = run ]; then shift; exec bun run src/index.ts run --dir "\$here" "\$@"; fi

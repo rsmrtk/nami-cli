@@ -14,6 +14,8 @@ import { registerNamiSpinner } from "../register-spinner"
 import path from "path"
 import { fileURLToPath } from "url"
 import { useLocal } from "../../context/local"
+import { useAutopilot } from "../../context/autopilot"
+import { DialogMode } from "../dialog-mode"
 import { Flag } from "@nami/core/flag/flag"
 import { tint, useTheme } from "../../context/theme"
 import { EmptyBorder, SplitBorder } from "../../ui/border"
@@ -147,6 +149,8 @@ export function Prompt(props: PromptProps) {
 
   const leader = useLeaderActive()
   const local = useLocal()
+  const autopilot = useAutopilot()
+  const [modeHot, setModeHot] = createSignal(false)
   const args = useArgs()
   const paths = useTuiPaths()
   const location = useLocation()
@@ -1450,6 +1454,22 @@ export function Prompt(props: PromptProps) {
                       </text>
                       <Show when={store.mode === "normal" && local.permission.mode === "auto"}>
                         <text fg={fadeColor(theme.textMuted, agentMetaAlpha())}>auto</text>
+                      </Show>
+                      <Show when={store.mode === "normal"}>
+                        {/* Mode: a button. It lights up under the pointer and opens a list of the modes (not the permission mode above). */}
+                        <box
+                          flexDirection="row"
+                          backgroundColor={modeHot() ? theme.backgroundElement : undefined}
+                          paddingLeft={1}
+                          paddingRight={1}
+                          onMouseOver={() => setModeHot(true)}
+                          onMouseOut={() => setModeHot(false)}
+                          onMouseUp={() => dialog.replace(() => <DialogMode sessionID={props.sessionID} />)}
+                        >
+                          <text fg={fadeColor(modeHot() ? theme.text : autopilot.mode === "auto" ? theme.warning : theme.textMuted, agentMetaAlpha())}>
+                            <span style={{ bold: modeHot() }}>{autopilot.label()} ▾</span>
+                          </text>
+                        </box>
                       </Show>
                       <Show when={store.mode === "normal"}>
                         <box flexDirection="row" gap={1}>
