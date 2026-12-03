@@ -15,7 +15,7 @@ export function ensure(db: Database) {
 
 // What each guard actually caught, for the sidebar's Guards list. `detail` never holds a secret: a redaction stores the kinds
 // and counts, a block stores the command with its secrets already removed.
-export type GuardEvent = { id: number; session_id: string; ts: string; kind: "redacted" | "denied"; tool: string; label: string; detail: string }
+export type GuardEvent = { id: number; session_id: string; ts: string; kind: "redacted" | "denied" | "repair"; tool: string; label: string; detail: string }
 
 function ensureGuard(db: Database) {
   db.exec(`CREATE TABLE IF NOT EXISTS guard_event (

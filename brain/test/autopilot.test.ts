@@ -44,3 +44,32 @@ test("the guard stops a patrol session and leaves every other session alone", as
 })
 
 afterAll(() => writeAuto({ sessions: {} }))
+
+test("the after-task repair: only what the task changed, in the namespaces it worked in, and every part of a chain must pass", async () => {
+  const { repairVerdict } = await import("../tool/_shared/autopilot")
+  const ns = ["demo"]
+  const allow = (c: string) => expect(repairVerdict(c, ns).ok, c).toBe(true)
+  const deny = (c: string) => expect(repairVerdict(c, ns).ok, c).toBe(false)
+  for (const c of ["kubectl apply -f demo/workloads.yaml -n demo", "kubectl -n demo rollout restart deployment/api", "kubectl rollout undo deploy/api -n demo", "kubectl delete pod crash-loop -n demo", "kubectl scale deploy api --replicas=2 -n demo", "kubectl get pods -n demo && kubectl delete pod a -n demo"]) allow(c)
+  for (const c of ["kubectl delete ns demo", "kubectl delete pod x -n prod", "kubectl apply -f x.yaml", "kubectl delete pods --all -n demo", "kubectl delete deploy api -n demo", "kubectl scale deploy api --replicas=0 -n demo", "kubectl get secret x -n demo", "kubectl apply -f http://x/y.yaml -n demo", "kubectl apply -f ../x.yaml -n demo", "kubectl delete pod x -n demo --force", "kubectl delete pod x -l app=a -n demo", "kubectl patch pod x -n demo -p {}", "kubectl drain n1", "rm -rf /", "kubectl delete pod a -n demo; kubectl delete pod b -n prod", "kubectl delete pod a -n demo && kubectl delete deploy b -n demo", "kubectl delete pod a -n demo -n prod"]) deny(c)
+  expect(repairVerdict("kubectl delete pod a -n demo", []).ok).toBe(false) // no namespaces given: nothing is allowed
+})
+
+test("a session in its repair window may repair, one outside it may not, and the repair is counted and logged", async () => {
+  const { writeAuto } = await import("../tool/_shared/autopilot")
+  const guard = await AutoGuard({} as never)
+  const run = (c: string, id = "task") => guard["tool.execute.before"]!({ tool: "bash", sessionID: id, callID: "c" } as never, { args: { command: c } } as never)
+  const soon = new Date(Date.now() + 600_000).toISOString()
+  writeAuto({ sessions: { task: { since: soon, repair: { until: soon, namespaces: ["demo"] } }, late: { since: soon, repair: { until: new Date(Date.now() - 1000).toISOString(), namespaces: ["demo"] } } } })
+  await run("kubectl delete pod a -n demo")
+  await expect(run("kubectl delete pod a -n prod")).rejects.toThrow("Refused on patrol")
+  await expect(run("kubectl delete pod a -n demo", "late")).rejects.toThrow("Refused on patrol") // the window is over
+  for (let i = 0; i < 4; i++) await run("kubectl delete pod b -n demo")
+  await expect(run("kubectl delete pod c -n demo")).rejects.toThrow("five repairs") // the sixth
+  writeAuto({ sessions: {} })
+})
+
+test("the rtk output wrapper is judged as the command it wraps: reads stay reads, changes stay changes", () => {
+  for (const c of ["rtk kubectl get pods -n demo --no-headers", "rtk proxy kubectl get events -A", "rtk git log --oneline -8", "rtk ls -la /tmp", "mdfind -name workloads.yaml | head -5", "rtk git diff demo/workloads.yaml"]) expect(readOnlyVerdict(c), c).toEqual({ ok: true })
+  for (const c of ["rtk kubectl delete pod x -n demo", "rtk proxy kubectl apply -f x.yaml", "rtk rm -rf /tmp/x", "rtk git push"]) expect(readOnlyVerdict(c).ok, c).toBe(false)
+})

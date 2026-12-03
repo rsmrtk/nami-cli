@@ -8,7 +8,8 @@ import path from "node:path"
 export const stateDir = () => process.env.NAMI_STATE_DIR ?? path.join(process.env.XDG_STATE_HOME ?? path.join(homedir(), ".local", "state"), "nami")
 
 // ---- which sessions are on patrol (written by the TUI, read by the guard) -----------------------------------------------------------
-export type AutoState = { sessions: Record<string, { since: string; phase?: string }> }
+export type Repair = { until: string; namespaces: string[] }
+export type AutoState = { sessions: Record<string, { since: string; phase?: string; repair?: Repair }> }
 const autoFile = () => path.join(stateDir(), "auto.json")
 
 export function readAuto(): AutoState {
@@ -19,6 +20,10 @@ export function readAuto(): AutoState {
   }
 }
 export const isAuto = (sessionID: string) => sessionID in (readAuto().sessions ?? {})
+export const repairOf = (sessionID: string): Repair | undefined => {
+  const repair = readAuto().sessions?.[sessionID]?.repair
+  return repair && Date.parse(repair.until) > Date.now() ? repair : undefined
+}
 
 export function writeAuto(state: AutoState) {
   mkdirSync(stateDir(), { recursive: true, mode: 0o700 })
@@ -45,7 +50,7 @@ export const DENIED_TOOLS: Record<string, string> = {
 export type Verdict = { ok: true } | { ok: false; reason: string }
 const no = (reason: string): Verdict => ({ ok: false, reason })
 
-const PLAIN = new Set(["ls", "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "wc", "sort", "uniq", "cut", "tr", "jq", "yq", "column", "date", "echo", "printf", "pwd", "whoami", "hostname", "uname", "df", "du", "ps", "uptime", "free", "stat", "file", "which", "basename", "dirname", "diff", "dig", "nslookup", "host", "nproc", "id", "true", "false", "test", "["])
+const PLAIN = new Set(["ls", "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "wc", "sort", "uniq", "cut", "tr", "jq", "yq", "column", "date", "echo", "printf", "pwd", "whoami", "hostname", "uname", "df", "du", "ps", "uptime", "free", "stat", "file", "which", "basename", "dirname", "diff", "dig", "nslookup", "host", "nproc", "id", "mdfind", "true", "false", "test", "["])
 const KUBECTL = new Set(["get", "describe", "logs", "top", "explain", "api-resources", "api-versions", "version", "cluster-info", "events", "diff"])
 const KUBECTL_VALUE_FLAGS = new Set(["-n", "--namespace", "--context", "--cluster", "--kubeconfig", "-l", "--selector", "-o", "--output", "-c", "--container", "--user", "--since", "--tail"])
 const TERRAFORM = new Set(["plan", "show", "validate", "output", "providers", "version", "graph"])
@@ -55,6 +60,9 @@ const GH = new Set(["run", "pr", "issue", "repo"])
 const GH_SUB = new Set(["list", "view", "checks", "status"])
 const CREDENTIAL_PATH = /(\/proc\/[^ ]*\/(environ|cmdline)|\/etc\/(shadow|sudoers)|\.config\/nami\/(shift|nami)|\.local\/state\/nami|\.aws\/credentials|\.ssh\/|id_(rsa|ed25519|ecdsa)|\.kube\/config|\.netrc|\.pgpass|\.docker\/config|\.config\/(gcloud|nami)\/|kubeconfig|\.env\b|secrets?\.ya?ml)/i
 const WRITES = /\b(create|delete|update|put|set|add|remove|apply|reset|start|stop|restart|reboot|terminate|deallocate|modify|attach|detach|associate|disassociate|authorize|revoke|invoke|run-instances|import|export|copy|move|replace|patch|rollback|scale|drain|cordon|taint|annotate|label|enable|disable|register|deregister|tag|untag|cancel|purge|empty|upload|sync|publish|deploy|execute|restore|failover|promote)\b/i
+
+// `rtk` only shortens a command's output: it is judged as the command it wraps, so `rtk kubectl delete` is as refused as `kubectl delete`
+export const unwrapRtk = (tokens: string[]): string[] => (tokens[0] === "rtk" ? (tokens[1] === "proxy" ? tokens.slice(2) : tokens.slice(1)) : tokens)
 
 const words = (segment: string) => segment.match(/"[^"]*"|'[^']*'|\S+/g)?.map((w) => w.replace(/^["']|["']$/g, "")) ?? []
 
@@ -72,6 +80,7 @@ function verb(tokens: string[], valueFlags: Set<string>): { verb: string; rest: 
 function segmentVerdict(segment: string): Verdict {
   let tokens = words(segment)
   while (tokens[0] && /^[A-Za-z_][A-Za-z_0-9]*=/.test(tokens[0])) tokens = tokens.slice(1) // VAR=value cmd
+  tokens = unwrapRtk(tokens)
   const [cmd, ...args] = tokens
   if (!cmd) return { ok: true }
   const joined = args.join(" ")
@@ -168,3 +177,53 @@ export function splitOutsideQuotes(text: string): string[] {
   parts.push(current)
   return parts
 }
+
+
+// ---- the one thing a shift may change: what it changed itself, shortly after, in the namespaces it worked in -----------------------------
+// This is NOT general autonomy. It exists so that a task the engineer gave (and the engineer's change) does not break the cluster the minute
+// they step away. A command passes only if EVERY part of it is a read, or a repair of this exact kind: kubectl, with an explicit -n inside the
+// namespaces the task worked in, one of apply / rollout restart|undo / delete of a pod or job / scale to at least 1, and none of: all
+// namespaces, --all, --force, --grace-period, a selector, a file outside the project, a secret. Anything else is refused and becomes a to-do.
+const REPAIR_KINDS_DELETE = new Set(["pod", "pods", "po", "job", "jobs"])
+const ROLLOUT_KINDS = /^(deploy|deployment|deployments|statefulset|statefulsets|sts|daemonset|daemonsets|ds)(\/|$)/i
+
+/** EVERY part of a chain must pass on its own: one allowed repair never lets the next part through. */
+export function repairVerdict(command: string, namespaces: string[]): Verdict {
+  for (const raw of splitOutsideQuotes(command.trim())) {
+    const part = raw.trim()
+    if (!part || readOnlyVerdict(part).ok) continue
+    const one = repairPart(part, namespaces)
+    if (!one.ok) return one
+  }
+  return { ok: true }
+}
+
+function repairPart(part: string, namespaces: string[]): Verdict {
+  {
+    const tokens = unwrapRtk(words(part))
+    if (tokens[0] !== "kubectl") return no("a repair is a kubectl command, and this is not one")
+    const args = tokens.slice(1)
+    const joined = args.join(" ")
+    if (/(^| )(-A|--all-namespaces|--all|--force|--grace-period[= ]\S*|-l|--selector[= ]?\S*|--field-selector[= ]?\S*|--cascade[= ]\S*|--overwrite|--server-side|--prune)(\s|=|$)/.test(joined)) return no("a repair names what it touches: no --all, selectors, -A, --force or --prune")
+    if (/(^| )(secrets?|ns|namespaces?|nodes?|pvc|pv|persistentvolumes?|persistentvolumeclaims?|clusterroles?|clusterrolebindings?|crd|customresourcedefinitions?|serviceaccounts?|roles?|rolebindings?)(\/|\s|$)/i.test(joined)) return no("a repair does not touch secrets, namespaces, nodes, volumes or access rules")
+    const ns = [...joined.matchAll(/(?:^|\s)(?:-n|--namespace)(?:=|\s+)(\S+)/g)].map((m) => m[1]!)
+    if (ns.length !== 1 || !namespaces.includes(ns[0]!)) return no(`a repair needs exactly one -n, one of: ${namespaces.join(", ") || "none"}`)
+    const verb = verbOf(args)
+    if (!verb) return no("kubectl without a verb")
+    const rest = verb.rest.filter((r) => !r.startsWith("-"))
+    if (verb.verb === "apply") {
+      const file = joined.match(/(?:^|\s)(?:-f|--filename)(?:=|\s+)(\S+)/)?.[1]
+      if (!file || /^https?:/.test(file) || file === "-") return no("apply must name a local file")
+      return /\.\.|^\/(etc|usr|var|private)/.test(file) ? no("that file path is not the project's") : { ok: true }
+    }
+    if (verb.verb === "rollout") return ["restart", "undo"].includes(rest[0] ?? "") && ROLLOUT_KINDS.test(rest[1] ?? "") ? { ok: true } : no("rollout is limited to restart and undo of a deployment, statefulset or daemonset")
+    if (verb.verb === "delete") return REPAIR_KINDS_DELETE.has((rest[0] ?? "").toLowerCase().split("/")[0]!) && rest.length >= 2 ? { ok: true } : no("delete is limited to named pods and jobs")
+    if (verb.verb === "scale") {
+      const n = Number(joined.match(/--replicas[= ](\d+)/)?.[1])
+      return Number.isInteger(n) && n >= 1 ? { ok: true } : no("scale must set --replicas to at least 1")
+    }
+    return no(`kubectl ${verb.verb} is not a repair`)
+  }
+}
+
+const verbOf = (args: string[]) => verb(args, KUBECTL_VALUE_FLAGS)
