@@ -6,7 +6,7 @@ import path from "node:path"
 // Read side of nami's own books for the sidebar and /brain. The writer is brain/plugin/session-log.ts; the table is
 // created there (brain/tool/_shared/sessions.ts). Read-only here, and every call is safe: no database is not an error.
 export type SessionRow = { id: string; num: number; title: string; started_at: string; last_at: string; agent: string; steps: number; denied: number; redacted: number; last_denied: string }
-export type GuardEventRow = { id: number; ts: string; kind: "redacted" | "denied"; tool: string; label: string; detail: string }
+export type GuardEventRow = { id: number; ts: string; kind: "redacted" | "denied" | "repair"; tool: string; label: string; detail: string }
 export type IncidentRow = { id: string; num: number; title: string; status: string; severity: string; confirmed: number }
 
 const file = () => process.env.HM_INCIDENTS_DB ?? path.join(process.env.HM_DATA_DIR ?? path.join(os.homedir(), ".local", "share", "hm"), "incidents.db")
@@ -54,3 +54,16 @@ export function kubeContext(): string {
     return ""
   }
 }
+
+// ---- one incident in full, for the Brain pop-up (read-only) ----------------------------------------------------------------------------
+export type IncidentFull = { num: number; title: string; status: string; severity: string; context: string; namespace: string; opened_at: string; closed_at: string | null; opened_by: string; root_cause: string; summary: string; confirmed: number; events: { ts: string; kind: string; actor: string; text: string; target: string }[]; todos: { text: string; done: number }[] }
+export const incidentFull = (num: number) =>
+  read((db) => {
+    const i = db.query("SELECT * FROM incident WHERE num = ?").get(num) as (Omit<IncidentFull, "events" | "todos"> & { id: string }) | null
+    if (!i) return undefined
+    const events = db.query("SELECT ts,kind,actor,text,target FROM incident_event WHERE incident_id = ? ORDER BY ts, rowid").all(i.id) as IncidentFull["events"]
+    const todos = db.query("SELECT text,done FROM todo WHERE incident_id = ? ORDER BY done, ts").all(i.id) as IncidentFull["todos"]
+    return { ...i, events, todos } as IncidentFull
+  }, undefined as IncidentFull | undefined)
+export const openTodos = () => read((db) => db.query("SELECT t.text, i.num FROM todo t JOIN incident i ON i.id = t.incident_id WHERE t.done = 0 ORDER BY t.ts DESC LIMIT 50").all() as { text: string; num: number }[], [])
+export const silverLessons = () => read((db) => db.query("SELECT title, body, source FROM knowledge WHERE tier = 'silver' ORDER BY ts DESC LIMIT 30").all() as { title: string; body: string; source: string }[], [])

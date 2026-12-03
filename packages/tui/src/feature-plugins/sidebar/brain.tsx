@@ -1,5 +1,6 @@
 import type { TuiPlugin, TuiPluginApi } from "@nami/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
+import { DialogBrainNav } from "../../component/dialog-brain-nav"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
 import { brainStats, guardEvents, incidentId, kubeContext, sessionByRef, sessionId } from "../../util/brain-db"
 
@@ -34,9 +35,12 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
       </Show>
       <Show when={mem().active || mem().todos > 0 || mem().silver > 0}>
         <box>
-          <text fg={theme().text}>
-            <b>Brain</b>
-          </text>
+          <box flexDirection="row" gap={1} onMouseUp={() => props.api.ui.dialog.replace(() => <DialogBrainNav />)}>
+            <text fg={theme().text}>
+              <b>Brain</b>
+            </text>
+            <text fg={theme().textMuted}>▸ open</text>
+          </box>
           <Show when={mem().active}>
             <text fg={sevColor()}>
               ● {incidentId(mem().active!.num)} · {mem().active!.severity} · {mem().active!.status}
@@ -74,10 +78,10 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
               {(event) => (
                 <box>
                   <text fg={event.kind === "denied" ? theme().warning : theme().text} wrapMode="word">
-                    {event.kind === "denied" ? "blocked" : "redacted"} · {event.tool} · {event.ts.slice(11, 19)}
+                    {event.kind === "denied" ? "blocked" : event.kind === "repair" ? "repaired" : "redacted"} · {event.tool} · {event.ts.slice(11, 19)}
                   </text>
                   <text fg={theme().textMuted} wrapMode="word">
-                    {event.kind === "denied" ? `${event.label}: ${event.detail}` : event.detail || event.label}
+                    {event.kind === "redacted" ? event.detail || event.label : `${event.label}: ${event.detail}`}
                   </text>
                 </box>
               )}

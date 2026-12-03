@@ -16,6 +16,9 @@ import { fileURLToPath } from "url"
 import { useLocal } from "../../context/local"
 import { useAutopilot } from "../../context/autopilot"
 import { DialogMode } from "../dialog-mode"
+import { DialogInvestigation } from "../dialog-investigation"
+import { DialogShiftReport } from "../dialog-shift-report"
+import { DialogWatch } from "../dialog-watch"
 import { Flag } from "@nami/core/flag/flag"
 import { tint, useTheme } from "../../context/theme"
 import { EmptyBorder, SplitBorder } from "../../ui/border"
@@ -150,7 +153,15 @@ export function Prompt(props: PromptProps) {
   const leader = useLeaderActive()
   const local = useLocal()
   const autopilot = useAutopilot()
-  const [modeHot, setModeHot] = createSignal(false)
+  createEffect(() => {
+    if (!autopilot.hasReport) return
+    const report = autopilot.takeReport()
+    if (report) dialog.replace(() => <DialogShiftReport rows={report.rows} text={report.text} />)
+  })
+  const [clock, setClock] = createSignal(0)
+  const clockTimer = setInterval(() => setClock((n) => n + 1), 15_000)
+  onCleanup(() => clearInterval(clockTimer))
+  const [hotButton, setHotButton] = createSignal<"" | "mode" | "investigation" | "watch">("")
   const args = useArgs()
   const paths = useTuiPaths()
   const location = useLocation()
@@ -961,8 +972,15 @@ export function Prompt(props: PromptProps) {
     if (workspace.creating() || move.creating()) return false
     if (auto()?.visible) return false
     if (!store.prompt.input) return false
-    const agent = local.agent.current()
-    if (!agent) return false
+    const first = local.agent.current()
+    if (!first) return false
+    // the specialist is chosen by the message, not by the person: Chat hands off by itself, and in One man army every message is routed
+    const routed = autopilot.route(store.prompt.input, first.name, local.agent.list().map((a) => a.name))
+    if (routed) {
+      local.agent.set(routed)
+      toast.show({ variant: "info", message: `${routed} takes this` })
+    }
+    const agent = local.agent.current() ?? first
     const trimmed = store.prompt.input.trim()
     if (trimmed === "exit" || trimmed === "quit" || trimmed === ":q") {
       void exit()
@@ -1456,20 +1474,60 @@ export function Prompt(props: PromptProps) {
                         <text fg={fadeColor(theme.textMuted, agentMetaAlpha())}>auto</text>
                       </Show>
                       <Show when={store.mode === "normal"}>
-                        {/* Mode: a button. It lights up under the pointer and opens a list of the modes (not the permission mode above). */}
+                        {/* Mode and, while one runs, the investigation: two buttons. Under the pointer each is filled with the selection colours, like hm's Back. */}
                         <box
                           flexDirection="row"
-                          backgroundColor={modeHot() ? theme.backgroundElement : undefined}
+                          flexShrink={0}
+                          backgroundColor={hotButton() === "mode" ? theme.primary : undefined}
                           paddingLeft={1}
                           paddingRight={1}
-                          onMouseOver={() => setModeHot(true)}
-                          onMouseOut={() => setModeHot(false)}
+                          onMouseMove={() => hotButton() !== "mode" && setHotButton("mode")}
+                          onMouseOver={() => setHotButton("mode")}
+                          onMouseOut={() => hotButton() === "mode" && setHotButton("")}
                           onMouseUp={() => dialog.replace(() => <DialogMode sessionID={props.sessionID} />)}
                         >
-                          <text fg={fadeColor(modeHot() ? theme.text : autopilot.mode === "auto" ? theme.warning : theme.textMuted, agentMetaAlpha())}>
-                            <span style={{ bold: modeHot() }}>{autopilot.label()} ▾</span>
+                          <text fg={hotButton() === "mode" ? theme.selectedListItemText : autopilot.mode === "auto" ? theme.warning : fadeColor(theme.textMuted, agentMetaAlpha())}>
+                            {autopilot.label()} ▾
                           </text>
                         </box>
+                        <Show when={autopilot.watch}>
+                          {(watch) => (
+                            <box
+                              flexDirection="row"
+                              flexShrink={0}
+                              backgroundColor={hotButton() === "watch" ? theme.primary : undefined}
+                              paddingLeft={1}
+                              paddingRight={1}
+                              onMouseMove={() => hotButton() !== "watch" && setHotButton("watch")}
+                              onMouseOver={() => setHotButton("watch")}
+                              onMouseOut={() => hotButton() === "watch" && setHotButton("")}
+                              onMouseUp={() => dialog.replace(() => <DialogWatch />)}
+                            >
+                              <text fg={hotButton() === "watch" ? theme.selectedListItemText : theme.warning}>
+                                {(clock(), `${watch().repairing ? "repairing" : `watching your change · ${Math.max(0, Math.ceil((watch().until - Date.now()) / 60_000))} min`}${watch().repairs ? ` · repaired ${watch().repairs}×` : ""}`)} ▾
+                              </text>
+                            </box>
+                          )}
+                        </Show>
+                        <Show when={autopilot.investigation}>
+                          {(investigation) => (
+                            <box
+                              flexDirection="row"
+                              flexShrink={0}
+                              backgroundColor={hotButton() === "investigation" ? theme.primary : undefined}
+                              paddingLeft={1}
+                              paddingRight={1}
+                              onMouseMove={() => hotButton() !== "investigation" && setHotButton("investigation")}
+                              onMouseOver={() => setHotButton("investigation")}
+                              onMouseOut={() => hotButton() === "investigation" && setHotButton("")}
+                              onMouseUp={() => dialog.replace(() => <DialogInvestigation />)}
+                            >
+                              <text fg={hotButton() === "investigation" ? theme.selectedListItemText : theme.warning}>
+                                investigating {investigation().alert} · {investigation().steps.length} steps ▾
+                              </text>
+                            </box>
+                          )}
+                        </Show>
                       </Show>
                       <Show when={store.mode === "normal"}>
                         <box flexDirection="row" gap={1}>

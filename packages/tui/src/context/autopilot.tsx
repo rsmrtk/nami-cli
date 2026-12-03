@@ -4,8 +4,10 @@ import { useSDK } from "./sdk"
 import { useSync } from "./sync"
 import { useLocal } from "./local"
 import { useToast } from "../ui/toast"
+import { useRoute } from "./route"
+import { createEffect } from "solid-js"
 import { guardAlive, onPatrol, putOnPatrol, takeOffPatrol } from "../util/patrol"
-import { agentFor, alertMessage, blindMessage, decide, fetchAlerts, investigationPrompt, loadShift, logShift, newMemory, notifiers, parseVerdict, readShiftLog, stormMessage, summary, type Alert, type Shift } from "../util/shift"
+import { MUTATING, workStages, investigationSteps, touchedNamespaces, repairPrompt, reportRows, routeAgent, agentFor, alertMessage, blindMessage, confirmed, decide, fetchAlerts, fetchClusterAlerts, investigationPrompt, loadShift, logShift, newMemory, notifiers, parseVerdict, readShiftLog, stormMessage, summary, type Alert, type Shift } from "../util/shift"
 
 // Mode: Agent / One man army. "One man army" is the second shift: code watches Alertmanager (no model tokens while it is quiet); a NEW alert
 // gets its own fresh session with the right specialist, a budget and a deadline; the finding is posted to Slack/Telegram by code; and what
@@ -23,7 +25,8 @@ export const { use: useAutopilot, provider: AutopilotProvider } = createSimpleCo
     const sync = useSync()
     const local = useLocal()
     const toast = useToast()
-    const [store, setStore] = createStore<{ mode: "agent" | "auto"; watching?: string; investigating?: string; handled: number; needYou: number; since?: string; lastTick?: string }>({ mode: "agent", handled: 0, needYou: 0 })
+    const route = useRoute()
+    const [store, setStore] = createStore<{ mode: "agent" | "auto"; watching?: string; investigating?: string; session?: string; agent?: string; severity?: string; workload?: string; summary?: string; startedAt?: number; handled: number; needYou: number; since?: string; lastTick?: string; guarding?: { until: number; namespaces: string[]; session: string; repairing: boolean; events: string[]; repairs: number }; report?: { rows: ReturnType<typeof reportRows>; text: string } }>({ mode: "agent", handled: 0, needYou: 0 })
     let generation = 0
 
     async function investigate(alert: Alert, plan: Shift, id: number, sinks: ReturnType<typeof notifiers>) {
@@ -32,7 +35,7 @@ export const { use: useAutopilot, provider: AutopilotProvider } = createSimpleCo
       const sessionID = created?.data?.id
       if (!sessionID) return logShift({ kind: "alert", name: alert.name, severity: alert.severity, verdict: "needs-human", cause: "could not open a session to investigate", next: "look at the alert yourself" })
       putOnPatrol(sessionID, alert.name)
-      setStore("investigating", alert.name)
+      setStore({ investigating: alert.name, session: sessionID, agent, severity: alert.severity, workload: alert.labels.workload ?? alert.labels.namespace ?? "", summary: redact(alert.annotations.summary ?? ""), startedAt: Date.now() })
       try {
         local.agent.set(agent)
         await sdk.client.session.promptAsync({ sessionID, agent, parts: [{ type: "text", text: investigationPrompt(alert, plan, redact) }] })
@@ -57,30 +60,35 @@ export const { use: useAutopilot, provider: AutopilotProvider } = createSimpleCo
         if (verdict.verdict !== "explained") setStore("needYou", (n) => n + 1)
       } finally {
         takeOffPatrol(sessionID)
-        setStore("investigating", undefined)
+        setStore({ investigating: undefined, session: undefined, agent: undefined, severity: undefined, workload: undefined, summary: undefined, startedAt: undefined })
       }
     }
 
     async function watch(id: number) {
       const plan = loadShift()
       if (typeof plan === "string") return toast.show({ variant: "error", message: plan }), setStore("mode", "agent")
-      if (!plan.alertmanagerUrl) return toast.show({ variant: "error", message: "One man army needs an alert source: set NAMI_ALERTMANAGER_URL (or alertmanager_url in shift.yaml)." }), setStore("mode", "agent")
       if (!guardAlive()) return toast.show({ variant: "error", message: "One man army needs the brain guard (plugin/auto-guard.ts), which is not loaded: nothing would stop a change. Run brain/install.sh and restart nami." }), setStore("mode", "agent")
       const sinks = notifiers()
       const memory = newMemory()
       const since = new Date().toISOString()
-      setStore({ mode: "auto", watching: plan.alertmanagerUrl, since, handled: 0, needYou: 0 })
+      // Alertmanager when its address is set, otherwise the cluster itself: the shift works with no alerting set up at all
+      const source = plan.alertSource === "alertmanager" || (plan.alertSource === "auto" && plan.alertmanagerUrl) ? "alertmanager" : "cluster"
+      if (source === "alertmanager" && !plan.alertmanagerUrl) return toast.show({ variant: "error", message: "alert_source is alertmanager but no address is set: NAMI_ALERTMANAGER_URL or alertmanager_url in shift.yaml." }), setStore("mode", "agent")
+      const streaks = new Map<string, number>()
+      const where = source === "alertmanager" ? plan.alertmanagerUrl : "the current kube context"
+      setStore({ mode: "auto", watching: where, since, handled: 0, needYou: 0 })
       logShift({ kind: "start" })
-      toast.show({ variant: "info", message: `On shift: watching ${plan.alertmanagerUrl} every ${plan.intervalSeconds}s. Quiet costs nothing; reports go to ${sinks.length ? sinks.map((s) => s.name).join(", ") : "this log only (no Slack/Telegram configured)"}. Nothing is changed.` })
+      toast.show({ variant: "info", message: `On shift: watching ${where} every ${plan.intervalSeconds}s. Quiet costs nothing; reports go to ${sinks.length ? sinks.map((s) => s.name).join(", ") : "this log only (no Slack/Telegram configured)"}. Nothing is changed.` })
       let first = true
       while (id === generation) {
         try {
-          const alerts = await fetchAlerts(plan.alertmanagerUrl)
+          const raw = source === "alertmanager" ? await fetchAlerts(plan.alertmanagerUrl) : confirmed(streaks, await fetchClusterAlerts(), plan.confirmPolls)
           memory.failures = 0
           memory.blindTold = false
+          const alerts = raw
           setStore("lastTick", new Date().toISOString())
-          // alerts already firing when the shift starts are the engineer's business: they are marked seen, not investigated.
-          if (first) for (const a of alerts) memory.seen.set(a.fingerprint, Date.now())
+          // by default what is already wrong when the shift starts is investigated too (that is what the second shift is for); skip_existing: true leaves it to you
+          if (first && plan.skipExisting) for (const a of alerts) memory.seen.set(a.fingerprint, Date.now())
           first = false
           const decision = decide(memory, alerts, plan, Date.now())
           if (decision.storm) {
@@ -97,20 +105,84 @@ export const { use: useAutopilot, provider: AutopilotProvider } = createSimpleCo
           if (memory.failures >= plan.blindAfterFailures && !memory.blindTold) {
             memory.blindTold = true
             logShift({ kind: "blind" })
-            toast.show({ variant: "error", message: `The shift cannot read alerts: ${(error as Error).message}` })
-            for (const sink of sinks) await sink.send(redact(blindMessage(memory.failures, "Alertmanager")))
+            toast.show({ variant: "error", message: `The shift cannot read its alert source: ${(error as Error).message}` })
+            for (const sink of sinks) await sink.send(redact(blindMessage(memory.failures, source === "alertmanager" ? "Alertmanager" : "the cluster (kubectl)")))
           }
         }
         for (let waited = 0; waited < plan.intervalSeconds * 1000 && id === generation; waited += 1000) await new Promise((r) => setTimeout(r, 1000))
       }
     }
 
+    // ---- the 10 minutes after a task -------------------------------------------------------------------------------------------------
+    // When a task given in this session ends while One man army is on, the shift does not just go quiet: for ten minutes code keeps looking at the
+    // namespaces the task worked in. Quiet costs nothing. A NEW problem there wakes the same specialist in the same session, which may repair
+    // only what it changed (the guard, brain/plugin/auto-guard.ts, allows nothing else) and reports with the four headings.
+    const GUARD_MINUTES = 10
+    const stamp = () => new Date().toTimeString().slice(0, 8)
+    const note = (text: string) => setStore("guarding", "events", (list) => [...(list ?? []), `${stamp()}  ${text}`].slice(-30))
+    async function afterTask(sessionID: string, id: number) {
+      const commands = (sync.data.message[sessionID] ?? []).flatMap((m) => (sync.data.part[m.id] ?? []).flatMap((p: any) => (p.type === "tool" && p.tool === "bash" && typeof p.state?.input?.command === "string" ? [p.state.input.command as string] : [])))
+      const namespaces = touchedNamespaces(commands)
+      if (!namespaces.length || !guardAlive()) return // it changed nothing in a cluster, or nothing would stop a bad repair: there is nothing to watch
+      let until = Date.now() + GUARD_MINUTES * 60_000
+      setStore("guarding", { until, namespaces, session: sessionID, repairing: false, repairs: 0, events: [`${stamp()}  Task finished. Watching ${namespaces.join(", ")} for ${GUARD_MINUTES} min`] })
+      putOnPatrol(sessionID, "after-task", { until: new Date(until).toISOString(), namespaces })
+      const streaks = new Map<string, number>()
+      const seen = new Set<string>()
+      try {
+        for (const a of await fetchClusterAlerts().catch(() => [])) seen.add(a.fingerprint) // what is wrong right now is what the task left, not a regression
+        while (id === generation && Date.now() < until && store.guarding?.session === sessionID && (store.guarding?.repairs ?? 0) < 5) {
+          await new Promise((r) => setTimeout(r, 20_000))
+          if ((sync.data.session_status?.[sessionID]?.type ?? "idle") !== "idle") continue // a person is working in it: do not talk over them
+          const now = confirmed(streaks, (await fetchClusterAlerts().catch(() => [])).filter((a) => namespaces.includes(a.labels.namespace ?? "")), 2).filter((a) => !seen.has(a.fingerprint))
+          if (!now.length) continue
+          for (const a of now) seen.add(a.fingerprint)
+          setStore("guarding", "repairing", true)
+          setStore("guarding", "repairs", (n) => (n ?? 0) + 1)
+          note(`New problem after the change: ${now.map((a) => `${a.name} ${a.labels.workload ?? ""}`.trim()).join("; ")}`)
+          note("Asked the specialist to repair only what it changed")
+          const minutes = Math.max(1, Math.round((until - Date.now()) / 60_000))
+          logShift({ kind: "alert", name: now[0]!.name, severity: now[0]!.severity, verdict: "unclear", cause: `after your task: ${now.length} new problem(s) in ${namespaces.join(", ")}`, session: sessionID })
+          await sdk.client.session.promptAsync({ sessionID, parts: [{ type: "text", text: repairPrompt(now, namespaces, minutes, redact) }] })
+          let started = false
+          for (let waited = 0; waited < 8 * 60_000 && id === generation; waited += 1500) {
+            await new Promise((r) => setTimeout(r, 1500))
+            const busy = (sync.data.session_status?.[sessionID]?.type ?? "idle") !== "idle"
+            if (busy) started = true
+            else if (started) break
+          }
+          setStore("guarding", "repairing", false)
+          // a repair has to hold: the ten minutes start again from here, so a fix that breaks again nine minutes later is seen and repaired again
+          until = Date.now() + GUARD_MINUTES * 60_000
+          setStore("guarding", "until", until)
+          putOnPatrol(sessionID, "after-task", { until: new Date(until).toISOString(), namespaces })
+          note(`Repair round ${store.guarding?.repairs ?? 1} finished. Watching again for ${GUARD_MINUTES} min`)
+        }
+      } finally {
+        takeOffPatrol(sessionID)
+        setStore("guarding", undefined)
+      }
+    }
+
+    // a task in the open session ended (it was working, now it is not) while the mode is on: start watching what it changed
+    let wasBusy = false
+    createEffect(() => {
+      const sessionID = route.data.type === "session" ? route.data.sessionID : undefined
+      const busy = sessionID ? (sync.data.session_status?.[sessionID]?.type ?? "idle") !== "idle" : false
+      if (store.mode === "auto" && sessionID && sessionID !== store.session && wasBusy && !busy && !store.guarding?.repairing) void afterTask(sessionID, generation)
+      wasBusy = busy
+    })
+
     function stop() {
       const since = store.since
       generation++
-      setStore({ mode: "agent", watching: undefined, investigating: undefined })
+      if (store.guarding) takeOffPatrol(store.guarding.session)
+      setStore({ mode: "agent", watching: undefined, investigating: undefined, session: undefined, guarding: undefined })
       logShift({ kind: "stop" })
-      if (since) toast.show({ variant: "info", message: summary(readShiftLog(since)), duration: 15000 })
+      if (since) {
+        const entries = readShiftLog(since)
+        setStore("report", { rows: reportRows(entries), text: summary(entries) })
+      }
     }
 
     return {
@@ -119,8 +191,34 @@ export const { use: useAutopilot, provider: AutopilotProvider } = createSimpleCo
       },
       label() {
         if (store.mode !== "auto") return "Mode: Agent"
-        const status = store.investigating ? `investigating ${store.investigating}` : "watching"
-        return `Mode: One man army · ${status}${store.needYou ? ` · ${store.needYou} need you` : ""}`
+        return `Mode: One man army${store.needYou ? ` · ${store.needYou} need you` : ""}`
+      },
+      /** the investigation in progress, if any, for the button and its pop-up */
+      get investigation() {
+        if (!store.investigating) return undefined
+        const messages = (store.session ? sync.data.message[store.session] : undefined) ?? []
+        return { alert: store.investigating, session: store.session, agent: store.agent ?? "", severity: store.severity ?? "", workload: store.workload ?? "", summary: store.summary ?? "", startedAt: store.startedAt ?? Date.now(), steps: investigationSteps(messages, (id) => sync.data.part[id] ?? [], redact) }
+      },
+      /** the 10 minutes after a task, for the button and its pop-up: what the task changed, what the watch has seen, how long is left */
+      get watch() {
+        const g = store.guarding
+        if (!g) return undefined
+        const changes = (sync.data.message[g.session] ?? []).flatMap((m) => (sync.data.part[m.id] ?? []).flatMap((p: any) => (p.type === "tool" && p.tool === "bash" && typeof p.state?.input?.command === "string" && MUTATING.test(p.state.input.command) ? [redact(String(p.state.input.command)).replace(/\s+/g, " ").slice(0, 110)] : [])))
+        const stages = workStages(sync.data.message[g.session] ?? [], (id) => sync.data.part[id] ?? [], redact)
+        return { session: g.session, namespaces: g.namespaces, until: g.until, repairing: g.repairing, repairs: g.repairs, events: g.events, changes, stages }
+      },
+      /** a finished shift's report, once, for the pop-up */
+      takeReport() {
+        const r = store.report
+        if (r) setStore("report", undefined)
+        return r
+      },
+      get hasReport() {
+        return !!store.report
+      },
+      /** which agent a message should go to (Chat hands off by itself; in One man army every message is routed) */
+      route(text: string, current: string, available: string[]) {
+        return routeAgent(text, current, store.mode === "auto", available)
       },
       set(mode: "agent" | "auto", _sessionID?: string) {
         if (mode === store.mode) return

@@ -120,7 +120,7 @@ export type TuiCommandApi = {
 }
 
 export type TuiDialogProps = {
-  size?: "medium" | "large" | "xlarge" | "full"
+  size?: "small" | "medium" | "large" | "xlarge" | "full"
   onClose: () => void
   children?: JSX.Element
 }
@@ -128,8 +128,8 @@ export type TuiDialogProps = {
 export type TuiDialogStack = {
   replace: (render: () => JSX.Element, onClose?: () => void) => void
   clear: () => void
-  setSize: (size: "medium" | "large" | "xlarge" | "full") => void
-  readonly size: "medium" | "large" | "xlarge" | "full"
+  setSize: (size: "small" | "medium" | "large" | "xlarge" | "full") => void
+  readonly size: "small" | "medium" | "large" | "xlarge" | "full"
   readonly depth: number
   readonly open: boolean
 }

@@ -10,7 +10,7 @@ import { useClipboard } from "../context/clipboard"
 
 export function Dialog(
   props: ParentProps<{
-    size?: "medium" | "large" | "xlarge" | "full"
+    size?: "small" | "medium" | "large" | "xlarge" | "full"
     onClose: () => void
   }>,
 ) {
@@ -24,6 +24,7 @@ export function Dialog(
     if (props.size === "full") return dimensions().width
     if (props.size === "xlarge") return 116
     if (props.size === "large") return 88
+    if (props.size === "small") return 46
     return 60
   }
 
@@ -75,7 +76,7 @@ function init() {
       element: JSX.Element
       onClose?: () => void
     }[],
-    size: "medium" as "medium" | "large" | "xlarge" | "full",
+    size: "medium" as "small" | "medium" | "large" | "xlarge" | "full",
   })
 
   const renderer = useRenderer()
@@ -172,7 +173,7 @@ function init() {
     get size() {
       return store.size
     },
-    setSize(size: "medium" | "large" | "xlarge" | "full") {
+    setSize(size: "small" | "medium" | "large" | "xlarge" | "full") {
       setStore("size", size)
     },
   }

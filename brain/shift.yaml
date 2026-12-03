@@ -1,11 +1,15 @@
 # The second shift (Mode: One man army). Nothing here is a permission: what it may do is fixed in code (brain/plugin/auto-guard.ts: reads only,
 # no secrets, no file changes). This file only says what to watch, how much it may spend, and who handles what.
 #
-# While no alert is firing it costs NO model tokens: code polls Alertmanager. Slack and Jira alerts are fed by Alertmanager too, so reading
-# Alertmanager sees the same alerts. Where it reports is set by environment variables (they are secrets):
+# While nothing is wrong it costs NO model tokens: code polls. Alert source: Alertmanager if its address is set (Slack and Jira alerts are fed by
+# Alertmanager, so it sees the same ones); otherwise the cluster itself (crashing, unpullable, OOM-killed and long-Pending pods, nodes not Ready,
+# deployments with nothing available), read with kubectl from the current context. No alerting needs to be set up for the shift to work. Where it reports is set by environment variables (they are secrets):
 #   NAMI_ALERTMANAGER_URL=http://localhost:9093      (or alertmanager_url below)   NAMI_ALERTMANAGER_TOKEN=...   (if it needs one)
 #   NAMI_SLACK_WEBHOOK=https://hooks.slack.com/...   NAMI_TELEGRAM_TOKEN=... NAMI_TELEGRAM_CHAT=...
 alertmanager_url: ""
+alert_source: auto               # auto: Alertmanager if set, else the cluster | alertmanager | cluster
+confirm_polls: 2                 # cluster source: a problem must be seen this many polls in a row (a pod Pending for a moment is not an incident)
+skip_existing: false             # false: what is already wrong when the shift starts is investigated too; true: leave it to you
 interval_seconds: 60
 min_severity: warning            # info alerts are not worth a model's time
 max_investigations_per_hour: 6   # a hard cap on spend, whatever happens

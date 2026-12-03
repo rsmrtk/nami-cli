@@ -9,7 +9,7 @@ const stateDir = () => process.env.NAMI_STATE_DIR ?? path.join(process.env.XDG_S
 // domain: which discipline the phase belongs to (sre, finops, mlops, devops, infra). route: the phase decides which domains the rest of the
 // cycle visits (it ends with `ROUTE: sre, finops`). always: runs whatever the route said.
 // ---- the state the guard reads ---------------------------------------------------------------------------------------------------------------
-type AutoState = { sessions: Record<string, { since: string; phase?: string }> }
+type AutoState = { sessions: Record<string, { since: string; phase?: string; repair?: { until: string; namespaces: string[] } }> }
 const autoFile = () => path.join(stateDir(), "auto.json")
 function readState(): AutoState {
   try {
@@ -24,9 +24,9 @@ function writeState(state: AutoState) {
   writeFileSync(tmp, JSON.stringify(state), { mode: 0o600 })
   renameSync(tmp, autoFile())
 }
-export const putOnPatrol = (sessionID: string, phase?: string) => {
+export const putOnPatrol = (sessionID: string, phase?: string, repair?: { until: string; namespaces: string[] }) => {
   const state = readState()
-  state.sessions[sessionID] = { since: state.sessions[sessionID]?.since ?? new Date().toISOString(), phase }
+  state.sessions[sessionID] = { since: state.sessions[sessionID]?.since ?? new Date().toISOString(), phase, ...(repair ? { repair } : {}) }
   writeState(state)
 }
 export const takeOffPatrol = (sessionID: string) => {
