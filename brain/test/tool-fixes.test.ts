@@ -112,3 +112,17 @@ test("k8s-rightsizing and discover-infra take a context and pass it to kubectl",
     process.env.PATH = saved
   }
 })
+
+test("k8s-diagnose says when only the tail of the logs was read, and says nothing when all of it was", async () => {
+  const { logSection } = await import("../tool/k8s-diagnose")
+  const many = Array.from({ length: 150 }, (_, i) => `line ${i + 1}`).join("\n")
+  const cut = logSection("logs (current)", many, "p", "demo")
+  expect(cut).toContain("last 100 lines only")
+  expect(cut).toContain("LIMITED")
+  expect(cut).toContain("--tail=1000")
+  expect(cut).toContain("line 150")
+  expect(cut).not.toContain("line 50\n")
+  const few = logSection("logs (current)", "line 1\nline 2", "p", "demo")
+  expect(few).not.toContain("LIMITED")
+  expect(few).toContain("line 2")
+})

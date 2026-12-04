@@ -112,6 +112,22 @@ function interpretation(text: string): string {
   return "=== what these statuses mean ===\n" + found.map((line) => `[nami] ${line}`).join("\n")
 }
 
+const LOG_LINES = 100
+
+/**
+ * Keeps the last LOG_LINES lines and SAYS when there were more. A tool that silently shows the tail makes "no error in the logs" sound like a finding when it only means "no error in the last
+ * 100 lines" (HolmesGPT's logs-transparency scenarios are about exactly this): the answer must carry how much was read and how to read the rest.
+ */
+export function logSection(title: string, text: string, name: string, namespace: string): string {
+  const lines = text.split("\n")
+  if (lines.length <= LOG_LINES) return section(title, text)
+  const shown = lines.slice(-LOG_LINES).join("\n")
+  return section(
+    `${title}, last ${LOG_LINES} lines only`,
+    `${shown}\n[nami] LIMITED: only the last ${LOG_LINES} lines are shown and there are more. An error that was logged earlier is NOT in this output, so "no error here" does not mean none was logged: read the earlier lines (kubectl logs ${name} -n ${namespace} --tail=1000, or --since=1h) before saying so.`,
+  )
+}
+
 async function diagnosePod(name: string, namespace: string): Promise<string[]> {
   return [
     section(`describe pod/${name}`, await run("kubectl", ["describe", "pod", name, "-n", namespace])),
@@ -128,11 +144,8 @@ async function diagnosePod(name: string, namespace: string): Promise<string[]> {
         ".lastTimestamp",
       ]),
     ),
-    section("logs (current, last 100 lines)", await run("kubectl", ["logs", name, "-n", namespace, "--tail=100"])),
-    section(
-      "logs (previous container instance, if it crashed)",
-      await run("kubectl", ["logs", name, "-n", namespace, "--previous", "--tail=100"]),
-    ),
+    logSection("logs (current)", await run("kubectl", ["logs", name, "-n", namespace, `--tail=${LOG_LINES + 1}`]), name, namespace),
+    logSection("logs (previous container instance, if it crashed)", await run("kubectl", ["logs", name, "-n", namespace, "--previous", `--tail=${LOG_LINES + 1}`]), name, namespace),
     section("resource usage (needs metrics-server)", await run("kubectl", ["top", "pod", name, "-n", namespace])),
   ]
 }
