@@ -77,7 +77,7 @@ export function summarizeSeries(result: any[], maxPoints = 20): string {
 }
 
 export function noPrometheusError(): string {
-  return "Error: no Prometheus endpoint configured. Set NAKI_PROMETHEUS_URL (e.g. http://localhost:9090) and try again."
+  return "Error: no Prometheus endpoint configured. Set NAKI_PROMETHEUS_URL, or prometheus_url in ~/.naki/config.json (e.g. http://localhost:9090), and try again."
 }
 
 export async function queryRange(query: string, start: number, end: number, step: number): Promise<{ result: any[] | null; error: string }> {

@@ -12,7 +12,10 @@ import { execFile } from "node:child_process"
 // and a missing dependency map is exactly that kind of gap, not a reason
 // to pretend it was checked.
 
-const K8S_DESTRUCTIVE = /kubectl\s+(?<verb>delete|scale|drain|cordon|rollout\s+undo|rollout\s+restart|patch)\s+(?<rest>.+)/i
+// Global flags may stand between `kubectl` and the verb (`kubectl -n demo scale ...`, `kubectl --context x delete ...`): that is how people and the agent write it.
+const KUBECTL_FLAGS = String.raw`(?:(?:-n|--namespace|--context|--kubeconfig|-s|--server|--cluster|--user)(?:\s*=\s*|\s+)\S+\s+|--?[\w-]+(?:=\S+)?\s+)*`
+const K8S_DESTRUCTIVE = new RegExp(String.raw`kubectl\s+${KUBECTL_FLAGS}(?<verb>delete|scale|drain|cordon|rollout\s+undo|rollout\s+restart|patch)\s+(?<rest>.+)`, "i")
+const CONTEXT_FLAG = /(?:^|\s)--context(?:\s*=\s*|\s+)(?<value>\S+)/
 const TERRAFORM_DESTRUCTIVE = /terraform\s+(destroy|apply)/i
 const HELM_DESTRUCTIVE = /helm\s+(uninstall|rollback|upgrade)/i
 
@@ -48,7 +51,7 @@ function parseKubectlTarget(command: string): Target | null {
   if (!match?.groups) return null
 
   const namespace = namespaceIn(command) || "default"
-  const rest = match.groups.rest.split(/\s+/)
+  const rest = match.groups.rest.replace(/(?:^|\s)(?:-n|--namespace|--context|--kubeconfig)(?:\s*=\s*|\s+)\S+/g, " ").trim().split(/\s+/)
   const positional = rest.filter((token) => !token.startsWith("-")).filter((token) => token !== namespace)
   if (!positional.length) return null
 
@@ -61,9 +64,9 @@ function parseKubectlTarget(command: string): Target | null {
   return { kind: first, name: "", namespace }
 }
 
-function kubectlJson(args: string[]): Promise<any | null> {
+function kubectlJson(args: string[], context = ""): Promise<any | null> {
   return new Promise((resolve) => {
-    execFile("kubectl", [...args, "-o", "json"], { maxBuffer: 256 * 1024 * 1024, timeout: 15_000 }, (error, stdout) => {
+    execFile("kubectl", [...(context ? ["--context", context] : []), ...args, "-o", "json"], { maxBuffer: 256 * 1024 * 1024, timeout: 15_000 }, (error, stdout) => {
       if (error || !stdout.trim()) {
         resolve(null)
         return
@@ -77,7 +80,7 @@ function kubectlJson(args: string[]): Promise<any | null> {
   })
 }
 
-async function assessKubernetes(target: Target, verb: string): Promise<Assessment> {
+async function assessKubernetes(target: Target, verb: string, context = ""): Promise<Assessment> {
   const findings: string[] = []
   const unknowns: string[] = []
   let headline: string
@@ -93,7 +96,7 @@ async function assessKubernetes(target: Target, verb: string): Promise<Assessmen
     )
   } else {
     headline = `${verb} ${target.kind}/${target.name} in namespace ${target.namespace}`
-    live = await kubectlJson(["get", target.kind, target.name, "-n", target.namespace])
+    live = await kubectlJson(["get", target.kind, target.name, "-n", target.namespace], context)
     if (live === null) unknowns.push("could not read the live object — cluster unreachable or it doesn't exist")
   }
 
@@ -180,7 +183,7 @@ export default tool({
           always: ["*"],
           metadata: { command },
         })
-        const assessment = await assessKubernetes(target, k8sMatch.groups!.verb.toLowerCase())
+        const assessment = await assessKubernetes(target, k8sMatch.groups!.verb.toLowerCase().replace(/\s+/g, " "), command.match(CONTEXT_FLAG)?.groups?.value ?? "")
         return { title: assessment.headline, output: render(assessment), metadata: { command } }
       }
       const assessment = assessCommand(command)

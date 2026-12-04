@@ -1,0 +1,73 @@
+import { expect, test } from "bun:test"
+import { execFileSync } from "node:child_process"
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { settings } from "../tool/_shared/settings"
+import deployTimeline from "../tool/deploy-timeline"
+import blastRadius from "../tool/blast-radius"
+
+const ctx = { ask: async () => {} } as never
+
+test("an endpoint set in ~/.naki/config.json is used, and an environment variable wins over it", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "naki-home-"))
+  writeFileSync(path.join(home, "config.json"), JSON.stringify({ prometheus_url: "http://file:9090", loki_url: "http://file:3100" }))
+  const saved = { home: process.env.NAKI_HOME, prom: process.env.NAKI_PROMETHEUS_URL, loki: process.env.NAKI_LOKI_URL }
+  try {
+    process.env.NAKI_HOME = home
+    delete process.env.NAKI_PROMETHEUS_URL
+    delete process.env.NAKI_LOKI_URL
+    expect(settings.prometheusUrl).toBe("http://file:9090")
+    expect(settings.lokiUrl).toBe("http://file:3100")
+    expect(settings.kubecostUrl).toBe("")
+    process.env.NAKI_PROMETHEUS_URL = "http://env:9090"
+    expect(settings.prometheusUrl).toBe("http://env:9090")
+  } finally {
+    for (const [key, value] of [["NAKI_HOME", saved.home], ["NAKI_PROMETHEUS_URL", saved.prom], ["NAKI_LOKI_URL", saved.loki]] as const) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+})
+
+test("deploy-timeline reads a repository named by path, even when the session started outside any repository", async () => {
+  const repo = mkdtempSync(path.join(tmpdir(), "repo-"))
+  const git = (...args: string[]) => execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@t", ...args], { stdio: "pipe" })
+  git("init", "-q")
+  mkdirSync(path.join(repo, "svc"))
+  writeFileSync(path.join(repo, "svc", "a.txt"), "x")
+  git("add", ".")
+  git("commit", "-q", "-m", "ship the thing")
+  const outside = mkdtempSync(path.join(tmpdir(), "outside-"))
+  const here = process.cwd()
+  try {
+    process.chdir(outside)
+    const whole = await deployTimeline.execute({ since: "1 hour ago", path: repo }, ctx)
+    expect(whole.output).toContain("ship the thing")
+    expect(whole.output).not.toContain("not a git repository")
+    const sub = await deployTimeline.execute({ since: "1 hour ago", path: path.join(repo, "svc") }, ctx)
+    expect(sub.output).toContain("ship the thing")
+    const file = await deployTimeline.execute({ since: "1 hour ago", path: path.join(repo, "svc", "a.txt") }, ctx)
+    expect(file.output).toContain("ship the thing")
+  } finally {
+    process.chdir(here)
+  }
+})
+
+test("blast-radius recognises a destructive kubectl command with global flags before the verb", async () => {
+  for (const command of [
+    "kubectl -n demo scale deployment llm-serving --replicas=0",
+    "kubectl --context kind-hm-demo -n demo delete pod payments-api",
+    "kubectl --namespace=demo delete pod payments-api",
+    "kubectl -ndemo drain node-1",
+  ]) {
+    const out = await blastRadius.execute({ command }, ctx)
+    expect(out.output).not.toContain("isn't a command recognised as destructive")
+  }
+  const scale = await blastRadius.execute({ command: "kubectl -n demo scale deployment llm-serving --replicas=0" }, ctx)
+  expect(scale.title).toBe("scale deployment/llm-serving in namespace demo")
+  const del = await blastRadius.execute({ command: "kubectl --context kind-hm-demo -n demo delete pod payments-api" }, ctx)
+  expect(del.title).toBe("delete pod/payments-api in namespace demo")
+  const read = await blastRadius.execute({ command: "kubectl -n demo get pods" }, ctx)
+  expect(read.output).toContain("isn't a command recognised as destructive")
+})
