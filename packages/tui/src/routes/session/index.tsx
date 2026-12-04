@@ -1352,6 +1352,7 @@ function UserMessage(props: {
 }) {
   const ctx = use()
   const local = useLocal()
+  const sync = useSync()
   const text = createMemo(() => {
     const texts = props.parts
       .map((x) => {
@@ -1372,9 +1373,19 @@ function UserMessage(props: {
   const metadataVisible = createMemo(() => queued() || ctx.showTimestamps())
 
   const compaction = createMemo(() => props.parts.find((x) => x.type === "compaction"))
+  // the agent changed since the previous message of the person: say so, in its own strip
+  const handedFrom = createMemo(() => {
+    const all = (sync.data.message[props.message.sessionID] ?? []).filter((m) => m.role === "user")
+    const at = all.findIndex((m) => m.id === props.message.id)
+    const before = at > 0 ? all[at - 1] : undefined
+    return before && before.agent !== props.message.agent ? before.agent : undefined
+  })
 
   return (
     <>
+      <Show when={text() && handedFrom()}>
+        <box marginTop={1} border={["top"]} title={` ${Locale.agentLabel(handedFrom()!)} → ${Locale.agentLabel(props.message.agent)} `} titleAlignment="center" borderColor={color()} />
+      </Show>
       <Show when={text()}>
         <box
           id={props.message.id}
@@ -1399,6 +1410,9 @@ function UserMessage(props: {
             flexShrink={0}
           >
             <text fg={theme.text}>{text()}</text>
+            <text fg={theme.textMuted} paddingTop={1}>
+              <span style={{ bg: color(), fg: queuedFg(), bold: true }}> {Locale.agentLabel(props.message.agent)} </span>
+            </text>
             <Show when={files().length}>
               <box flexDirection="row" paddingBottom={metadataVisible() ? 1 : 0} paddingTop={1} gap={1} flexWrap="wrap">
                 <For each={files()}>
@@ -1541,7 +1555,7 @@ function AssistantMessage(props: { message: AssistantMessage; parts: Part[]; las
               >
                 ▣{" "}
               </span>{" "}
-              <span style={{ fg: theme.text }}>{Locale.titlecase(props.message.mode)}</span>
+              <span style={{ fg: theme.text }}>{Locale.agentLabel(props.message.mode)}</span>
               <span style={{ fg: theme.textMuted }}> · {model()}</span>
               <Show when={duration()}>
                 <span style={{ fg: theme.textMuted }}> · {Locale.duration(duration())}</span>
@@ -2246,7 +2260,7 @@ function Task(props: ToolProps) {
     if (!description) return ""
     let content = [
       formatSubagentTitle(
-        Locale.titlecase(stringValue(props.input.subagent_type) ?? "General"),
+        Locale.agentLabel(stringValue(props.input.subagent_type) ?? "General"),
         description,
         props.metadata.background === true,
       ),

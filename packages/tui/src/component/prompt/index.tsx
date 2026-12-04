@@ -975,10 +975,20 @@ export function Prompt(props: PromptProps) {
     const first = local.agent.current()
     if (!first) return false
     // the specialist is chosen by the message, not by the person: Chat hands off by itself, and in One man army every message is routed
-    const routed = autopilot.route(store.prompt.input, first.name, local.agent.list().map((a) => a.name))
+    // a long paste sits in the box as a placeholder ("[Pasted ~14 lines]"): route on the text that will actually be sent
+    const routeText = expandTrackedPastedText(
+      store.prompt.input,
+      input.extmarks.getAllForTypeId(promptPartTypeId).flatMap((extmark) => {
+        const partIndex = store.extmarkToPartIndex.get(extmark.id)
+        const part = partIndex === undefined ? undefined : store.prompt.parts[partIndex]
+        if (part?.type !== "text") return []
+        return [{ start: extmark.start, end: extmark.end, text: part.text }]
+      }),
+    )
+    const routed = autopilot.route(routeText, first.name, local.agent.list().map((a) => a.name))
     if (routed) {
       local.agent.set(routed)
-      toast.show({ variant: "info", message: `${routed} takes this` })
+      toast.show({ variant: "info", message: `${Locale.agentLabel(first.name)} → ${Locale.agentLabel(routed)}` })
     }
     const agent = local.agent.current() ?? first
     const trimmed = store.prompt.input.trim()
@@ -1044,6 +1054,7 @@ export function Prompt(props: PromptProps) {
       sessionID = res.data.id
     }
 
+    autopilot.release(sessionID)
     const inputText = expandTrackedPastedText(
       store.prompt.input,
       input.extmarks.getAllForTypeId(promptPartTypeId).flatMap((extmark) => {
@@ -1463,12 +1474,12 @@ export function Prompt(props: PromptProps) {
               syntaxStyle={syntax()}
             />
             <box flexDirection="row" flexShrink={0} paddingTop={1} gap={1} justifyContent="space-between">
-              <box flexDirection="row" gap={1}>
+              <box flexDirection="row" gap={1} flexWrap="wrap" flexShrink={1}>
                 <Show when={local.agent.current()} fallback={<box height={1} />}>
                   {(agent) => (
                     <>
-                      <text fg={fadeColor(highlight(), agentMetaAlpha())}>
-                        {store.mode === "shell" ? "Shell" : Locale.titlecase(agent().name)}
+                      <text flexShrink={0} fg={fadeColor(highlight(), agentMetaAlpha())}>
+                        {store.mode === "shell" ? "Shell" : Locale.agentLabel(agent().name)}
                       </text>
                       <Show when={store.mode === "normal" && local.permission.mode === "auto"}>
                         <text fg={fadeColor(theme.textMuted, agentMetaAlpha())}>auto</text>
@@ -1530,7 +1541,7 @@ export function Prompt(props: PromptProps) {
                         </Show>
                       </Show>
                       <Show when={store.mode === "normal"}>
-                        <box flexDirection="row" gap={1}>
+                        <box flexDirection="row" gap={1} flexShrink={0}>
                           <text fg={fadeColor(theme.textMuted, modelMetaAlpha())}>·</text>
                           <text
                             flexShrink={0}
@@ -1538,7 +1549,7 @@ export function Prompt(props: PromptProps) {
                           >
                             {local.model.parsed().model}
                           </text>
-                          <text fg={fadeColor(theme.textMuted, modelMetaAlpha())}>{currentProviderLabel()}</text>
+                          <text flexShrink={0} fg={fadeColor(theme.textMuted, modelMetaAlpha())}>{currentProviderLabel()}</text>
                           <Show when={showVariant()}>
                             <text fg={fadeColor(theme.textMuted, variantMetaAlpha())}>·</text>
                             <text>

@@ -123,9 +123,9 @@ test("a bad route pattern is refused when the plan is read", () => {
   expect(parseShift('routes:\n  - { match: "(", agent: SRE }')).toContain("not a valid regular expression")
 })
 
-import { alertsFromCluster, confirmed, fetchClusterAlerts, workloadOf } from "./shift"
+import { MUTATING, alertTouched, alertsFromCluster, confirmed, fetchClusterAlerts, workloadOf } from "./shift"
 
-const pod = (name: string, status: any, extra: any = {}) => ({ kind: "Pod", metadata: { name, namespace: "demo", creationTimestamp: "2026-12-03T00:00:00Z", ownerReferences: extra.owner ? [{ kind: "ReplicaSet", name: extra.owner, controller: true }] : undefined }, spec: { restartPolicy: extra.restartPolicy ?? "Always" }, status })
+const pod = (name: string, status: any, extra: any = {}) => ({ kind: "Pod", metadata: { name, namespace: "demo", creationTimestamp: "2026-12-03T00:00:00Z", ownerReferences: extra.owner ? [{ kind: extra.ownerKind ?? "ReplicaSet", name: extra.owner, controller: true }] : undefined }, spec: { restartPolicy: extra.restartPolicy ?? "Always" }, status })
 const waiting = (reason: string) => ({ phase: "Running", containerStatuses: [{ name: "c", restartCount: 3, state: { waiting: { reason } } }] })
 const NOW = Date.parse("2026-12-03T10:00:00Z")
 
@@ -155,6 +155,7 @@ test("a fresh Pending pod is not an alert yet, and a ReplicaSet pod belongs to i
   expect(alertsFromCluster([young], NOW)).toEqual([])
   expect(workloadOf(pod("x", {}, { owner: "payments-api-5c8d9f7b6" }))).toEqual({ kind: "Deployment", name: "payments-api" })
   expect(workloadOf(pod("lonely", {}))).toEqual({ kind: "Pod", name: "lonely" })
+  expect(workloadOf(pod("p", {}, { owner: "nightly-sync-29938255", ownerKind: "Job" }))).toEqual({ kind: "CronJob", name: "nightly-sync" })
 })
 
 test("a problem has to last a few polls to be an alert, and a recovered one is forgotten", () => {
@@ -276,4 +277,42 @@ test("the work log is a list of stages that grows: the task, then each repair af
   expect(stages[2]!.title).not.toContain("abcd1234efgh")
   expect(stages[2]!.steps[0]).toMatchObject({ status: "running", tool: "bash" })
   expect(workStages([], () => [])).toEqual([])
+})
+
+test("reading a rollout is not changing one: history and status start no after-task watch", () => {
+  expect(MUTATING.test("kubectl rollout history deployment/release-web -n demo")).toBe(false)
+  expect(MUTATING.test("kubectl -n demo rollout status deployment/release-web")).toBe(false)
+  expect(MUTATING.test("kubectl -n demo rollout undo deployment/release-web --to-revision=7")).toBe(true)
+  expect(MUTATING.test("kubectl -n demo rollout restart deployment/api")).toBe(true)
+})
+
+test("measured on a real run: a release rollback goes to DevOps and a requests cut to FinOps, not to Cloud God or SRE", () => {
+  const ALL2 = ALL
+  expect(routeAgent("Реліз release-web у demo застряг. Відкоти його до останньої робочої ревізії, перевір що 2/2 pod'и Ready", "Chat", true, ALL2)).toBe("DevOps")
+  expect(routeAgent("report-batch у demo резервує набагато більше, ніж використовує. Заміряй, порахуй і зменши requests до виміряного, перевір що 3/3 pod'и Ready", "Chat", true, ALL2)).toBe("finops")
+  expect(routeAgent("pods crash looping with 5xx errors", "Chat", true, ALL2)).toBe("SRE")
+})
+
+test("the watch is about what the task changed: an old broken CronJob is not its regression", () => {
+  const a = (workload: string) => ({ fingerprint: workload, name: "PodImagePullFailing", severity: "warning", labels: { namespace: "demo", workload }, annotations: {}, startsAt: "", silenced: false })
+  const cmds = ["kubectl rollout undo deployment/release-web -n demo --to-revision=7"]
+  expect(alertTouched(a("Deployment/release-web"), cmds)).toBe(true)
+  expect(alertTouched(a("CronJob/nightly-sync"), cmds)).toBe(false)
+  expect(alertTouched(a("CronJob/nightly-sync"), ["kubectl apply -f stand.yaml -n demo"])).toBe(true)
+})
+
+test("a shift handover in plain Ukrainian goes to Cloud God, a word-poor one still does", () => {
+  const all = ["SRE", "finops", "MLOps", "DevOps", "Cloud God"]
+  const handover = "Я передаю тобі зміну на ніч, namespace demo. Розбери все, що там не так, скільки ми марнуємо грошей. Відкоти те, що можна без ризику."
+  expect(routeAgent(handover, "Chat", true, all)).toBe("Cloud God")
+  expect(routeAgent("Відкоти останній деплой", "Chat", true, all)).toBe("DevOps")
+  expect(routeAgent("скільки ми марнуємо грошей", "Chat", true, all)).toBe("finops")
+})
+
+test("in One man army a long task with no known word goes to Cloud God, a short greeting stays", () => {
+  const all = ["SRE", "finops", "MLOps", "DevOps", "Cloud God"]
+  const long = "Подивись, будь ласка, що відбувається в тому середовищі, яке я тобі показав вчора ввечері, і розкажи мені, чи можна цьому довіряти, а також що з цим робити далі, якщо ні."
+  expect(routeAgent(long, "Chat", true, all)).toBe("Cloud God")
+  expect(routeAgent(long, "Chat", false, all)).toBeUndefined()
+  expect(routeAgent("привіт", "Chat", true, all)).toBeUndefined()
 })

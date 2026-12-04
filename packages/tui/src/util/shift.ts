@@ -116,6 +116,8 @@ export function workloadOf(pod: any): { kind: string; name: string } {
   const owner = (pod.metadata?.ownerReferences ?? []).find((o: any) => o.controller) ?? pod.metadata?.ownerReferences?.[0]
   if (!owner) return { kind: "Pod", name: pod.metadata?.name ?? "?" }
   if (owner.kind === "ReplicaSet") return { kind: "Deployment", name: String(owner.name).replace(/-[a-z0-9]{6,10}$/, "") }
+  // a CronJob makes a new Job every tick (nightly-sync-29938255, ...-29938260): the same broken schedule is ONE problem, not a new one every five minutes
+  if (owner.kind === "Job" && /-\d{6,}$/.test(String(owner.name))) return { kind: "CronJob", name: String(owner.name).replace(/-\d{6,}$/, "") }
   return { kind: owner.kind, name: owner.name }
 }
 
@@ -158,7 +160,13 @@ export function alertsFromCluster(items: any[], now = Date.now()): Alert[] {
 }
 
 /** One kubectl call for everything the cluster source needs. It reads the current kube context, nothing else, and never writes. */
-export async function fetchClusterAlerts(run: (args: string[]) => Promise<string> = kubectlText): Promise<Alert[]> {
+export async function fetchClusterAlerts(run: (args: string[]) => Promise<string> = kubectlText, namespaces?: string[]): Promise<Alert[]> {
+  // the whole cluster (-A) is every pod's full JSON every poll: on a real cluster that is megabytes parsed every 20 s. A watch that only cares about
+  // the namespaces a task touched asks for those, in parallel, and nothing else.
+  if (namespaces?.length) {
+    const parts = await Promise.all(namespaces.map((ns) => run(["get", "pods,deployments", "-n", ns, "-o", "json"]).then((out) => JSON.parse(out).items ?? [])))
+    return alertsFromCluster(parts.flat())
+  }
   const out = await run(["get", "pods,nodes,deployments", "-A", "-o", "json"])
   return alertsFromCluster(JSON.parse(out).items ?? [])
 }
@@ -335,12 +343,13 @@ export function investigationSteps(messages: { id: string; role: string }[], par
 
 // ---- sending a task to the right specialist by itself ----------------------------------------------------------------------------------------
 const DOMAINS: Record<string, RegExp> = {
-  SRE: /\b(incident|outage|alert|slo|latency|5xx|errors?|logs?|crash(loop)?|oom|restart|pods?|down|degraded|burn)\b|інцидент|алерт|логи|впав|помилк|не працює|збій/i,
-  finops: /\b(cost|costs|spend|bill|billing|savings?|commitment|idle|rightsiz\w*|budget|reserved)\b|вартість|рахунок|економ|витрат|бюджет/i,
+  SRE: /\b(incident|outage|alert|slo|latency|5xx|errors?|logs?|crash(loop)?|oom|restart|pods?|down|degraded|burn)\b|інцидент|алерт|логи|впав|помилк|не працює|збій|зламан|не готов|падає|крашить/i,
+  finops: /\b(cost|costs|spend|bill|billing|savings?|commitment|idle|rightsiz\w*|budget|reserved|over-?requests?|requests?\s+and\s+limits)\b|вартість|рахунок|економ|витрат|бюджет|грош|марну|заощад|дорого|переплач|резервує|зарезерв|over-?request|requests[^.!?\n]{0,40}(зменш|знизи|reduce|lower|cut)|(зменш|знизи|reduce|lower|cut)[^.!?\n]{0,40}requests/i,
   MLOps: /\b(gpu|model|inference|vllm|triton|training|drift|embedding|llm|rag|serving)\b|модел|інференс|навчання/i,
-  DevOps: /\b(pipeline|ci\/cd|github actions|terraform|helm|argo\w*|gitops|release|rollback|deploy\w*|manifest|workloads?\.ya?ml)\b|пайплайн|реліз|деплой|маніфест/i,
+  DevOps: /\b(pipeline|ci\/cd|github actions|terraform|helm|argo\w*|gitops|release|rollback|deploy\w*|manifest|workloads?\.ya?ml)\b|пайплайн|реліз|деплой|маніфест|відкот|відкат|відкочу/i,
 }
-const BROAD = /\b(architecture|compare|migration|design|trade-?off|on-?prem)\b|архітектур|порівня|міграц/i
+// A shift handover ("take the night shift", "I'm away until morning") is broad by nature: it always spans several disciplines, even when its words are few.
+const BROAD = /\b(architecture|compare|migration|design|trade-?off|on-?prem|night shift|handover|hand over the shift)\b|архітектур|порівня|міграц|зміну на ніч|нічн\w+ змін|передаю тобі зміну|до ранку/i
 
 /**
  * Which agent should take this message. Chat hands off by itself; in One man army every message is routed, because nobody is there to pick.
@@ -350,14 +359,18 @@ const BROAD = /\b(architecture|compare|migration|design|trade-?off|on-?prem)\b|�
 export function routeAgent(text: string, current: string, always: boolean, available: string[]): string | undefined {
   if (!always && current !== "Chat") return undefined
   const hits = Object.entries(DOMAINS).filter(([, re]) => re.test(text)).map(([name]) => name)
-  // SRE words (error, latency, pods) are everywhere; next to a model or GPU word the question is the ML specialist's
-  const named = hits.length === 2 && hits.includes("SRE") && hits.includes("MLOps") ? ["MLOps"] : hits
-  const pick = BROAD.test(text) || named.length > 1 ? "Cloud God" : named[0]
+  // SRE words (error, latency, pods, down) are everywhere: next to any other discipline's word the question is that discipline's. Measured on a real
+  // run: "roll back the stuck release, check the pods are Ready" went to Cloud God because "pods" is an SRE word and "release" a DevOps one.
+  const named = hits.length > 1 && hits.includes("SRE") ? hits.filter((h) => h !== "SRE") : hits
+  // Nobody is there to pick in One man army, and a long task whose words matched nothing is a handover in someone's own phrasing, not small talk:
+  // it goes to the one who has every discipline, rather than staying with the agent that cannot hand anything on.
+  const unrecognised = always && !named.length && text.trim().length >= 150
+  const pick = BROAD.test(text) || named.length > 1 || unrecognised ? "Cloud God" : named[0]
   return pick && pick !== current && available.includes(pick) ? pick : undefined
 }
 
-// ---- the 10 minutes after a task: watch what was just changed, and repair only that ---------------------------------------------------------
-export const MUTATING = /\bkubectl\b[^|;&]*\b(apply|delete|patch|scale|rollout|replace|create|label|annotate|drain|cordon|uncordon|taint|edit)\b/
+// ---- the 7 minutes after a task: watch what was just changed, and repair only that ---------------------------------------------------------
+export const MUTATING = /\bkubectl\b[^|;&]*\b(apply|delete|patch|scale|rollout\s+(undo|restart|pause|resume)|replace|create|label|annotate|drain|cordon|uncordon|taint|edit)\b/
 
 /** The namespaces a session worked in: every -n it used on a kubectl command, if it changed anything at all. Nothing changed = nothing to watch. */
 export function touchedNamespaces(commands: string[]): string[] {
@@ -414,4 +427,18 @@ export function workStages(messages: { id: string; role: string; time?: { create
   }
   const last = messages.at(-1)
   return stages.map(({ ids, ...stage }, i) => ({ ...stage, steps: investigationSteps(ids, partsOf, redact), running: i === stages.length - 1 && last?.role === "assistant" && !last.time?.completed }))
+}
+
+
+/**
+ * Is this alert about something the task changed? "After your change" means the things the change touched: a CronJob that was already broken
+ * before, and breaks every five minutes, is not the task's regression. When the change was a file or a chart (apply -f, helm) the names are not in
+ * the command, so everything in the namespace counts.
+ */
+export function alertTouched(alert: Alert, changing: string[]): boolean {
+  const name = (alert.labels.workload ?? "").split("/").pop() ?? ""
+  if (!name || !changing.length) return true
+  if (changing.some((c) => /\s-(f|k)\b|--filename|--kustomize|\bhelm\b/.test(c))) return true
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return changing.some((c) => new RegExp(`(^|[\\s/=,:'"])${escaped}($|[\\s/=,:'"-])`).test(c))
 }

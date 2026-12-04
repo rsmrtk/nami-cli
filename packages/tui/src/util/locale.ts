@@ -84,3 +84,9 @@ export function pluralize(count: number, singular: string, plural: string): stri
 }
 
 export * as Locale from "./locale"
+
+/** An agent's name as shown to people. Names are file names (finops.md), so they come in mixed case; the product spells these disciplines one way everywhere. */
+const AGENT_LABELS: Record<string, string> = { sre: "SRE", finops: "FinOps", mlops: "MLOps", devops: "DevOps" }
+export function agentLabel(name: string): string {
+  return AGENT_LABELS[name.toLowerCase()] ?? titlecase(name)
+}
