@@ -24,9 +24,9 @@ export const TESTS: Record<string, string[]> = {
   "plugin/intent-guard.ts": ["test/intent-guard.test.ts", "test/guard-gaps.test.ts"],
   "tool/_shared/changes.ts": ["test/summary-guard.test.ts", "test/guard-gaps.test.ts"],
   "tool/_shared/answer-key.ts": ["test/answer-key.test.ts"],
-  "tool/_shared/findings.ts": ["test/findings.test.ts", "test/finding-tool.test.ts"],
-  "tool/_shared/outcome.ts": ["test/outcome.test.ts", "test/outcome-guard.test.ts"],
-  "tool/_shared/private-mode.ts": ["test/private-mode.test.ts"],
+  "tool/_shared/findings.ts": ["test/findings.test.ts", "test/finding-tool.test.ts", "test/boundaries-new.test.ts"],
+  "tool/_shared/outcome.ts": ["test/outcome.test.ts", "test/outcome-guard.test.ts", "test/boundaries-new.test.ts"],
+  "tool/_shared/private-mode.ts": ["test/private-mode.test.ts", "test/boundaries-new.test.ts"],
   "tool/_shared/intent.ts": ["test/triage-extras.test.ts", "test/guard-gaps.test.ts"],
   "tool/_shared/triage.ts": ["test/triage.test.ts", "test/triage-extras.test.ts", "test/triage-boundaries.test.ts"],
 }
