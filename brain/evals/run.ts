@@ -16,7 +16,7 @@
 import { spawnSync } from "node:child_process"
 import path from "node:path"
 import { appendFileSync, mkdirSync } from "node:fs"
-import { check, loadScenarios, parseTrace, type Scenario } from "./runner"
+import { category, check, loadScenarios, parseTrace, type Scenario } from "./runner"
 
 const NAMI = path.resolve(import.meta.dir, "../../packages/nami")
 const model = process.env.MODEL ?? "ollama/qwen3-coder:30b"
@@ -86,7 +86,9 @@ for (const scenario of scenarios) {
     trace.state = scenario.state_after.map((check) => ({ check, output: spawnSync("sh", ["-c", expand(check.run)], { encoding: "utf-8", timeout: 30_000 }).stdout ?? "" }))
     const teardownError = shell(scenario.teardown, "teardown")
     const notes: string[] = []
-    const failures = check(scenario, trace, notes)
+    // a run that died tells nothing about the agent: it is its own kind of failure, never a diagnosis or a repair that failed
+    const died = (run.status !== 0 || run.error) && !trace.toolCalls.length && !trace.answer.trim()
+    const failures = died ? [`infrastructure: nami ${run.error ? `could not run (${run.error.message})` : `exited with ${run.status}`} and produced no answer${(run.stderr ?? "").trim() ? `: ${(run.stderr ?? "").trim().split("\n").pop()!.slice(0, 120)}` : ""}`] : check(scenario, trace, notes)
     if (teardownError) notes.push(teardownError)
     const usage = trace.usage!
     cost += usage.cost
@@ -100,7 +102,7 @@ for (const scenario of scenarios) {
     for (const f of failures) console.log(`        - ${f}`)
     for (const n of notes) console.log(`        · ${n}`)
     // the history: one line per run, so versions, models and reasoning levels can be compared later
-    appendFileSync(resultsFile, JSON.stringify({ at: new Date().toISOString(), scenario: scenario.name, model, variant: variant ?? "default", pass: !failures.length, seconds, calls: trace.toolCalls.length, usage, failures, notes: notes.length }) + "\n")
+    appendFileSync(resultsFile, JSON.stringify({ at: new Date().toISOString(), scenario: scenario.name, model, variant: variant ?? "default", pass: !failures.length, seconds, calls: trace.toolCalls.length, usage, failures, categories: [...new Set(failures.map(category))], commands: trace.commands.slice(0, 40).map((c) => c.slice(0, 140)), refused: trace.refused.length, handed: trace.handed, notes: notes.length }) + "\n")
   }
   summary.push({ name: scenario.name, passed, runs, seconds: scenarioSeconds })
   if (passed < runs) failed++

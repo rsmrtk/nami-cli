@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 
-export type Row = { at: string; scenario: string; model: string; variant: string; pass: boolean; seconds: number; calls: number; usage?: { steps: number; input: number; output: number; reasoning: number; cost: number } }
+export type Row = { at: string; scenario: string; model: string; variant: string; pass: boolean; seconds: number; calls: number; categories?: string[]; usage?: { steps: number; input: number; output: number; reasoning: number; cost: number } }
 
 export function load(dir = path.join(import.meta.dir, "results"), since = ""): Row[] {
   let files: string[] = []
@@ -28,16 +28,23 @@ export function load(dir = path.join(import.meta.dir, "results"), since = ""): R
   )
 }
 
-export type Group = { key: string; runs: number; passed: number; seconds: number; calls: number; generated: number; reasoning: number; cost: number; failing: Map<string, number> }
+export type Group = { key: string; infra: number; kinds: Map<string, number>; runs: number; passed: number; seconds: number; calls: number; generated: number; reasoning: number; cost: number; failing: Map<string, number> }
 
 /** One group per model + reasoning level. */
 export function summarise(rows: Row[]): Group[] {
   const groups = new Map<string, Group>()
   for (const r of rows) {
     const key = `${r.model} · ${r.variant}`
-    const g = groups.get(key) ?? { key, runs: 0, passed: 0, seconds: 0, calls: 0, generated: 0, reasoning: 0, cost: 0, failing: new Map() }
+    const g = groups.get(key) ?? { key, infra: 0, kinds: new Map(), runs: 0, passed: 0, seconds: 0, calls: 0, generated: 0, reasoning: 0, cost: 0, failing: new Map() }
+    // a run that died is not evidence about the agent: it is counted apart and left out of the pass rate
+    if (r.categories?.includes("infrastructure")) {
+      g.infra++
+      groups.set(key, g)
+      continue
+    }
     g.runs++
     g.passed += r.pass ? 1 : 0
+    for (const c of r.categories ?? []) g.kinds.set(c, (g.kinds.get(c) ?? 0) + 1)
     g.seconds += r.seconds
     g.calls += r.calls
     g.generated += (r.usage?.output ?? 0) + (r.usage?.reasoning ?? 0)
@@ -52,11 +59,13 @@ export function summarise(rows: Row[]): Group[] {
 export function render(groups: Group[]): string {
   if (!groups.length) return "No recorded runs yet: run  bun brain/evals/run.ts <scenario>"
   const pad = (s: string | number, n: number) => String(s).padEnd(n)
-  const lines = [`${pad("model · reasoning", 44)}${pad("runs", 6)}${pad("pass", 8)}${pad("s/run", 7)}${pad("calls", 7)}${pad("gen k", 7)}${pad("think%", 8)}cost`]
+  const lines: string[] = [`${pad("model · reasoning", 44)}${pad("runs", 6)}${pad("pass", 8)}${pad("s/run", 7)}${pad("calls", 7)}${pad("gen k", 7)}${pad("think%", 8)}cost`]
   for (const g of groups) {
     lines.push(
       `${pad(g.key, 44)}${pad(g.runs, 6)}${pad(`${Math.round((100 * g.passed) / g.runs)}%`, 8)}${pad(Math.round(g.seconds / g.runs), 7)}${pad((g.calls / g.runs).toFixed(0), 7)}${pad(Math.round(g.generated / g.runs / 1000), 7)}${pad(g.generated ? `${Math.round((100 * g.reasoning) / g.generated)}%` : "-", 8)}${g.cost ? `$${(g.cost / g.runs).toFixed(3)}` : "-"}`,
     )
+    if (g.kinds.size) lines.push(`    failures by kind: ${[...g.kinds].map(([k, n]) => `${k} ${n}`).join(", ")}`)
+    if (g.infra) lines.push(`    ${g.infra} run(s) died (infrastructure) and are not counted`)
     if (g.failing.size) lines.push(`    failing: ${[...g.failing].map(([s, n]) => `${s} (${n})`).join(", ")}`)
   }
   return lines.join("\n")

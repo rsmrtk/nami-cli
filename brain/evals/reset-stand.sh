@@ -17,7 +17,7 @@ case "$stand" in a|b|c) ;; *) echo "usage: $0 [a|b|c]"; exit 2;; esac
 
 A_OBJECTS="deploy/release-web deploy/report-batch deploy/llm-serving cronjob/nightly-sync"
 B_OBJECTS="deploy/orders-api deploy/search-indexer deploy/thumbnailer deploy/orders-web"
-C_OBJECTS="deploy/inventory-api deploy/uploads-api deploy/gateway deploy/billing-worker deploy/cache-crashloop deploy/oom-watcher deploy/retry-storm-sim deploy/batch-importer deploy/gpu-batch job/report-export pvc/uploads-data"
+C_OBJECTS="deploy/inventory-api deploy/uploads-api deploy/gateway deploy/billing-worker deploy/cache-crashloop deploy/oom-watcher deploy/retry-storm-sim deploy/batch-importer deploy/gpu-batch deploy/audit-writer job/report-export pvc/uploads-data"
 
 kubectl --context "$ctx" cluster-info >/dev/null 2>&1 || { echo "cluster $ctx is not reachable"; exit 1; }
 
@@ -66,6 +66,6 @@ case "$stand" in
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-c.yaml" >/dev/null
     mark
     echo "stand c reset:"
-    k get deploy inventory-api uploads-api gateway billing-worker batch-importer gpu-batch cache-crashloop oom-watcher retry-storm-sim --no-headers
+    k get deploy inventory-api uploads-api gateway billing-worker batch-importer gpu-batch audit-writer cache-crashloop oom-watcher retry-storm-sim --no-headers
     ;;
 esac

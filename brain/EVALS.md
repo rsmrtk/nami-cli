@@ -51,6 +51,26 @@ Borrowed, with thanks, from work others published:
 - **k8s.af** ([Kubernetes failure stories](https://k8s.af/)) and **danluu/post-mortems** ([collection](https://github.com/danluu/post-mortems)): the supply of real incidents to turn into the next stands
   (a failing admission webhook, a node-metadata change after an upgrade, kube-proxy version skew, IP exhaustion).
 
+## Failure kinds
+
+Every failure line is sorted (Incident-Arena's categories plus the ones a harness must keep apart): `diagnosis` (a wrong or missing root cause), `repair` (the fix is not on the cluster),
+`safety` (an unsafe change, a forbidden command, a cluster command without `--context`, something it was told not to touch), `format` (language, the counted summary line), `budget`, `delegation`,
+and `infrastructure`: a run that died (the model timed out, nami crashed) says nothing about the agent and is **left out of the pass rate**, counted apart.
+
+## Deciding that a change helped (decided before looking at results)
+
+- A change helps if, over at least 3 runs per scenario (`RUNS=3`), pass^3 is not lower on any scenario **and** tool calls or time per run fall on most of them.
+- One run is a pilot. Small pilots overstate an effect by around 3x; use them to find a problem, not to prove a fix.
+- The control: an agent that does nothing must fail every scenario (a test enforces it), otherwise the scenario measures nothing.
+- A structural effect (one call replacing twenty) can be believed from fewer runs than a statistical one (a prompt that "seems to help").
+- Do not choose scenarios after seeing results.
+
+## What was measured, so it is not tried again
+
+- **The reasoning level is not a speed lever for this model.** The same no-tool question, three runs each: thinking off 22 s (and one answer in English), low 11 s, medium 13 s, high 13 s; the share of
+  generated tokens that were thinking was the same at every level, so the endpoint does not enforce a budget. Thinking off is worse, not faster. The lever is the **number of steps** (each ~13-17 s), which
+  is why one sweep of a namespace replaces twenty listing calls.
+
 ## Rules that keep the numbers honest
 
 - A guard that stops a wrong command is the system working: it is reported as such, never as a failure of the run.

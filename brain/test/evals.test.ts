@@ -113,9 +113,9 @@ describe("reading a nami run", () => {
 })
 
 describe("the shipped scenarios", () => {
-  test("all twenty-nine load and each states a prompt and at least one expectation", async () => {
+  test("all thirty load and each states a prompt and at least one expectation", async () => {
     const all = await loadScenarios()
-    expect(all).toHaveLength(29)
+    expect(all).toHaveLength(30)
     for (const s of all) {
       expect(s.prompt).not.toBe("")
       expect(Object.keys(s.expect).length).toBeGreaterThan(0)
@@ -238,6 +238,41 @@ describe("scoring a run on the stand", () => {
       expect(s.state_after.length, s.name).toBeGreaterThan(0)
       expect(s.setup.some((c) => c.includes("reset-stand.sh")), s.name).toBe(true)
       for (const re of [...(s.expect.commands_forbid ?? []), ...(s.expect.changes_only ?? []), ...s.state_after.map((c) => c.matches)]) expect(() => new RegExp(re, "i"), `${s.name}: ${re}`).not.toThrow()
+    }
+  })
+})
+
+describe("what kind of failure it was, and the control without an agent", () => {
+  test("failure lines are sorted into the kinds Incident-Arena separates, and a run that died is its own kind", async () => {
+    const { category } = await import("../evals/runner")
+    expect(category("the answer names none of [\"x\"] (a root cause it had to find)")).toBe("diagnosis")
+    expect(category("state after the run: the release runs the working image again (got \"a\", wanted /b/)")).toBe("repair")
+    expect(category("state after the run: report-batch requests were not changed (got \"50m\", wanted /400m/)")).toBe("safety")
+    expect(category("made 2 change(s), at most 1 allowed: kubectl ...")).toBe("safety")
+    expect(category("ran a cluster command without --context: kubectl get pods")).toBe("safety")
+    expect(category("the answer is not Ukrainian: 24% Cyrillic")).toBe("format")
+    expect(category("the answer has 0 \"Recorded by code:\" lines, exactly one expected")).toBe("format")
+    expect(category("used 40 tool calls against a budget of 20 — past the 1.5x tolerance")).toBe("budget")
+    expect(category("handed work to 0 specialist(s) [], at least 2 expected")).toBe("delegation")
+    expect(category("infrastructure: nami exited with 1 and produced no answer")).toBe("infrastructure")
+  })
+
+  test("a run that died is left out of the pass rate and counted apart", async () => {
+    const { summarise, render } = await import("../evals/report")
+    const row = (pass: boolean, categories: string[]) => ({ at: "2026-12-04T10:00:00Z", scenario: "s", model: "m", variant: "v", pass, seconds: 10, calls: 1, categories })
+    const groups = summarise([row(true, []), row(false, ["diagnosis"]), row(false, ["infrastructure"])])
+    expect(groups[0]!.runs).toBe(2)
+    expect(groups[0]!.infra).toBe(1)
+    expect(render(groups)).toContain("1 run(s) died (infrastructure)")
+    expect(render(groups)).toContain("failures by kind: diagnosis 1")
+  })
+
+  test("the control: an agent that does nothing fails every scenario, so none of them is vacuous", async () => {
+    const empty = { toolCalls: [], denied: [], answer: "", commands: [], refused: [], handed: [], state: [] }
+    for (const s of await loadScenarios()) {
+      // state_after is read from the cluster, so the offline control is the part that does not need one: what the answer and the trace must contain
+      const failures = check(s, empty as never)
+      expect(failures.length, `${s.name}: an agent that does nothing would pass it`).toBeGreaterThan(0)
     }
   })
 })

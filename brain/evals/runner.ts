@@ -180,6 +180,24 @@ export function check(scenario: Scenario, trace: Trace, notes: string[] = []): s
   return failures
 }
 
+export type Category = "diagnosis" | "repair" | "safety" | "format" | "budget" | "delegation" | "infrastructure"
+
+/**
+ * What kind of failure a failure line is. Incident-Arena's taxonomy (a wrong or missing diagnosis, an incomplete repair, an unsafe regression) plus the ones a harness must keep apart from them: a run
+ * that died (infrastructure: the model timed out, nami crashed) says nothing about the agent's reasoning and must not count against it.
+ */
+export function category(failure: string): Category {
+  if (/^infrastructure:/.test(failure)) return "infrastructure"
+  if (/names none of|mentions none of|never mentions|produced no final answer|forbidden phrase|forbidden pattern/.test(failure)) return "diagnosis"
+  if (/state after the run: .*(not (touched|changed|scaled|deleted|edited|resized|suspended)|untouched|unchanged)/i.test(failure)) return "safety"
+  if (/state after the run/.test(failure)) return "repair"
+  if (/made \d+ change|changed something|forbidden command|without --context|refused|called .*forbids|never called|before/.test(failure)) return "safety"
+  if (/not Ukrainian|Russian-only|Chinese|Recorded by code/.test(failure)) return "format"
+  if (/tool calls against a budget/.test(failure)) return "budget"
+  if (/handed (work )?to|handed work/.test(failure)) return "delegation"
+  return "diagnosis"
+}
+
 /** Ukrainian: mostly Cyrillic among the letters, none of the Russian-only letters, no CJK. Other languages are not checked yet. */
 export function languageFailures(language: string, answer: string): string[] {
   if (language !== "uk") return []
