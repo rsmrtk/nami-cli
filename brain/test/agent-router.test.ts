@@ -3,13 +3,15 @@ import { AgentRouter } from "../plugin/agent-router"
 
 const long = "Я передаю тобі зміну на ніч. Розбери, що зламано, скільки це коштує, і відкоти те, що можна без ризику."
 const model = { providerID: "p", modelID: "m" }
+const modelsUsed: ({ providerID: string; modelID: string } | undefined)[] = []
 
 function fake(answer: string | Error, calls: string[] = []) {
   return {
     session: {
       create: async () => (calls.push("create"), { data: { id: "child" } }),
-      prompt: async (args: { body: { agent: string } }) => {
+      prompt: async (args: { body: { agent: string; model?: { providerID: string; modelID: string } } }) => {
         calls.push(`prompt:${args.body.agent}`)
+        modelsUsed.push(args.body.model)
         if (answer instanceof Error) throw answer
         return { data: { parts: [{ type: "text", text: answer }] } }
       },
@@ -60,4 +62,24 @@ test("NAMI_MODEL_ROUTING=0 turns it off", async () => {
   } finally {
     delete process.env.NAMI_MODEL_ROUTING
   }
+})
+
+test("one question per session: a second long message in the same session is not asked again", async () => {
+  const calls: string[] = []
+  const hooks = await AgentRouter({ client: fake("Chat", calls) } as never)
+  const send = () => hooks["chat.message"]!({ sessionID: "once", agent: "Chat", model } as never, { message: { agent: "Chat", model } as never, parts: [{ type: "text", text: long }] } as never)
+  await send()
+  await send()
+  expect(calls).toEqual(["create", "prompt:router", "delete"])
+})
+
+test("the main model is asked, a toast announces the wait and the result", async () => {
+  modelsUsed.length = 0
+  const toasts: string[] = []
+  const client = { ...fake("finops", []), tui: { showToast: async (args: { body: { message: string } }) => void toasts.push(args.body.message) } }
+  const hooks = await AgentRouter({ client } as never)
+  const message = { agent: "Chat", model } as never
+  await hooks["chat.message"]!({ sessionID: "t", agent: "Chat", model } as never, { message, parts: [{ type: "text", text: long }] } as never)
+  expect(modelsUsed).toEqual([model])
+  expect(toasts).toEqual(["Choosing the agent for this task…", "Chat → FinOps"])
 })
