@@ -1,0 +1,125 @@
+import { expect, test } from "bun:test"
+import { analyze, cpuCores, memBytes, render } from "../tool/_shared/triage"
+
+const now = Date.parse("2026-12-04T15:00:00Z")
+const minutesAgo = (n: number) => new Date(now - n * 60_000).toISOString()
+const meta = (name: string, extra: Record<string, unknown> = {}) => ({ name, namespace: "demo", creationTimestamp: minutesAgo(600), ...extra })
+const owner = (kind: string, name: string) => [{ kind, name, controller: true }]
+
+const pod = (name: string, status: Record<string, unknown>, spec: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({ kind: "Pod", metadata: meta(name, extra), spec: { containers: [{ name: "c" }], ...spec }, status: { phase: "Running", ...status } })
+const running = (restarts = 0, last?: Record<string, unknown>, ready = true) => ({ containerStatuses: [{ name: "c", ready, restartCount: restarts, state: { running: {} }, ...(last ? { lastState: { terminated: last } } : {}) }] })
+
+const fixture = {
+  items: [
+    // llm-serving: Running, never Ready, probe reads a file under a path nothing is mounted at; two ReplicaSets
+    { kind: "Deployment", metadata: meta("llm-serving"), spec: { replicas: 1, template: { spec: { containers: [{ name: "server", resources: { requests: { cpu: "100m", memory: "128Mi" } } }] } } }, status: { availableReplicas: 0, conditions: [{ type: "Progressing", status: "True" }] } },
+    { kind: "ReplicaSet", metadata: meta("llm-serving-aaa", { ownerReferences: owner("Deployment", "llm-serving"), annotations: { "deployment.kubernetes.io/revision": "1" } }), spec: { replicas: 0, template: { spec: { containers: [{ image: "busybox" }] } } }, status: { readyReplicas: 0 } },
+    pod("llm-serving-aaa-x1", { ...running(0, undefined, false) }, { containers: [{ name: "c", readinessProbe: { exec: { command: ["sh", "-c", "test -f /models/qwen/ready"] } } }] }, { ownerReferences: owner("ReplicaSet", "llm-serving-aaa") }),
+    // release-web: a rollout stuck on a bad tag while the old revision serves
+    { kind: "Deployment", metadata: meta("release-web"), spec: { replicas: 2, template: { spec: { containers: [{ name: "app" }] } } }, status: { availableReplicas: 2, conditions: [{ type: "Progressing", status: "True" }] } },
+    { kind: "ReplicaSet", metadata: meta("release-web-old", { ownerReferences: owner("Deployment", "release-web"), annotations: { "deployment.kubernetes.io/revision": "1" } }), spec: { replicas: 2, template: { spec: { containers: [{ image: "busybox:1.36" }] } } }, status: { readyReplicas: 2 } },
+    { kind: "ReplicaSet", metadata: meta("release-web-new", { ownerReferences: owner("Deployment", "release-web"), annotations: { "deployment.kubernetes.io/revision": "2" } }), spec: { replicas: 1, template: { spec: { containers: [{ image: "busybox:9.99-no-such-tag" }] } } }, status: { readyReplicas: 0 } },
+    pod("release-web-new-p", { phase: "Pending", containerStatuses: [{ name: "c", ready: false, restartCount: 0, state: { waiting: { reason: "ImagePullBackOff", message: 'Back-off pulling image "busybox:9.99-no-such-tag"' } } }] }, {}, { ownerReferences: owner("ReplicaSet", "release-web-new") }),
+    // payments-api: a bare pod that exits 1 every time
+    pod("payments-api", { containerStatuses: [{ name: "c", ready: false, restartCount: 9, state: { waiting: { reason: "CrashLoopBackOff", message: "back-off 5m0s restarting failed container" } }, lastState: { terminated: { reason: "Error", exitCode: 1 } } }] }),
+    // a missing Secret, and an OOM kill at a tiny limit
+    pod("billing-worker", { phase: "Pending", containerStatuses: [{ name: "c", ready: false, restartCount: 0, state: { waiting: { reason: "CreateContainerConfigError", message: 'secret "billing-secret" not found' } } }] }),
+    pod("search-indexer-p", { containerStatuses: [{ name: "c", ready: false, restartCount: 12, state: { waiting: { reason: "CrashLoopBackOff" } }, lastState: { terminated: { reason: "OOMKilled", exitCode: 137 } } }] }, { containers: [{ name: "c", resources: { limits: { memory: "16Mi" } } }] }),
+    // names lie: both of these are healthy; one only restarted after sleep 36000 ended cleanly
+    pod("crash-loop", { ...running() }),
+    pod("oom-killed", { ...running(1, { reason: "Completed", exitCode: 0 }) }),
+    pod("job-done-x", { phase: "Succeeded" }),
+    // a stuck volume claim and a nightly job that cannot pull
+    { kind: "PersistentVolumeClaim", metadata: meta("uploads"), spec: { storageClassName: "fast-ssd" }, status: { phase: "Pending" } },
+    { kind: "Event", type: "Warning", reason: "ProvisioningFailed", message: 'storageclass.storage.k8s.io "fast-ssd" not found', lastTimestamp: minutesAgo(5), involvedObject: { kind: "PersistentVolumeClaim", name: "uploads" } },
+    { kind: "CronJob", metadata: meta("nightly-sync"), spec: { schedule: "*/5 * * * *", jobTemplate: { spec: { template: { spec: { containers: [{ image: "registry.invalid/x:1" }] } } } } } },
+    { kind: "Job", metadata: meta("nightly-sync-1", { ownerReferences: owner("CronJob", "nightly-sync") }), status: { failed: 1 } },
+    { kind: "Job", metadata: meta("nightly-sync-2", { ownerReferences: owner("CronJob", "nightly-sync") }), status: { failed: 1 } },
+    pod("nightly-sync-1-p", { phase: "Pending", containerStatuses: [{ name: "c", ready: false, restartCount: 0, state: { waiting: { reason: "ImagePullBackOff", message: "no such host" } } }] }, {}, { ownerReferences: owner("Job", "nightly-sync-1") }),
+    pod("nightly-sync-2-p", { phase: "Pending", containerStatuses: [{ name: "c", ready: false, restartCount: 0, state: { waiting: { reason: "ImagePullBackOff", message: "no such host" } } }] }, {}, { ownerReferences: owner("Job", "nightly-sync-2") }),
+    // a healthy workload that reserves a lot, and a service with no endpoints
+    { kind: "Deployment", metadata: meta("report-batch"), spec: { replicas: 3, template: { spec: { containers: [{ name: "app", resources: { requests: { cpu: "400m", memory: "512Mi" } } }] } } }, status: { availableReplicas: 3, readyReplicas: 3 } },
+    { kind: "Service", metadata: meta("orders"), spec: { selector: { app: "orders" } } },
+  ],
+}
+
+test("units are read as numbers and an unknown shape is zero, not a guess", () => {
+  expect(cpuCores("400m")).toBeCloseTo(0.4)
+  expect(cpuCores("2")).toBe(2)
+  expect(cpuCores("weird")).toBe(0)
+  expect(memBytes("512Mi")).toBe(512 * 1024 * 1024)
+  expect(memBytes("1Gi")).toBe(1024 ** 3)
+  expect(memBytes("???")).toBe(0)
+})
+
+test("every fault of the stands is found, under the workload that owns it, from status and not from names", () => {
+  const t = analyze(fixture, now)
+  const find = (owner: string, what: RegExp) => t.findings.find((f) => f.owner === owner && what.test(f.what))
+  expect(find("Deployment/llm-serving", /not Ready/)?.hint).toContain("/models/qwen/ready") // the probe file with no volume mounted there
+  expect(find("Deployment/release-web", /rollout stuck/)?.evidence).toMatch(/revision 2 \(busybox:9\.99-no-such-tag\).*revision 1 \(busybox:1\.36\).*2\/2/)
+  expect(find("Pod/payments-api", /CrashLoopBackOff/)?.severity).toBe("critical")
+  expect(find("Pod/billing-worker", /CreateContainerConfigError/)?.hint).toContain("does not exist")
+  expect(find("Pod/search-indexer-p", /OOMKilled/)?.evidence).toContain("limit 16Mi")
+  expect(find("Pod/search-indexer-p", /OOMKilled/)?.hint).toContain("cutting it makes it worse")
+  expect(find("PersistentVolumeClaim/uploads", /Pending/)?.evidence).toContain("fast-ssd")
+  expect(find("Service/orders", /no ready endpoints/)).toBeDefined()
+})
+
+test("two failing jobs of one CronJob are one finding about the CronJob", () => {
+  const t = analyze(fixture, now)
+  const jobs = t.findings.filter((f) => f.owner === "CronJob/nightly-sync")
+  expect(jobs.map((f) => f.what).sort()).toEqual(["2 failed job(s), none succeeded", "ImagePullBackOff"])
+  expect(jobs.find((f) => f.what === "ImagePullBackOff")?.count).toBe(2)
+})
+
+test("names that sound like faults are not findings, and a restart after a clean exit is information", () => {
+  const t = analyze(fixture, now)
+  expect(t.findings.some((f) => f.owner === "Pod/crash-loop")).toBe(false)
+  const restart = t.findings.find((f) => f.owner === "Pod/oom-killed")
+  expect(restart?.severity).toBe("info")
+  expect(restart?.what).toBe("restarted after a clean exit")
+  expect(t.findings.some((f) => f.owner.includes("job-done"))).toBe(false)
+})
+
+test("severity orders the output, healthy workloads and reservations are listed, and what was not looked at is said", () => {
+  const t = analyze(fixture, now)
+  const order = t.findings.map((f) => f.severity)
+  expect(order).toEqual([...order].sort((a, b) => ({ critical: 0, warning: 1, info: 2 })[a] - ({ critical: 0, warning: 1, info: 2 })[b]))
+  expect(t.healthy).toContain("Deployment/report-batch 3/3")
+  expect(t.healthy.some((h) => h.startsWith("Deployment/llm-serving"))).toBe(false)
+  const text = render(t, "namespace demo")
+  expect(text).toContain("RESERVED")
+  expect(text).toContain("Deployment/report-batch 1200m/1536Mi")
+  expect(text).toContain("NOT LOOKED AT")
+  expect(text).toContain("NOT PROBLEMS")
+})
+
+test("an empty namespace is an empty answer, not an error", () => {
+  const t = analyze({ items: [] }, now)
+  expect(t.findings).toEqual([])
+  expect(render(t, "namespace empty")).toContain("0 problem(s)")
+})
+
+test("a Job of its own that ran out of retries, a stuck autoscaler, a backend that does not exist and a node that is not Ready are found", () => {
+  const t = analyze(
+    {
+      items: [
+        { kind: "Job", metadata: meta("report-export"), status: { failed: 2, conditions: [{ type: "Failed", status: "True", reason: "BackoffLimitExceeded", message: "Job has reached the specified backoff limit" }] } },
+        { kind: "Job", metadata: meta("made-by-cron", { ownerReferences: owner("CronJob", "c") }), status: { failed: 1 } },
+        { kind: "HorizontalPodAutoscaler", metadata: meta("web"), status: { conditions: [{ type: "ScalingActive", status: "False", reason: "FailedGetResourceMetric", message: "no metrics" }] } },
+        { kind: "Ingress", metadata: meta("shop"), spec: { rules: [{ http: { paths: [{ path: "/", backend: { service: { name: "shop-svc" } } }] } }] } },
+        { kind: "Node", metadata: meta("n1"), status: { conditions: [{ type: "Ready", status: "False", reason: "KubeletNotReady", message: "runtime down" }, { type: "MemoryPressure", status: "True", message: "low" }] } },
+        { kind: "PodDisruptionBudget", metadata: meta("db"), status: { disruptionsAllowed: 0, expectedPods: 2, currentHealthy: 2 } },
+      ],
+    },
+    now,
+  )
+  const find = (owner: string) => t.findings.find((f) => f.owner === owner)
+  expect(find("Job/report-export")?.what).toBe("Job failed")
+  expect(find("Job/made-by-cron")).toBeUndefined() // its CronJob owns the finding
+  expect(find("HorizontalPodAutoscaler/web")?.evidence).toContain("FailedGetResourceMetric")
+  expect(find("Ingress/shop")?.evidence).toContain("shop-svc")
+  expect(find("Node/n1")?.what).toBe("node not Ready")
+  expect(t.findings.some((f) => f.owner === "Node/n1" && f.what === "MemoryPressure")).toBe(true)
+  expect(find("PodDisruptionBudget/db")?.severity).toBe("info")
+})
