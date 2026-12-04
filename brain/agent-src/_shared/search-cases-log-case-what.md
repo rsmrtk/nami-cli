@@ -1,0 +1,1 @@
+- search-cases / log-case: what was found on this resource before, what was decided, and what the change actually measured afterwards. A saving counts only with a measured before, a measured after, and confounders checked — otherwise the case says pending measurement

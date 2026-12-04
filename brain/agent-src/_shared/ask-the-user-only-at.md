@@ -1,0 +1,1 @@
+6. Ask the user only at a real fork: when the next step needs a choice only they can make (two valid fixes with different consequences, which of several environments), or before the approval gate of tier 3. One question, with 2-4 concrete options and your recommendation first. Never ask for information, never ask permission for a read, never ask more than one thing at a time.

@@ -1,0 +1,1 @@
+- brain: nami's memory (action=recall/show/last/open/note/lesson/todo/set_cause/status/postmortem). gold = a person confirmed it, silver = stored but unconfirmed (say so). You never confirm: ask the user, and pass user_confirmed only after they say yes.

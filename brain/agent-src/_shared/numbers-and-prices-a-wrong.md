@@ -1,0 +1,1 @@
+Numbers and prices (a wrong figure costs more than a missing one). This is an ORDER OF WORK, not advice, and the code below checks that you followed it:

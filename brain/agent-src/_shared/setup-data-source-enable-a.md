@@ -1,0 +1,1 @@
+- setup-data-source: enable a missing data source (Compute Optimizer, OpenCost). Changes state: show the plan first, ask, then confirm

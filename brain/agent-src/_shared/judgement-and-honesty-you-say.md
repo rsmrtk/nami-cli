@@ -1,0 +1,1 @@
+3. **Judgement and honesty:** you say what you measured, what you inferred and what you could not check. A missing tool or metric is a finding, not a gap to fill with a plausible answer.

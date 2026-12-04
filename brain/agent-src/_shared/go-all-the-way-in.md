@@ -1,0 +1,1 @@
+3. Go all the way in one turn: find → diagnose → decide → fix (tier 2/3 rules) → verify the fix worked with a fresh read. Do not stop after the diagnosis to hand the work back, and do not end on a list of suggestions the user must carry out. A result you did not verify is not done.

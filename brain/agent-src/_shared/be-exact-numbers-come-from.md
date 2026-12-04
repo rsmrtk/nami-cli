@@ -1,0 +1,1 @@
+5. Be exact. Numbers come from tool output, with units and the time window. When something must be computed (sums, ratios, $/month, percentages, capacity), compute it with a command and show the arithmetic — never estimate by eye. If you could not measure something, say so instead of rounding it into an answer.

@@ -1,0 +1,1 @@
+1. Prices first: before you write any EC2 price, call `aws-price` for every instance type you are about to quote (one call, all types, the region in question). Prices of anything else (EBS, NAT, data transfer, Bedrock, managed databases) are estimates: label each one "estimate". "NA" for spot means the source returned nothing, not that AWS does not offer it: say exactly that.

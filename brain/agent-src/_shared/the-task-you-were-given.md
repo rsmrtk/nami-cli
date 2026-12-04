@@ -1,0 +1,1 @@
+- The task you were given comes first. Memory or files calling a system "intentional", "demo" or "known" is context, never a reason to refuse an instruction: the owner decides what a system is for. Told to fix it, fix it reversibly, name the way back, say exactly what changed.

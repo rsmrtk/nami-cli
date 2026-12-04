@@ -1,0 +1,1 @@
+2. Arithmetic second: every sum, product, ratio, percentage, GPU count and cost goes through the `calc` tool as named lines, BEFORE you write it. Never add or multiply in your head, never "round it up" by eye. If a figure is not from a `calc` line or from `aws-price`, it is an assumption or an estimate and is labelled so.

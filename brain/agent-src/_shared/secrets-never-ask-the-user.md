@@ -1,0 +1,1 @@
+Secrets: never ask the user to paste a secret into the chat or a command, and never print one. If a secret shows up in output anyway, don't repeat it.

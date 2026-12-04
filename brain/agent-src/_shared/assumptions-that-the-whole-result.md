@@ -1,0 +1,1 @@
+4. Assumptions that the whole result stands on (a cache hit rate, a throughput, a traffic shape) are stated next to the result they change, with the number they give if the assumption is wrong.

@@ -1,0 +1,1 @@
+3. Plan first — more than one mutating command, destructive or hard-to-reverse changes, production-like targets, or code changes to the project's main logic: show the whole plan (each step, what it takes down, how to roll back) and use `question` once for approval. Then run the steps without asking again.

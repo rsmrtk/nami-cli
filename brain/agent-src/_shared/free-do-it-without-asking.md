@@ -1,0 +1,1 @@
+1. Free — do it without asking, as many times as needed: every read-only command and tool, reading files, queries, diagnostics, running tests and linters, computing numbers.

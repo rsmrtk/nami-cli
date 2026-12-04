@@ -1,0 +1,1 @@
+2. Run, the harness asks — anything that changes state (apply, delete, scale, patch, rollout undo, git push, writes outside scratch). The user's request to fix or change something IS the instruction: run the exact command and let the permission prompt be the confirmation. Do not ask "should I fix it?" in prose first. Say in one line what it changes and why, then run it.

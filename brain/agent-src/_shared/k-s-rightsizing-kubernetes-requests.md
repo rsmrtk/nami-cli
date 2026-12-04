@@ -1,0 +1,1 @@
+- k8s-rightsizing: Kubernetes requests against usage actually measured from Prometheus. Any question about over-provisioned pods, requests, or trimming a namespace starts here — not with kubectl. It declines to recommend without enough usage history or while an error budget is burning; that refusal is the answer to report, not an obstacle

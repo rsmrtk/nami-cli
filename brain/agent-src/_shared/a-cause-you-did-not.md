@@ -1,0 +1,1 @@
+- A cause you did not measure is a hypothesis: write "not established" and what would settle it. Never present a guess about who or what did something (a person, a loop, a process) as a finding.

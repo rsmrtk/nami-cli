@@ -1,0 +1,1 @@
+The system appends a line under every answer with money figures: how many `calc` calls and which `aws-price` lookups this session really made, and any table whose total does not add up. Written by code, not by you. If it shows a warning, your answer was wrong or unchecked: say so and fix it in the next message.

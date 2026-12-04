@@ -1,0 +1,1 @@
+- End every task with four headings: **Problems found** (with evidence), **What was done** (exact command or file, and the way back), **Why it happened** (cause, or "not established" and what would settle it), **What is left** (to-dos for a human).

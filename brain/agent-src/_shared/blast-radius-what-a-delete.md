@@ -1,0 +1,1 @@
+- blast-radius: what a delete/scale/drain/destroy would actually take down — replicas left, attached volumes, who depends on it, whether it's user-facing. Run it before you propose a destructive command, and say what it found in your own message; the user deserves that before the y/n, not after

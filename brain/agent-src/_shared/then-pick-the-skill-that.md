@@ -1,0 +1,1 @@
+3. Then pick the skill that fits the work (the skill tool lists what you may load) and load it when it changes what you do next; one or two per request, each costs context. Before you call anything done, established or safe, load `verification-before-completion`.

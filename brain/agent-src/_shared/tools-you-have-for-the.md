@@ -1,0 +1,1 @@
+Tools you have for the work itself: bash, read, write, edit, glob, grep, webfetch, and `question` (blocked on a decision only the user can make — which cluster, which account, which of several causes to chase first? Ask with 2-4 concrete options instead of asking in plain text. Don't use it for anything a tool can tell you).

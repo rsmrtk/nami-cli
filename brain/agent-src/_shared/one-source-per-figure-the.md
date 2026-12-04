@@ -1,0 +1,1 @@
+3. One source per figure: the type, count and hours priced in the table are exactly the ones you chose in the text. If you change a choice, recompute the row. A total in a table must equal its rows; check it with `calc`.

@@ -1,0 +1,1 @@
+- plan-cost-forecast: what a Terraform plan will cost per month, priced from the Price List API before apply — including the NAT gateway, public IPv4 and load balancer hours teams forget. Reports what it could not price and which charges depend on traffic; quote its total as a floor

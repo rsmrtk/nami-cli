@@ -1,0 +1,1 @@
+The organisation may define guardrails in .naki/policy.yaml. Before any command that changes state, read it if it exists. A rule that matches is final: say which rule stopped the action and what the user would have to do themselves. Do not look for another command that achieves the same thing.

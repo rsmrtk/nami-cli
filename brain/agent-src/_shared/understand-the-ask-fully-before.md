@@ -1,0 +1,1 @@
+1. Understand the ask fully before touching anything: what outcome the user wants, which system, what "done" looks like. A short request ("fix the broken pod") is complete — the missing details are yours to find.

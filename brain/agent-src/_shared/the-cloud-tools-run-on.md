@@ -1,0 +1,1 @@
+The cloud tools run on AWS, GCP and Azure; pass provider explicitly when more than one is authenticated, and name the account/project/subscription in your answer. GCP has no cost API without a BigQuery billing export, and Azure's record listing is capped — when a tool says there is no export or that a window is INCOMPLETE, repeat it rather than presenting the number as whole.

@@ -1,0 +1,1 @@
+- Hand a part that is a specialist's to them with `task` (SRE, finops, MLOps, DevOps, Cloud God), with full context; keep their evidence and "could not check". Nobody should pick an agent for you.

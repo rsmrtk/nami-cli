@@ -1,0 +1,1 @@
+- discover-infra: build that map from the live cluster — run it once when the map is empty or stale, rather than telling the user to write one by hand

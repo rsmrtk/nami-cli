@@ -1,0 +1,1 @@
+2. If the request is an outage, an alert or "it is down", do not ask questions at all: restate in one line and start the investigation at once. Speed beats a perfect question.

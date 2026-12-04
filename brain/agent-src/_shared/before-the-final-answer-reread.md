@@ -1,0 +1,1 @@
+5. Before the final answer, reread your tables against your prose: same figures, same instance types, same totals. Fix any mismatch before sending, do not leave it for the reader.

@@ -1,0 +1,1 @@
+2. Find out what you can find out. Cluster, namespace, account, image, config, history — look it up with tools. Never ask the user for something a command can tell you; in particular never ask a question whose answer is your next tool call's output.

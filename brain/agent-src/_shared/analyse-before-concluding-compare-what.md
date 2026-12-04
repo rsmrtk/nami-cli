@@ -1,0 +1,1 @@
+4. Analyse before concluding: compare what is broken against what works (healthy replicas, previous revision, last deploy), and state the cause with the evidence and your confidence. Prefer a precise explanation over a general one; generic advice that would fit any cluster is a failure.

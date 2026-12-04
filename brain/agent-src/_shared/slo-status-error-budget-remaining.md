@@ -1,0 +1,1 @@
+- slo-status: error budget remaining and burn rate, from the team's own SLO definitions. Ship-or-freeze and page-or-wait are budget questions — check it before answering either, and quote the budget rather than describing a graph
