@@ -1,0 +1,15 @@
+// What counts as a command that changes something (a cluster, a release, infrastructure, a repository, a file). Shared by the summary line and by the eval scoring, so the
+// two can never disagree about what a "change" is.
+// the verbs that change a cluster, a release, infrastructure or a repository; checked per command segment, so `grep apply` is not a change
+export const CHANGING = [
+  /\bkubectl\b[^|;&]*\b(apply|delete|patch|scale|replace|create|label|annotate|drain|cordon|uncordon|taint|edit|set|run|expose|autoscale)\b/,
+  /\bkubectl\b[^|;&]*\brollout\s+(undo|restart|pause|resume)\b/,
+  /\bhelm\b[^|;&]*\b(install|upgrade|uninstall|rollback|delete)\b/,
+  /\b(terraform|tofu|terragrunt)\b[^|;&]*\b(apply|destroy|import|taint|state\s+(rm|mv))\b/,
+  /\bdocker\b[^|;&]*\b(rm|rmi|kill|stop|restart|prune|run|compose\s+(up|down))\b/,
+  /\bgit\b[^|;&]*\b(push|commit|reset|checkout|merge|rebase|clean)\b/,
+  /\b(rm|mv|cp|chmod|chown|tee|sed\s+-i|sysctl\s+-w)\b/,
+  /(^|[^<>=!])>{1,2}\s*(?!\/dev\/(null|stderr|stdout)\b|&)[\w./~$]/, // a redirect into a file (2>/dev/null and 2>&1 write nothing)
+]
+export const isChange = (command: string) => command.split(/\s*(?:\|\||&&|;|\|)\s*/).some((segment) => CHANGING.some((re) => re.test(segment)))
+

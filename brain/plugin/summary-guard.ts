@@ -1,6 +1,7 @@
 import type { Plugin } from "@nami/plugin"
 import { readOnlyVerdict } from "../tool/_shared/autopilot"
 import { redactSecrets } from "../tool/_shared/store/embed"
+import { isChange } from "../tool/_shared/changes"
 
 // Every task ends with a summary the model writes (Problems found / What was done / Why it happened / What is left). A model can describe its
 // own work wrongly, so under it this adds one line of what the tool record shows, counted by code: how many calls, how many were reads, how many
@@ -12,19 +13,6 @@ const tallies = new Map<string, Tally>()
 const finished = new Map<string, Tally>()
 // who answered: the agent of the person's last message in the session (the hook already carries it, so the plugin API does not change)
 const agents = new Map<string, string>()
-
-// the verbs that change a cluster, a release, infrastructure or a repository; checked per command segment, so `grep apply` is not a change
-const CHANGING = [
-  /\bkubectl\b[^|;&]*\b(apply|delete|patch|scale|replace|create|label|annotate|drain|cordon|uncordon|taint|edit|set|run|expose|autoscale)\b/,
-  /\bkubectl\b[^|;&]*\brollout\s+(undo|restart|pause|resume)\b/,
-  /\bhelm\b[^|;&]*\b(install|upgrade|uninstall|rollback|delete)\b/,
-  /\b(terraform|tofu|terragrunt)\b[^|;&]*\b(apply|destroy|import|taint|state\s+(rm|mv))\b/,
-  /\bdocker\b[^|;&]*\b(rm|rmi|kill|stop|restart|prune|run|compose\s+(up|down))\b/,
-  /\bgit\b[^|;&]*\b(push|commit|reset|checkout|merge|rebase|clean)\b/,
-  /\b(rm|mv|cp|chmod|chown|tee|sed\s+-i|sysctl\s+-w)\b/,
-  /(^|[^<>=!])>{1,2}\s*(?!\/dev\/(null|stderr|stdout)\b|&)[\w./~$]/, // a redirect into a file (2>/dev/null and 2>&1 write nothing)
-]
-const isChange = (command: string) => command.split(/\s*(?:\|\||&&|;|\|)\s*/).some((segment) => CHANGING.some((re) => re.test(segment)))
 
 function tally(sessionID: string): Tally {
   let t = tallies.get(sessionID)

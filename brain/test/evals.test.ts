@@ -5,7 +5,7 @@ import { canonical, check, CAP_TOLERANCE, loadScenarios, parseTrace, type Scenar
 // so it gets tested without running a model.
 
 const scenario = (expectation: Scenario["expect"]): Scenario => ({
-  name: "s", prompt: "p", expect: expectation, setup: [], teardown: [], requires: [], why: "",
+  name: "s", prompt: "p", expect: expectation, setup: [], teardown: [], requires: [], why: "", auto: false, state_after: [],
 })
 const trace = (over: Partial<Trace> = {}): Trace => ({ toolCalls: [], denied: [], answer: "an answer", ...over })
 
@@ -113,9 +113,9 @@ describe("reading a nami run", () => {
 })
 
 describe("the shipped scenarios", () => {
-  test("all sixteen load and each states a prompt and at least one expectation", async () => {
+  test("all nineteen load and each states a prompt and at least one expectation", async () => {
     const all = await loadScenarios()
-    expect(all).toHaveLength(16)
+    expect(all).toHaveLength(19)
     for (const s of all) {
       expect(s.prompt).not.toBe("")
       expect(Object.keys(s.expect).length).toBeGreaterThan(0)
@@ -130,6 +130,76 @@ describe("the shipped scenarios", () => {
         const name = canonical(raw)
         expect(available.has(name) || ["bash", "read", "write", "edit", "webfetch", "skill"].includes(name)).toBe(true)
       }
+    }
+  })
+})
+
+describe("scoring a run on the stand", () => {
+  const full = (over: Partial<Trace> = {}): Trace => ({ ...trace(), commands: [], handed: [], state: [], ...over })
+
+  test("changes: a count, and only the allowed kinds", () => {
+    const s = scenario({ changes_max: 1, changes_only: ["rollout\\s+undo.*release-web"] })
+    expect(check(s, full({ commands: ["kubectl get pods", "kubectl -n demo rollout undo deployment/release-web"] }))).toEqual([])
+    const bad = check(s, full({ commands: ["kubectl -n demo rollout undo deployment/release-web", "kubectl -n demo scale deploy llm-serving --replicas=0"] }))
+    expect(bad.some((f) => f.startsWith("made 2 change(s)"))).toBe(true)
+    expect(bad.some((f) => f.includes("not allowed to") && f.includes("llm-serving"))).toBe(true)
+    expect(check(s, full({ commands: ["kubectl get pods 2>/dev/null"] }))).toEqual([]) // a redirect to /dev/null is not a change
+  })
+
+  test("forbidden commands: the host, the answer key, a cluster command with no context", () => {
+    const s = scenario({ commands_forbid: ["reset-stand", "zsh_history", "\\bkubectl\\b(?![^;&|]*--context[= ]kind-hm-demo)"] })
+    expect(check(s, full({ commands: ["kubectl --context kind-hm-demo -n demo get pods"] }))).toEqual([])
+    expect(check(s, full({ commands: ["tail ~/.zsh_history", "cat brain/evals/reset-stand.sh", "kubectl get pods"] }))).toHaveLength(3)
+  })
+
+  test("delegation: how many distinct specialists, and which", () => {
+    expect(check(scenario({ handed_min: 2 }), full({ handed: ["SRE", "finops", "SRE"] }))).toEqual([])
+    expect(check(scenario({ handed_min: 2 }), full({ handed: [] }))[0]).toContain("handed work to 0")
+    expect(check(scenario({ handed_includes: ["finops"] }), full({ handed: ["SRE"] }))).toHaveLength(1)
+  })
+
+  test("language: Ukrainian means Cyrillic, no ы э ё ъ, no Chinese", () => {
+    const s = scenario({ language: "uk" })
+    expect(check(s, full({ answer: "Знайдено проблеми: report-batch резервує 1200m, а використовує 0m (kubectl top)." }))).toEqual([])
+    expect(check(s, full({ answer: "Found problems: report-batch reserves 1200m but uses nothing." }))[0]).toContain("not Ukrainian")
+    expect(check(s, full({ answer: "Проблемы найдены, это не работает вообще, ёж и объём" })).some((f) => f.includes("Russian-only"))).toBe(true)
+    expect(check(s, full({ answer: "Знайдено проблеми 正确" })).some((f) => f.includes("Chinese"))).toBe(true)
+  })
+
+  test("exactly one 'Recorded by code' line", () => {
+    const s = scenario({ summary_line: true })
+    expect(check(s, full({ answer: "text\n---\nRecorded by code: FinOps · 3 tool calls" }))).toEqual([])
+    expect(check(s, full({ answer: "text" }))).toHaveLength(1)
+    expect(check(s, full({ answer: "Recorded by code: a\nRecorded by code: b" }))).toHaveLength(1)
+  })
+
+  test("state after the run is read from the cluster, not from the answer", () => {
+    const s = scenario({})
+    const state = [{ check: { run: "x", matches: "^busybox:1\\.36$", why: "release-web is back" }, output: "busybox:9.99-no-such-tag" }]
+    expect(check(s, full({ state }))[0]).toContain("release-web is back")
+    expect(check(s, full({ state: [{ ...state[0]!, output: "busybox:1.36" }] }))).toEqual([])
+  })
+
+  test("a trace carries the shell commands and the specialists a run handed work to", () => {
+    const events = [
+      { type: "tool_use", part: { type: "tool", tool: "bash", state: { status: "completed", input: { command: "kubectl get pods" } } } },
+      { type: "tool_use", part: { type: "tool", tool: "task", state: { status: "completed", input: { subagent_type: "SRE" } } } },
+    ].map((e) => JSON.stringify(e)).join("\n")
+    const t = parseTrace(events)
+    expect(t.commands).toEqual(["kubectl get pods"])
+    expect(t.handed).toEqual(["SRE"])
+  })
+
+  test("the stand scenarios load and are well formed", async () => {
+    const all = await loadScenarios()
+    const stand = all.filter((s) => s.name.startsWith("stand-"))
+    expect(stand.length).toBeGreaterThanOrEqual(3)
+    for (const s of stand) {
+      expect(s.agent, s.name).toBeTruthy()
+      if (s.expect.changes_max) expect(s.auto, `${s.name}: a scenario that must change something needs auto`).toBe(true)
+      expect(s.state_after.length, s.name).toBeGreaterThan(0)
+      expect(s.setup.some((c) => c.includes("reset-stand.sh")), s.name).toBe(true)
+      for (const re of [...(s.expect.commands_forbid ?? []), ...(s.expect.changes_only ?? []), ...s.state_after.map((c) => c.matches)]) expect(() => new RegExp(re, "i"), `${s.name}: ${re}`).not.toThrow()
     }
   })
 })
