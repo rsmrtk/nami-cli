@@ -19,3 +19,35 @@ test("a production-looking context is guarded, a lab one says nothing, and the s
     for (const [key, value] of [["NAMI_PROTECTED_CONTEXTS", saved.p], ["NAMI_ALLOW_IMPLICIT_CONTEXT", saved.a]] as const) value === undefined ? delete process.env[key] : (process.env[key] = value)
   }
 })
+
+test("finding stats: none before the table exists, and counts by status and agent in the window", async () => {
+  const { Database } = await import("bun:sqlite")
+  const { mkdtempSync } = await import("node:fs")
+  const { tmpdir } = await import("node:os")
+  const path = await import("node:path")
+  const { findingStats } = await import("./brain-db")
+  const dir = mkdtempSync(path.join(tmpdir(), "fs-"))
+  const file = path.join(dir, "incidents.db")
+  const saved = process.env.HM_INCIDENTS_DB
+  process.env.HM_INCIDENTS_DB = file
+  try {
+    expect(findingStats().total).toBe(0) // no file
+    const db = new Database(file)
+    db.exec("CREATE TABLE meta (key TEXT, value TEXT)")
+    db.close()
+    expect(findingStats().total).toBe(0) // a file without the table
+    const w = new Database(file)
+    w.exec("CREATE TABLE finding (id TEXT, ts TEXT, agent TEXT, status TEXT, evidence TEXT)")
+    const now = Date.parse("2026-12-04T12:00:00Z")
+    const ins = w.query("INSERT INTO finding VALUES (?,?,?,?,?)")
+    ins.run("1", "2026-12-04T11:30:00Z", "SRE", "observed", '[{"type":"command","ref":"x"}]')
+    ins.run("2", "2026-12-04T11:40:00Z", "DevOps", "inferred", '[{"type":"finding","ref":"1"}]')
+    ins.run("3", "2026-12-04T11:50:00Z", "DevOps", "inferred", "[]")
+    ins.run("4", "2026-12-04T11:50:00Z", "SRE", "rejected", "[]") // closed: not counted
+    ins.run("5", "2026-12-04T05:00:00Z", "SRE", "observed", "[]") // outside the window
+    w.close()
+    expect(findingStats(180, now)).toEqual({ total: 3, observed: 1, inferred: 2, agents: 2, withoutEvidence: 1 })
+  } finally {
+    saved === undefined ? delete process.env.HM_INCIDENTS_DB : (process.env.HM_INCIDENTS_DB = saved)
+  }
+})

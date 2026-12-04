@@ -45,6 +45,24 @@ export const brainStats = () =>
     { active: undefined as undefined | { num: number; title: string; severity: string; status: string }, todos: 0, silver: 0 },
   )
 
+/**
+ * What the agents of this machine have handed each other in the last three hours (the `finding` table, written by brain/tool/_shared/findings.ts; none yet is fine). Counts only: whether two of them
+ * DISAGREE is decided in one place (findings.ts, with its normalisation), and this does not repeat that logic: the sidebar says how many findings there are and that the asker should read them.
+ */
+export type FindingStats = { total: number; observed: number; inferred: number; agents: number; withoutEvidence: number }
+export const findingStats = (sinceMinutes = 180, now = Date.now()): FindingStats =>
+  read(
+    (db) => {
+      if (!db.query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'finding'").get()) return { total: 0, observed: 0, inferred: 0, agents: 0, withoutEvidence: 0 }
+      const since = new Date(now - sinceMinutes * 60_000).toISOString()
+      const r = db
+        .query("SELECT COUNT(*) AS total, SUM(status = 'observed') AS observed, SUM(status = 'inferred') AS inferred, COUNT(DISTINCT agent) AS agents, SUM(evidence = '[]') AS none FROM finding WHERE ts >= ? AND status IN ('observed','inferred')")
+        .get(since) as { total: number; observed: number | null; inferred: number | null; agents: number; none: number | null }
+      return { total: r.total, observed: r.observed ?? 0, inferred: r.inferred ?? 0, agents: r.agents, withoutEvidence: r.none ?? 0 }
+    },
+    { total: 0, observed: 0, inferred: 0, agents: 0, withoutEvidence: 0 },
+  )
+
 // the kube-context kubectl is using now, read from the kubeconfig (no process is started)
 export function kubeContext(): string {
   try {

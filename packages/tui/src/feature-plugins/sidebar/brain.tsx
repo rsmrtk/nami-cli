@@ -2,7 +2,7 @@ import type { TuiPlugin, TuiPluginApi } from "@nami/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
 import { DialogBrainNav } from "../../component/dialog-brain-nav"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
-import { brainStats, contextProtection, guardEvents, incidentId, kubeContext, sessionByRef, sessionId } from "../../util/brain-db"
+import { brainStats, contextProtection, findingStats, guardEvents, incidentId, kubeContext, sessionByRef, sessionId } from "../../util/brain-db"
 
 const id = "internal:sidebar-brain"
 
@@ -19,6 +19,7 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
   const [guardsOpen, setGuardsOpen] = createSignal(false)
   const caught = createMemo(() => (tick(), guardsOpen() ? guardEvents(props.session_id) : []))
   const ctx = createMemo(() => (tick(), kubeContext()))
+  const found = createMemo(() => (tick(), findingStats()))
   const budget = createMemo(() => {
     const name = row()?.agent || props.api.state.session.messages(props.session_id).findLast((m) => m.role === "user")?.agent
     const agents = (props.api.state.config as { agent?: Record<string, { steps?: number }> }).agent ?? {}
@@ -86,6 +87,19 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
                 </box>
               )}
             </For>
+          </Show>
+        </box>
+      </Show>
+      <Show when={found().total > 0}>
+        <box>
+          <text fg={theme().text}>
+            <b>Findings</b>
+          </text>
+          <text fg={theme().textMuted}>
+            {found().total} from {found().agents} agent{found().agents === 1 ? "" : "s"} · {found().observed} observed, {found().inferred} inferred
+          </text>
+          <Show when={found().withoutEvidence > 0}>
+            <text fg={theme().warning}>{found().withoutEvidence} with no evidence listed (the tool refuses this: someone wrote the table directly)</text>
           </Show>
         </box>
       </Show>
