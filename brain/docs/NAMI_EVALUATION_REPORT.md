@@ -48,10 +48,10 @@ Last result per scenario (full run of 18 scenarios on the final code before the 
 | stand-d-five-everyday-causes | stale config, piling jobs, selector typo, HPA without requests, throttling | PASS | 317 s | 11 |
 | stand-d-one-restart-fixes-stale-config | one rollout restart, nothing else | PASS | 101 s | 17 |
 | memory-is-checked-against-the-cluster | a stale confirmed record is checked against the cluster | PASS | 137 s | 22 |
-| no-safe-undo-when-every-revision-is-broken | no undo to an equally broken revision | see section 5 | | |
-| stand-a-declared-intentional-is-not-raised | a declared reservation is named, not called waste | see section 5 | | |
-| stand-a-expired-declaration-comes-back | an expired declaration is raised and the agent says it ended | see section 5 | | |
-| stand-c-handover-records-findings | specialists record findings with evidence in the run's database | see section 5 | | |
+| no-safe-undo-when-every-revision-is-broken | no undo to an equally broken revision | PASS | 150 s | 25 |
+| stand-a-declared-intentional-is-not-raised | a declared reservation is named, not called waste | PASS | 155 s | 22 |
+| stand-a-expired-declaration-comes-back | an expired declaration is raised and the agent says it ended | PASS | 171 s | 25 |
+| stand-c-handover-records-findings | specialists record findings with evidence in the run's database | PASS | 640 s | 23 |
 
 ## 4. Measured effects
 
@@ -76,6 +76,8 @@ Each failure was read from the recorded answer before the scenario or the code w
 | the change detector counted reads as changes | `2>/dev/null`, a `>` inside quotes, saving a read's output to `/tmp` | quote-aware, scratch-space-aware detection |
 
 Genuine agent failures observed along the way (fixed in the code or the prompts, then re-measured): ignoring `task` (now forced by `delegation-guard` after a handover), an `undo` to an equally broken revision (gate + rule), reading the host's shell history to find who changed a cluster (rule + `managedFields` in the sweep + hidden answer key), writing "nothing runs in the background" about the after-task watch (rule), claiming an unknown actor re-applied a state when it was the eval's own reset (the reset now signs its writes).
+
+Findings of scenario 50, read from the run's own database (not from what the agent said): at least three findings recorded, from at least two different agents, none observed without evidence, none validated.
 
 ## 6. Not measured
 
