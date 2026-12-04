@@ -223,3 +223,33 @@ describe("the infra map", () => {
     expect((await loadInfraMap(tmp.root)).error).toContain("no 'services:' mapping")
   })
 })
+
+describe("silver ages", () => {
+  test("an unconfirmed note is shown with its age, and an old one is stale and ranked below a fresh one", async () => {
+    const { tempRoot } = await import("./helpers")
+    const root = await tempRoot()
+    const saved = process.env.HM_INCIDENTS_DB
+    process.env.HM_INCIDENTS_DB = `${root.root}/incidents.db`
+    try {
+      const { openStore } = await import("../tool/_shared/store/incidents")
+      const { Brain } = await import("../tool/_shared/store/brain")
+      const store = openStore()
+      const brain = new Brain(store)
+      brain.learn("report-batch over-request: sleep pods reserve 1200m and use nothing, patch requests")
+      brain.learn("report-batch over-request: an unknown actor re-applied the requests, find it")
+      const old = new Date(Date.now() - 40 * 86400_000).toISOString()
+      store.db.query("UPDATE knowledge SET ts = ? WHERE body LIKE '%unknown actor%'").run(old)
+      const r = await brain.recall("report-batch over-request", undefined, { limit: 6 })
+      const fresh = r.hits.find((h) => h.text.includes("sleep pods"))!
+      const stale = r.hits.find((h) => h.text.includes("unknown actor"))!
+      expect(fresh.note).toContain("unconfirmed, today")
+      expect(fresh.stale).toBeUndefined()
+      expect(stale.note).toContain("40d old: stale, measure again")
+      expect(stale.stale).toBe(true)
+      expect(r.hits.indexOf(fresh)).toBeLessThan(r.hits.indexOf(stale))
+    } finally {
+      saved === undefined ? delete process.env.HM_INCIDENTS_DB : (process.env.HM_INCIDENTS_DB = saved)
+      await root.cleanup()
+    }
+  })
+})
