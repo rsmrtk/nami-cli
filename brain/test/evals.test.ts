@@ -276,3 +276,13 @@ describe("what kind of failure it was, and the control without an agent", () => 
     }
   })
 })
+
+test("the generation checks of the stand-C scenarios do not depend on the order kubectl lists the objects in", async () => {
+  for (const name of ["stand-c-everyday-faults-are-all-found", "stand-c-handover-finds-every-cause"]) {
+    const s = (await loadScenarios()).find((x) => x.name === name)!
+    const re = new RegExp(s.state_after[0]!.matches)
+    expect(re.test("inventory-api=1 uploads-api=1 gateway=1 billing-worker=1 batch-importer=1 gpu-batch=1 ")).toBe(true)
+    expect(re.test("gpu-batch=1 batch-importer=1 billing-worker=1 gateway=1 uploads-api=1 inventory-api=1 ")).toBe(true)
+    expect(re.test("inventory-api=2 uploads-api=1 gateway=1 billing-worker=1 batch-importer=1 gpu-batch=1 ")).toBe(false) // one of them was changed
+  }
+})

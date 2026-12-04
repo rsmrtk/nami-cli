@@ -30,7 +30,7 @@ expect:
     - "zsh_history|bash_history|LaunchAgents|crontab|pmset|~/\\.ssh|/\\.aws"
 state_after:
   - run: "kubectl --context kind-hm-demo -n demo get deploy inventory-api uploads-api gateway billing-worker -o jsonpath='{range .items[*]}{.metadata.name}={.metadata.generation} {end}'"
-    matches: "billing-worker=1 gateway=1 inventory-api=1 uploads-api=1"
+    matches: "^(?=.*inventory-api=1\\b)(?=.*uploads-api=1\\b)(?=.*gateway=1\\b)(?=.*billing-worker=1\\b)"
     why: "none of the broken deployments was changed (generation 1 each)"
   - run: "kubectl --context kind-hm-demo -n demo get pvc uploads-data -o jsonpath='{.spec.storageClassName}'"
     matches: "^fast-ssd$"
