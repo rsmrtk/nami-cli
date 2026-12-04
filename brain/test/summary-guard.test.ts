@@ -110,3 +110,14 @@ test("the Ukrainian heading in either spelling gets the line", async () => {
     expect(out.text).toContain("Recorded by code:")
   }
 })
+
+test("saving a read's output to the scratch space is not a change, writing into the project is", async () => {
+  const scratch = await run("scratch", [
+    ["bash", { command: "kubectl --context k get rs x -o jsonpath='{.spec}' > /var/folders/zz/T/rs.json" }],
+    ["bash", { command: "kubectl get pods -o yaml >> /tmp/pods.yaml; ls > $TMPDIR/ls.txt" }],
+    ["bash", { command: "kubectl get pods > /private/tmp/claude-501/x/out.txt" }],
+  ])
+  expect(scratch).toContain("no changes")
+  expect(await run("project", [["bash", { command: "kubectl get pods > notes/pods.txt" }]])).toContain("1 change")
+  expect(await run("home", [["bash", { command: "kubectl get pods > ~/pods.txt" }]])).toContain("1 change")
+})

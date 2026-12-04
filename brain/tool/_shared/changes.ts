@@ -9,7 +9,9 @@ export const CHANGING = [
   /\bdocker\b[^|;&]*\b(rm|rmi|kill|stop|restart|prune|run|compose\s+(up|down))\b/,
   /\bgit\b[^|;&]*\b(push|commit|reset|checkout|merge|rebase|clean)\b/,
   /\b(rm|mv|cp|chmod|chown|tee|sed\s+-i|sysctl\s+-w)\b/,
-  /(^|[^<>=!])>{1,2}\s*(?!\/dev\/(null|stderr|stdout)\b|&)[\w./~$]/, // a redirect into a file (2>/dev/null and 2>&1 write nothing)
+  // a redirect into a file. Not a change: 2>/dev/null and 2>&1 write nothing, and output saved to the system's scratch space (/tmp, /var/folders, $TMPDIR) is a note to oneself, not
+  // a change to anything the task is about (a read that keeps its output for the next command was counted as a second change in a real run)
+  /(^|[^<>=!])>{1,2}\s*(?!\/dev\/(null|stderr|stdout)\b|&|\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\/private\/var\/folders\/|\$\{?TMPDIR\b|\$\{?TMP\b)[\w./~$]/,
 ]
 export const isChange = (command: string) => command.split(/\s*(?:\|\||&&|;|\|)\s*/).some((segment) => CHANGING.some((re) => re.test(segment)))
 
