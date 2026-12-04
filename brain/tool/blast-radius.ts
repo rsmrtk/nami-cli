@@ -103,9 +103,12 @@ async function assessKubernetes(target: Target, verb: string, context = ""): Pro
   if (live !== null) {
     const spec = live.spec ?? {}
     const status = live.status ?? {}
-    const replicas = status.readyReplicas ?? status.replicas
+    // kubernetes leaves readyReplicas out when none is ready, so falling back to status.replicas reported the DESIRED count as ready ("2 ready" for a 0/1 deployment)
+    const wanted = status.replicas ?? spec.replicas
+    const replicas = status.readyReplicas ?? (wanted !== undefined ? 0 : undefined)
     if (replicas !== undefined) {
-      findings.push(`currently ${replicas} ready replica(s)`)
+      findings.push(wanted !== undefined && wanted !== replicas ? `currently ${replicas} ready of ${wanted} replica(s)` : `currently ${replicas} ready replica(s)`)
+      if (replicas === 0) findings.push("nothing is ready now: removing it takes no traffic away")
       if (replicas === 1) findings.push("only one replica — this removes the last instance")
     }
 

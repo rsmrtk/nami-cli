@@ -7,9 +7,13 @@ import { execFile } from "node:child_process"
 // policy/evidence layer in front of it, this just runs kubectl directly
 // through box's own permission ask).
 
+// The kubectl context of this call. Without it kubectl uses whichever context is current, and that is often another cluster than the one the task is about
+// (a shift on kind-hm-demo while the shell sits on an EKS cluster). Tool calls run one at a time, so a module variable is enough.
+let context = ""
+
 function run(cmd: string, args: string[]): Promise<string> {
   return new Promise((resolve) => {
-    execFile(cmd, args, { maxBuffer: 256 * 1024 * 1024, timeout: 20_000 }, (error, stdout, stderr) => {
+    execFile(cmd, cmd === "kubectl" && context ? ["--context", context, ...args] : args, { maxBuffer: 256 * 1024 * 1024, timeout: 20_000 }, (error, stdout, stderr) => {
       const out = stdout.trim()
       if (error && (error as NodeJS.ErrnoException).killed) {
         resolve("(timed out after 20s)")
@@ -176,6 +180,10 @@ export default tool({
       .string()
       .describe("Namespace (ignored for node). Defaults to 'default'.")
       .optional(),
+    context: tool.schema
+      .string()
+      .describe("kubectl context (cluster) to read, e.g. 'kind-hm-demo'. Omit it only when the current context is the cluster the task is about; check with `kubectl config current-context`.")
+      .optional(),
   },
   async execute(args, ctx) {
     await ctx.ask({
@@ -185,6 +193,7 @@ export default tool({
       metadata: { resource_type: args.resource_type, name: args.name, namespace: args.namespace },
     })
 
+    context = (args.context ?? "").trim()
     const namespace = args.namespace || "default"
     let sections: string[]
     if (args.resource_type === "pod") sections = await diagnosePod(args.name, namespace)
@@ -198,7 +207,7 @@ export default tool({
     return {
       title: `${args.resource_type}/${args.name}`,
       output,
-      metadata: { resource_type: args.resource_type, name: args.name, namespace, oomKilled: body.includes("OOMKilled") },
+      metadata: { resource_type: args.resource_type, name: args.name, namespace, context, oomKilled: body.includes("OOMKilled") },
     }
   },
 })

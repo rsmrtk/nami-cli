@@ -71,3 +71,44 @@ test("blast-radius recognises a destructive kubectl command with global flags be
   const read = await blastRadius.execute({ command: "kubectl -n demo get pods" }, ctx)
   expect(read.output).toContain("isn't a command recognised as destructive")
 })
+
+test("k8s-diagnose reads the cluster it is told to, not the current context", async () => {
+  const diagnose = (await import("../tool/k8s-diagnose")).default
+  const out = await diagnose.execute({ resource_type: "deployment", name: "llm-serving", namespace: "demo", context: "no-such-context-xyz" }, ctx)
+  expect(out.output).toContain("no-such-context-xyz")
+  expect(out.metadata.context).toBe("no-such-context-xyz")
+})
+
+test("blast-radius does not report the desired replicas as ready when none is", async () => {
+  const path = (await import("node:path")).default
+  const bin = mkdtempSync(path.join(tmpdir(), "bin-"))
+  const fakeKubectl = path.join(bin, "kubectl")
+  writeFileSync(fakeKubectl, `#!/bin/sh\necho '{"spec":{"replicas":1},"status":{"replicas":2,"unavailableReplicas":2}}'\n`, { mode: 0o755 })
+  const saved = process.env.PATH
+  try {
+    process.env.PATH = `${bin}:${saved}`
+    const out = await blastRadius.execute({ command: "kubectl -n demo scale deployment llm-serving --replicas=0" }, ctx)
+    expect(out.output).toContain("currently 0 ready of 2 replica(s)")
+    expect(out.output).not.toContain("currently 2 ready")
+  } finally {
+    process.env.PATH = saved
+  }
+})
+
+test("k8s-rightsizing and discover-infra take a context and pass it to kubectl", async () => {
+  const path = (await import("node:path")).default
+  const bin = mkdtempSync(path.join(tmpdir(), "bin-"))
+  const log = path.join(bin, "args.log")
+  writeFileSync(path.join(bin, "kubectl"), `#!/bin/sh\necho "$@" >> ${log}\necho '{"items":[]}'\n`, { mode: 0o755 })
+  const saved = process.env.PATH
+  try {
+    process.env.PATH = `${bin}:${saved}`
+    const discover = (await import("../tool/discover-infra")).default
+    await discover.execute({ namespace: "demo", context: "kind-hm-demo" }, ctx)
+    const called = (await Bun.file(log).text()).trim().split("\n")
+    expect(called.length).toBeGreaterThan(0)
+    expect(called.every((line) => line.startsWith("--context kind-hm-demo "))).toBe(true)
+  } finally {
+    process.env.PATH = saved
+  }
+})

@@ -1,5 +1,5 @@
 import { tool } from "@nami/plugin"
-import { kubectlJson } from "./_shared/kubectl-json"
+import { kubectlJson, useKubectlContext, CONTEXT_ARG_HELP } from "./_shared/kubectl-json"
 import { loadInfraMap, writeInfraMap, type ServiceEntry } from "./_shared/infra-map"
 
 // Ported from naki-cli (naki/agent/discovery.py + tools/discover_infra.py).
@@ -152,8 +152,10 @@ export default tool({
   args: {
     namespace: tool.schema.string().describe("Limit the scan to one namespace. Omit to scan all of them.").optional(),
     write: tool.schema.boolean().describe("Write the result to .naki/infra-map.yaml. Defaults to false — preview first.").optional(),
+    context: tool.schema.string().describe(CONTEXT_ARG_HELP).optional(),
   },
   async execute(args, ctx) {
+    useKubectlContext(args.context)
     const result = await discoverKubernetes(args.namespace)
     if (result.error) return { title: "discover_infra", output: `Error: ${result.error}` }
 

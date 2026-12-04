@@ -1,5 +1,5 @@
 import { tool } from "@nami/plugin"
-import { kubectlJson } from "./_shared/kubectl-json"
+import { kubectlJson, useKubectlContext, CONTEXT_ARG_HELP } from "./_shared/kubectl-json"
 import { settings } from "./_shared/settings"
 import { instant, parseDuration, noPrometheusError } from "./_shared/prometheus"
 import * as Slo from "./_shared/slo"
@@ -260,8 +260,10 @@ export default tool({
   args: {
     namespace: tool.schema.string().describe("Namespace to examine. Omit for every namespace.").optional(),
     window: tool.schema.string().describe("Override the pattern's observation window, e.g. '7d'.").optional(),
+    context: tool.schema.string().describe(CONTEXT_ARG_HELP).optional(),
   },
   async execute(args) {
+    useKubectlContext(args.context)
     if (!settings.prometheusUrl) return { title: "k8s_rightsizing", output: noPrometheusError() }
 
     const { values: k, caveat } = await knobs()

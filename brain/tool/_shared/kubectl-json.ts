@@ -1,5 +1,13 @@
 import { execFile } from "node:child_process"
 
+// The kubectl context of the current tool call. Without it kubectl reads whichever context is current, often another cluster than the one the task names
+// (a shift on kind-hm-demo while the shell sits on an EKS cluster). Tool calls run one at a time, so a module variable is enough.
+let context = ""
+export function useKubectlContext(name?: string) {
+  context = (name ?? "").trim()
+}
+export const CONTEXT_ARG_HELP = "kubectl context (cluster) to read, e.g. 'kind-hm-demo'. Omit it only when the current context is the cluster the task is about."
+
 export function hasKubectl(): Promise<boolean> {
   return new Promise((resolve) => {
     execFile("which", ["kubectl"], (error) => resolve(!error))
@@ -11,7 +19,7 @@ export function hasKubectl(): Promise<boolean> {
 // than thrown, with the error trimmed to something a reader can act on.
 export function kubectlJson(args: string[], timeoutMs = 45_000): Promise<{ data: any | null; error: string }> {
   return new Promise((resolve) => {
-    execFile("kubectl", [...args, "-o", "json"], { maxBuffer: 256 * 1024 * 1024, timeout: timeoutMs }, (error, stdout, stderr) => {
+    execFile("kubectl", [...(context ? ["--context", context] : []), ...args, "-o", "json"], { maxBuffer: 256 * 1024 * 1024, timeout: timeoutMs }, (error, stdout, stderr) => {
       if (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
           resolve({ data: null, error: "kubectl is not installed" })
