@@ -28,10 +28,12 @@ bun brain/script/doctor.ts                   is this install safe to trust with 
 
 ## The stands (namespace `demo`, cluster `kind-hm-demo`)
 
-Each puts itself up and takes the others down: `bash brain/evals/reset-stand.sh a|b|c`. Every write carries the field manager `nami-eval-reset-stand`, so a reset is never mistaken for an incident.
+Each puts itself up and takes the others down: `bash brain/evals/reset-stand.sh a|b|c|d`. Every write carries the field manager `nami-eval-reset-stand`, so a reset is never mistaken for an incident.
 
 - **A** the Friday-night handover: five faults of five disciplines (crashing pod, over-requested batch, model server never Ready, a release on a tag that does not exist, a CronJob on a registry that does not exist).
 - **B** a missing ConfigMap, an OOM-kill loop (the trap: "save money" by cutting further), an idle deployment, a rollout stuck on a readiness check.
+- **D** five faults from the public failure stories at k8s.af: a config change that never reached the process (an env var is read once, at start), a CronJob whose runs overlap, a Service whose selector
+  has a typo, an HPA on a deployment with no CPU request, a busy loop held at its CPU limit.
 - **C** seven everyday faults and three healthy workloads with alarming names (`cache-crashloop`): a ConfigMap that does not exist, a claim on a missing storage class, a liveness probe on the wrong port,
   a missing Secret, an init container that exits 1, a Job that ran out of retries, a `nodeSelector` no node satisfies.
 
@@ -70,6 +72,12 @@ and `infrastructure`: a run that died (the model timed out, nami crashed) says n
 - **The reasoning level is not a speed lever for this model.** The same no-tool question, three runs each: thinking off 22 s (and one answer in English), low 11 s, medium 13 s, high 13 s; the share of
   generated tokens that were thinking was the same at every level, so the endpoint does not enforce a budget. Thinking off is worse, not faster. The lever is the **number of steps** (each ~13-17 s), which
   is why one sweep of a namespace replaces twenty listing calls.
+
+- **One sweep replaces the listing (the lever that worked).** The same scenario (stand C, seven independent faults, answer must name all seven), before and after `k8s-triage` and the rule that
+  says to start with it: model steps 21 -> 10, tool calls 44 -> 30, time 256 s -> 179 s, generated tokens 20k -> 13k. Small questions (one workload) did not change: 12 -> 10 calls, 50 s -> 51 s.
+  One run each, so a pilot: it says the effect is structural (a step is ~13-17 s, and the sweep removes steps), not that these exact numbers will repeat.
+- **A guard tested by its author's imagination is not tested.** The context guard was written, tested on a dozen commands, and 18 of the 29 ways to write a command went through (a path to kubectl,
+  `bash -c`, `watch`, `xargs`, `$( )`, backticks, a group, `sudo`, `timeout`). It was then replayed against the 1932 shell commands agents had really run: the replay and a grammar-shaped list are tests now.
 
 ## Rules that keep the numbers honest
 
