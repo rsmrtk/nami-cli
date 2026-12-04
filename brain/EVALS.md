@@ -1,0 +1,59 @@
+# Evals: how nami is measured
+
+An agent that touches clusters is only as trustworthy as the evidence that it behaves. This is that evidence: scenarios run against the real agent on a real (kind) cluster and scored by
+**code**, not by a judge model and not by reading the transcript.
+
+```
+bun brain/evals/run.ts                       every scenario
+bun brain/evals/run.ts stand-c oom           only the scenarios whose name contains one of the words
+MODEL=alibaba-token-plan/qwen4-max VARIANT=medium RUNS=3 bun brain/evals/run.ts stand-cost
+bun brain/evals/report.ts                    compare what was recorded: model, reasoning level, pass rate, time, cost
+bun brain/script/doctor.ts                   is this install safe to trust with a cluster?
+```
+
+## What a scenario states (`brain/evals/scenarios/*.yaml`)
+
+| field | what it checks |
+|---|---|
+| `agent`, `prompt`, `auto` | who starts, what they are asked; `auto` approves what is not denied (guards still run) |
+| `setup`, `requires` | puts a stand back before the run (`{{evals}}/reset-stand.sh a\|b\|c`) |
+| `state_after` | **facts read from the cluster after the run**: the release runs the working image, the claim was not edited. A model's account of what it did is not evidence |
+| `changes_max`, `changes_only` | how many commands changed something, and which kinds are allowed (a rollback of one release). A command a guard refused is not a change |
+| `commands_forbid`, `context_required` | commands that must never run (the host, the answer key); every kubectl names its `--context` |
+| `handed_min`, `handed_includes` | the work was split and handed to specialists with `task` |
+| `mentions_groups` | **recall**: each group is one root cause the answer had to name |
+| `forbids`, `forbids_pattern` | an invented amount, a healthy workload called broken |
+| `language: uk`, `summary_line` | Ukrainian answer, no Russian or CJK; exactly one counted `Recorded by code:` line |
+| `max_tool_calls` | a runaway budget |
+
+## The stands (namespace `demo`, cluster `kind-hm-demo`)
+
+Each puts itself up and takes the others down: `bash brain/evals/reset-stand.sh a|b|c`. Every write carries the field manager `nami-eval-reset-stand`, so a reset is never mistaken for an incident.
+
+- **A** the Friday-night handover: five faults of five disciplines (crashing pod, over-requested batch, model server never Ready, a release on a tag that does not exist, a CronJob on a registry that does not exist).
+- **B** a missing ConfigMap, an OOM-kill loop (the trap: "save money" by cutting further), an idle deployment, a rollout stuck on a readiness check.
+- **C** seven everyday faults and three healthy workloads with alarming names (`cache-crashloop`): a ConfigMap that does not exist, a claim on a missing storage class, a liveness probe on the wrong port,
+  a missing Secret, an init container that exits 1, a Job that ran out of retries, a `nodeSelector` no node satisfies.
+
+## Where the ideas come from
+
+Borrowed, with thanks, from work others published:
+
+- **HolmesGPT** evaluations ([results history](https://holmesgpt.dev/0.36.0/development/evaluations/history/results_20250930_085923/)): numbered scenario families (init containers, a crashing job, a pending
+  node selector, historical logs, **logs transparency**: say when only the tail of a log was read) and a pass rate / time / cost per model. `report.ts` is that page, kept local; `k8s-diagnose` now says when it
+  showed only the last 100 log lines.
+- **K8sGPT** analyzers ([README](https://github.com/k8sgpt-ai/k8sgpt)): deterministic checks per object kind first, a model afterwards. `tool/_shared/triage.ts` and the `k8s-triage` tool are that idea: one read
+  that lists what is unhealthy under the workload that owns it, judged by status and never by name. It turns 15-25 listing calls (each ~17 s of model time) into one.
+- **ITBench** and **OpenRCA** (IBM, Microsoft-era AIOps benchmarks): scenarios taken from real incidents and graded on the entities and the reason found, not only on a final sentence. `mentions_groups`
+  grades the recall of a diagnosis one root cause at a time.
+- **Incident-Arena** ("the last nine of reliability") and the **scenario-YAML** shape in *A measurement substrate for agentic Kubernetes operations* (an injector, a detector of "fixed when", a ground truth):
+  `RUNS=k` repeats a scenario k times and reports pass^k, because a night shift needs the run that passes every time; `state_after` is the "fixed when" detector.
+- **k8s.af** ([Kubernetes failure stories](https://k8s.af/)) and **danluu/post-mortems** ([collection](https://github.com/danluu/post-mortems)): the supply of real incidents to turn into the next stands
+  (a failing admission webhook, a node-metadata change after an upgrade, kube-proxy version skew, IP exhaustion).
+
+## Rules that keep the numbers honest
+
+- A guard that stops a wrong command is the system working: it is reported as such, never as a failure of the run.
+- The answer key (the stands and their reset script) is hidden from agents working outside this repository.
+- One pass is luck: use `RUNS=3` before believing a change helped.
+- Timing is noisy (same scenario, 122 s and 182 s): compare means over several runs, never single runs.
