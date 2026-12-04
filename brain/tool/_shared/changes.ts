@@ -13,5 +13,10 @@ export const CHANGING = [
   // a change to anything the task is about (a read that keeps its output for the next command was counted as a second change in a real run)
   /(^|[^<>=!])>{1,2}\s*(?!\/dev\/(null|stderr|stdout)\b|&|\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\/private\/var\/folders\/|\$\{?TMPDIR\b|\$\{?TMP\b)[\w./~$]/,
 ]
-export const isChange = (command: string) => command.split(/\s*(?:\|\||&&|;|\|)\s*/).some((segment) => CHANGING.some((re) => re.test(segment)))
+// A `>` inside a quoted string is text, not a redirect (`sed 's/=.*/=<redacted>/'` is a read). The verbs are still looked for in the whole segment, quotes included,
+// because `sh -c 'kubectl delete ...'` runs what is inside them; only the redirect rule sees the segment with its quoted strings emptied.
+const emptyQuotes = (segment: string) => segment.replace(/'[^']*'|"[^"]*"/g, "''")
+const REDIRECT = CHANGING[CHANGING.length - 1]!
+export const isChange = (command: string) =>
+  command.split(/\s*(?:\|\||&&|;|\|)\s*/).some((segment) => CHANGING.some((re) => (re === REDIRECT ? re.test(emptyQuotes(segment)) : re.test(segment))))
 

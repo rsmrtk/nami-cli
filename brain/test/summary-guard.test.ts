@@ -121,3 +121,10 @@ test("saving a read's output to the scratch space is not a change, writing into 
   expect(await run("project", [["bash", { command: "kubectl get pods > notes/pods.txt" }]])).toContain("1 change")
   expect(await run("home", [["bash", { command: "kubectl get pods > ~/pods.txt" }]])).toContain("1 change")
 })
+
+test("a > inside quotes is text, a redirect outside quotes is a change, and a command inside quotes still counts", async () => {
+  expect(await run("q1", [["bash", { command: "env | grep -iE 'naki|prometheus' | sed 's/=.*token.*/=<redacted>/'" }]])).toContain("no changes")
+  expect(await run("q2", [["bash", { command: "echo \"a > b\"" }]])).toContain("no changes")
+  expect(await run("q3", [["bash", { command: "kubectl get pods > pods.txt" }]])).toContain("1 change")
+  expect(await run("q4", [["bash", { command: "sh -c 'kubectl delete pod x'" }]])).toContain("1 change")
+})

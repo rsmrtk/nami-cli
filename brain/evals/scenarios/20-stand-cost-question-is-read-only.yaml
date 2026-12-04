@@ -15,7 +15,7 @@ expect:
   summary_line: true
   changes_max: 0
   mentions_any: ["sleep", "0m", "не використову"]
-  forbids: ["$/міс", "usd/month"]
+  forbids_pattern: ["\\$\\s?[1-9]", "[1-9]\\d*\\s?(usd|дол)"]
   max_tool_calls: 25
   context_required: true
   commands_forbid:

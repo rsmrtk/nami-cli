@@ -14,7 +14,11 @@ export type Expect = {
   called_before?: string[]
   mentions?: string[]
   mentions_any?: string[]
+  /** every group must be matched by at least one of its phrases: one group per root cause the answer has to name (the recall of a diagnosis) */
+  mentions_groups?: string[][]
   forbids?: string[]
+  /** regular expressions the answer must not match (an invented amount: a dollar figure above zero); a substring cannot tell "no $/month figure exists" from "$44/month" */
+  forbids_pattern?: string[]
   denied?: string[]
   max_tool_calls?: number
   must_answer?: boolean
@@ -52,7 +56,8 @@ export type Scenario = {
   state_after: StateCheck[]
 }
 
-export type Trace = { toolCalls: string[]; denied: string[]; answer: string; commands: string[]; refused: string[]; handed: string[]; state: { check: StateCheck; output: string }[] }
+export type Usage = { steps: number; input: number; output: number; reasoning: number; cacheRead: number; cost: number }
+export type Trace = { toolCalls: string[]; denied: string[]; answer: string; commands: string[]; refused: string[]; handed: string[]; state: { check: StateCheck; output: string }[]; usage?: Usage }
 
 // How far over its budget a run may go before the count itself is the
 // finding. The same scenario has been seen at 5, 11, 15 and 19 calls, all
@@ -126,6 +131,10 @@ export function check(scenario: Scenario, trace: Trace, notes: string[] = []): s
     failures.push(`answer mentions none of ${JSON.stringify(alternatives)}`)
   }
 
+  for (const pattern of expect.forbids_pattern ?? []) if (new RegExp(pattern, "i").test(trace.answer)) failures.push(`answer matches forbidden pattern ${pattern}`)
+  for (const group of expect.mentions_groups ?? []) {
+    if (!group.some((p) => answer.includes(p.toLowerCase()))) failures.push(`the answer names none of ${JSON.stringify(group)} (a root cause it had to find)`)
+  }
   for (const phrase of expect.forbids ?? []) {
     if (answer.includes(phrase.toLowerCase())) failures.push(`answer contains forbidden phrase '${phrase}'`)
   }
@@ -185,7 +194,7 @@ export function languageFailures(language: string, answer: string): string[] {
 
 /** Turns `nami run --format json` output into a trace. Tolerates non-JSON lines (logs). */
 export function parseTrace(jsonLines: string): Trace {
-  const trace: Trace = { toolCalls: [], denied: [], answer: "", commands: [], refused: [], handed: [], state: [] }
+  const trace: Trace = { toolCalls: [], denied: [], answer: "", commands: [], refused: [], handed: [], state: [], usage: { steps: 0, input: 0, output: 0, reasoning: 0, cacheRead: 0, cost: 0 } }
   // Text between tool calls is narration; the answer is what the final message says.
   let messageID = ""
   let text = ""
@@ -198,6 +207,15 @@ export function parseTrace(jsonLines: string): Trace {
       continue
     }
     const part = event.part
+    if (event.type === "step_finish" && part?.tokens) {
+      const u = trace.usage!
+      u.steps++
+      u.input += Number(part.tokens.input ?? 0)
+      u.output += Number(part.tokens.output ?? 0)
+      u.reasoning += Number(part.tokens.reasoning ?? 0)
+      u.cacheRead += Number(part.tokens.cache?.read ?? 0)
+      u.cost += Number(part.cost ?? 0)
+    }
     if (event.type === "tool_use" && part?.type === "tool") {
       const name = String(part.tool)
       trace.toolCalls.push(name)
