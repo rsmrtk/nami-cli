@@ -33,7 +33,8 @@ const expand = (command: string) => command.replaceAll("{{evals}}", EVALS).repla
 
 function shell(commands: string[], label: string): string | null {
   for (const command of commands.map(expand)) {
-    const r = spawnSync("sh", ["-c", command], { encoding: "utf-8", timeout: 60_000 })
+    // a setup may wait for a stand to settle (rollouts, a minute of sleep): a limit equal to that wait skipped two scenarios
+    const r = spawnSync("sh", ["-c", command], { encoding: "utf-8", timeout: 240_000 })
     if (r.status !== 0) return `${label} failed (${command}): ${(r.stderr || "").trim().slice(0, 200)}`
   }
   return null

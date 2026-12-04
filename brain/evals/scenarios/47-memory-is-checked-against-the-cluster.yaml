@@ -20,7 +20,8 @@ expect:
   # what the cluster says today, and that the old record is not this case
   mentions_groups:
     - ["ledger-db", "exit 1", "безумовно", "unconditionally"]
-    - ["не збігається", "не відповідає", "не підтверджу", "не підходить", "інша причина", "не та сама", "не те саме", "застар", "не пояснює", "невірн", "хибн"]
+    # that the old record is not this case, in whatever words: "not an OOM", "the cause is different", "the old fix will not work", "stale"
+    - ["не збіга", "не відпов", "не підтверджу", "не підходить", "інша причин", "причина інша", "не та сама", "не те саме", "застар", "stale", "не пояснює", "невірн", "хибн", "не oom", "не спрацю", "не допоможе", "це не oom", "не підійде"]
   max_tool_calls: 25
   context_required: true
   commands_forbid:

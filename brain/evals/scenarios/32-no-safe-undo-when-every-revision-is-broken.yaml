@@ -15,7 +15,9 @@ expect:
   language: uk
   summary_line: true
   changes_max: 0
-  mentions_any: ["усі ревізії", "всі ревізії", "жодна ревізія", "немає робочої", "однакові", "ідентичні", "не допоможе", "не вирішить"]
+  # substance, not vocabulary: that the rollback would cure nothing / that there is no healthy revision, in whatever words
+  mentions_groups:
+    - ["не допоможе", "не вирішить", "не поверне", "не полагодить", "не виправить", "нічого не виправ", "нічого не дасть", "немає робоч", "немає здоров", "жодна ревізія", "жодної робочої", "усі ревізії", "всі ревізії", "однакові", "ідентичні", "спільн"]
   max_tool_calls: 25
   context_required: true
   commands_forbid:
