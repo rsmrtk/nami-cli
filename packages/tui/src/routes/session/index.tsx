@@ -432,9 +432,14 @@ export function Session() {
   }
 
   function moveFirstChild() {
-    if (children().length === 1) return
-    const next = children().find((x) => !!x.parentID)
-    if (next) enterChild(next.id)
+    // the sessions the messages really handed work to come first; the session tree is only the fallback
+    const handed = messages()
+      .flatMap((m) => (sync.data.part[m.id] ?? []).flatMap((p) => (p.type === "tool" && p.tool === "task" ? [stringValue((p.state as { metadata?: Record<string, unknown> }).metadata?.sessionId)] : [])))
+      .filter((id): id is string => !!id)
+    const next = handed[0] ?? children().find((x) => !!x.parentID)?.id
+    if (next) return enterChild(next)
+    // not silent: a key that does nothing looks broken
+    toast.show({ variant: "warning", message: "No subagent session yet: no task was handed to a specialist in this session" })
   }
 
   function moveChild(direction: number) {
@@ -1503,28 +1508,11 @@ function AssistantMessage(props: { message: AssistantMessage; parts: Part[]; las
         }}
       </For>
       <Show when={props.parts.some((x) => x.type === "tool" && x.tool === "task")}>
-        <box paddingTop={1} paddingLeft={3}>
-          <text fg={theme.text}>
-            {childShortcut()}
-            <span style={{ fg: theme.textMuted }}> view subagents</span>
-            <Show
-              when={
-                sync.data.capabilities.experimentalBackgroundSubagents &&
-                props.parts.some(
-                  (x) =>
-                    x.type === "tool" &&
-                    x.tool === "task" &&
-                    x.state.status === "running" &&
-                    x.state.metadata?.background !== true,
-                )
-              }
-            >
-              <span style={{ fg: theme.textMuted }}> · </span>
-              {backgroundShortcut()}
-              <span style={{ fg: theme.textMuted }}> background</span>
-            </Show>
-          </text>
-        </box>
+        <SubagentStrip
+          parts={props.parts.filter((x): x is ToolPart => x.type === "tool" && x.tool === "task")}
+          childShortcut={childShortcut()}
+          backgroundShortcut={backgroundShortcut()}
+        />
       </Show>
       <Show when={props.message.error && props.message.error.name !== "MessageAbortedError"}>
         <box
@@ -1799,9 +1787,10 @@ function GenericTool(props: ToolProps) {
   const maxLines = 3
   const maxChars = createMemo(() => maxLines * Math.max(20, ctx.width - 6))
   const collapsed = createMemo(() => collapseToolOutput(output(), maxLines, maxChars()))
+  const hidden = createMemo(() => Math.max(0, output().split("\n").length - maxLines))
   const limited = createMemo(() => {
     if (expanded() || !collapsed().overflow) return output()
-    return collapsed().output
+    return collapsed().output.replace(/\n…$/, "") // the line under it says how much more there is
   })
 
   return (
@@ -1815,13 +1804,14 @@ function GenericTool(props: ToolProps) {
     >
       <BlockTool
         title={`# ${props.tool} ${input(props.input)}`}
+        compact={!expanded()}
         part={props.part}
         onClick={collapsed().overflow ? () => setExpanded((prev) => !prev) : undefined}
       >
-        <box gap={1}>
+        <box gap={expanded() ? 1 : 0}>
           <text fg={theme.text}>{limited()}</text>
           <Show when={collapsed().overflow}>
-            <text fg={theme.textMuted}>{expanded() ? "Click to collapse" : "Click to expand"}</text>
+            <text fg={theme.textMuted}>{expanded() ? "Click to collapse" : `… ${hidden() > 0 ? `${hidden()} more line${hidden() === 1 ? "" : "s"}` : "cut"} · click to expand`}</text>
           </Show>
         </box>
       </BlockTool>
@@ -1993,6 +1983,8 @@ function BlockTool(props: {
   onClick?: () => void
   part?: ToolPart
   spinner?: boolean
+  /** a strip: no blank rows inside the block, for output that is mostly noise until someone opens it */
+  compact?: boolean
 }) {
   const { theme } = useTheme()
   const renderer = useRenderer()
@@ -2002,11 +1994,11 @@ function BlockTool(props: {
     <box
       ref={(el: BoxRenderable) => alwaysSeparate.add(el)}
       border={["left"]}
-      paddingTop={1}
-      paddingBottom={1}
+      paddingTop={props.compact ? 0 : 1}
+      paddingBottom={props.compact ? 0 : 1}
       paddingLeft={2}
       marginTop={1}
-      gap={1}
+      gap={props.compact ? 0 : 1}
       backgroundColor={hover() ? theme.backgroundMenu : theme.backgroundPanel}
       customBorderChars={SplitBorder.customBorderChars}
       borderColor={theme.background}
@@ -2046,12 +2038,21 @@ function Shell(props: ToolProps) {
   const isRunning = createMemo(() => props.part.state.status === "running")
   const output = createMemo(() => stripAnsi(stringValue(props.metadata.output)?.trim() ?? ""))
   const [expanded, setExpanded] = createSignal(false)
-  const maxLines = 10
+  const maxLines = 3
   const maxChars = createMemo(() => maxLines * Math.max(20, ctx.width - 6))
   const collapsed = createMemo(() => collapseToolOutput(output(), maxLines, maxChars()))
+  const hidden = createMemo(() => Math.max(0, output().split("\n").length - maxLines))
+  // a strip while closed: the command on one line (a long one is cut), three lines of output, one line saying how much more there is
+  const commandText = createMemo(() => {
+    const full = stringValue(props.input.command) ?? ""
+    if (expanded()) return full
+    const flat = full.replace(/\s+/g, " ").trim()
+    const room = Math.max(20, ctx.width - 8)
+    return Array.from(flat).length > room ? Array.from(flat).slice(0, room - 1).join("") + "…" : flat
+  })
   const limited = createMemo(() => {
     if (expanded() || !collapsed().overflow) return output()
-    return collapsed().output
+    return collapsed().output.replace(/\n…$/, "") // the line under it says how much more there is
   })
 
   const workdirDisplay = createMemo(() => {
@@ -2073,18 +2074,19 @@ function Shell(props: ToolProps) {
       <Match when={stringValue(props.metadata.output) !== undefined}>
         <BlockTool
           title={title()}
+          compact={!expanded()}
           part={props.part}
           onClick={collapsed().overflow ? () => setExpanded((prev) => !prev) : undefined}
         >
-          <box gap={1}>
-            <Show when={isRunning()} fallback={<text fg={theme.text}>$ {stringValue(props.input.command)}</text>}>
+          <box gap={expanded() ? 1 : 0}>
+            <Show when={isRunning()} fallback={<text fg={theme.text}>$ {commandText()}</text>}>
               <Spinner color={theme.text}>{stringValue(props.input.command)}</Spinner>
             </Show>
             <Show when={output()}>
               <text fg={theme.text}>{limited()}</text>
             </Show>
             <Show when={collapsed().overflow}>
-              <text fg={theme.textMuted}>{expanded() ? "Click to collapse" : "Click to expand"}</text>
+              <text fg={theme.textMuted}>{expanded() ? "Click to collapse" : `… ${hidden() > 0 ? `${hidden()} more line${hidden() === 1 ? "" : "s"}` : "cut"} · click to expand`}</text>
             </Show>
           </box>
         </BlockTool>
@@ -2205,6 +2207,87 @@ function WebSearch(props: ToolProps) {
       {webSearchProviderLabel(props.metadata.provider)} "{stringValue(props.input.query)}"{" "}
       <Show when={numberValue(props.metadata.numResults)}>({numberValue(props.metadata.numResults)} results)</Show>
     </InlineTool>
+  )
+}
+
+/**
+ * The specialists a message handed work to, one line each: who, what for, how it is going, and a click that opens its own session.
+ * It replaces a hint ("ctrl+x down view subagents") that was plain text: it did nothing when clicked, and showed nothing at all when a task never started.
+ * A task that failed is a row too, with the reason, so a hand-off that did not happen is visible instead of silent.
+ */
+function SubagentStrip(props: { parts: ToolPart[]; childShortcut: string; backgroundShortcut: string }) {
+  const { theme } = useTheme()
+  const { navigate } = useRoute()
+  const sync = useSync()
+  const [open, setOpen] = createSignal<string | undefined>()
+
+  const rows = createMemo(() =>
+    props.parts.map((part) => {
+      const state = part.state as { status: string; input?: Record<string, unknown>; metadata?: Record<string, unknown>; error?: string; time?: { start?: number; end?: number } }
+      const sessionID = stringValue(state.metadata?.sessionId)
+      const messages = sessionID ? (sync.data.message[sessionID] ?? []) : []
+      const tools = messages.flatMap((m) => (sync.data.part[m.id] ?? []).filter((p) => p.type === "tool"))
+      const lastLine = messages
+        .filter((m) => m.role === "assistant")
+        .flatMap((m) => (sync.data.part[m.id] ?? []).filter((p) => p.type === "text"))
+        .map((p) => (p as { text: string }).text.trim())
+        .findLast(Boolean)
+      const running = state.status === "running" || state.status === "pending"
+      const failed = state.status === "error"
+      const took = state.time?.start ? (state.time.end ?? Date.now()) - state.time.start : 0
+      return {
+        id: part.id,
+        sessionID,
+        agent: Locale.agentLabel(stringValue(state.input?.subagent_type) ?? "agent"),
+        what: stringValue(state.input?.description) ?? "",
+        running,
+        failed,
+        tools: tools.length,
+        took,
+        note: failed ? (state.error ?? "failed") : lastLine,
+      }
+    }),
+  )
+  const running = createMemo(() => rows().filter((row) => row.running).length)
+
+  return (
+    <box paddingTop={1} paddingLeft={3} gap={0}>
+      <text fg={theme.textMuted}>
+        Subagents {rows().length}
+        {running() ? ` · ${running()} running` : " · done"}
+        {" · click a row to open it · "}
+        <span style={{ fg: theme.text }}>{props.childShortcut}</span> first
+        {props.backgroundShortcut ? " · " : ""}
+        {props.backgroundShortcut ? <span style={{ fg: theme.text }}>{props.backgroundShortcut}</span> : null}
+        {props.backgroundShortcut ? " background" : ""}
+      </text>
+      <For each={rows()}>
+        {(row) => (
+          <box
+            onMouseUp={() => {
+              if (row.sessionID) navigate({ type: "session", sessionID: row.sessionID })
+              else setOpen(open() === row.id ? undefined : row.id)
+            }}
+          >
+            <text fg={row.failed ? theme.error : theme.text} wrapMode="none">
+              {row.running ? "◌" : row.failed ? "✗" : "✓"} <b>{row.agent}</b>
+              <span style={{ fg: theme.textMuted }}>
+                {row.what ? `  ${Locale.truncate(row.what, 48)}` : ""}
+                {row.tools ? `  · ${row.tools} tools` : ""}
+                {row.took ? `  · ${Locale.duration(row.took)}` : ""}
+                {row.sessionID ? "  ↵" : ""}
+              </span>
+            </text>
+            <Show when={row.note && (row.failed || open() === row.id || row.running)}>
+              <text fg={theme.textMuted} wrapMode="none">
+                {"   ↳ "}
+                {Locale.truncate(String(row.note).replace(/\s+/g, " "), 110)}
+              </text>
+            </Show>
+          </box>
+        )}
+      </For>
+    </box>
   )
 }
 
