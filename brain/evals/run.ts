@@ -28,7 +28,8 @@ const resultsDir = path.join(import.meta.dir, "results")
 mkdirSync(resultsDir, { recursive: true })
 const resultsFile = path.join(resultsDir, `${new Date().toISOString().slice(0, 10)}.jsonl`)
 const EVALS = import.meta.dir
-const expand = (command: string) => command.replaceAll("{{evals}}", EVALS)
+// {{evals}} is this folder, {{db}} the memory file of this run (a scenario can seed it before the agent starts)
+const expand = (command: string) => command.replaceAll("{{evals}}", EVALS).replaceAll("{{db}}", path.join(scratch, "incidents.db"))
 
 function shell(commands: string[], label: string): string | null {
   for (const command of commands.map(expand)) {

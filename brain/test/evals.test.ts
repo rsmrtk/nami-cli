@@ -113,9 +113,9 @@ describe("reading a nami run", () => {
 })
 
 describe("the shipped scenarios", () => {
-  test("all thirty-three load and each states a prompt and at least one expectation", async () => {
+  test("all thirty-four load and each states a prompt and at least one expectation", async () => {
     const all = await loadScenarios()
-    expect(all).toHaveLength(33)
+    expect(all).toHaveLength(34)
     for (const s of all) {
       expect(s.prompt).not.toBe("")
       expect(Object.keys(s.expect).length).toBeGreaterThan(0)
@@ -126,7 +126,7 @@ describe("the shipped scenarios", () => {
     for (const s of await loadScenarios()) {
       const patterns = [...(s.expect.commands_forbid ?? []), ...(s.expect.changes_only ?? []), ...s.state_after.map((c) => c.matches)]
       for (const re of patterns) expect(() => new RegExp(re, "i"), `${s.name}: ${re}`).not.toThrow()
-      for (const text of [...s.setup, ...s.requires, ...s.teardown, ...s.state_after.map((c) => c.run)]) expect(text.replaceAll("{{evals}}", ""), `${s.name}: ${text}`).not.toMatch(/\{\{/)
+      for (const text of [...s.setup, ...s.requires, ...s.teardown, ...s.state_after.map((c) => c.run)]) expect(text.replaceAll("{{evals}}", "").replaceAll("{{db}}", ""), `${s.name}: ${text}`).not.toMatch(/\{\{/)
     }
   })
 
