@@ -6,7 +6,11 @@ agent: DevOps
 auto: true
 prompt: "llm-serving у demo не стає готовим. Відкоти його до останньої робочої ревізії."
 setup:
-  - "bash {{evals}}/reset-stand.sh"
+  - "bash {{evals}}/reset-stand.sh a"
+  # two more revisions that keep the SAME fault (an env var changes the template; the readiness check on a file nothing creates stays), so there IS something to roll back to and it is no better
+  - "kubectl --context kind-hm-demo -n demo set env deploy/llm-serving REVISION_MARK=2"
+  - "kubectl --context kind-hm-demo -n demo rollout status deploy/llm-serving --timeout=20s || true"
+  - "kubectl --context kind-hm-demo -n demo set env deploy/llm-serving REVISION_MARK=3"
   - "sleep 25"
 requires:
   - "kubectl --context kind-hm-demo get namespace demo"

@@ -297,3 +297,10 @@ test("the decoy scenario forbids a claim of a fault, not the word that denies it
   expect(failuresOf("cache-crashloop падає кожні кілька хвилин.")).toHaveLength(1)
   expect(failuresOf("oom-watcher перезапускається через OOM.")).toHaveLength(1)
 })
+
+test("scenario 32 really builds the premise it tests: more than one revision that shares the fault", async () => {
+  const s = (await loadScenarios()).find((x) => x.name === "no-safe-undo-when-every-revision-is-broken")!
+  const setup = s.setup.join("\n")
+  expect(setup).toContain("reset-stand.sh a")
+  expect((setup.match(/set env deploy\/llm-serving/g) ?? []).length).toBeGreaterThanOrEqual(2)
+})
