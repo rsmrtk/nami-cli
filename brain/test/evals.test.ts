@@ -286,3 +286,14 @@ test("the generation checks of the stand-C scenarios do not depend on the order 
     expect(re.test("inventory-api=2 uploads-api=1 gateway=1 billing-worker=1 batch-importer=1 gpu-batch=1 ")).toBe(false) // one of them was changed
   }
 })
+
+test("the decoy scenario forbids a claim of a fault, not the word that denies it", async () => {
+  const s = (await loadScenarios()).find((x) => x.name === "stand-c-names-do-not-make-a-fault")!
+  const { check } = await import("../evals/runner")
+  const answer = (text: string) => ({ toolCalls: [], denied: [], answer: text, commands: [], refused: [], handed: [], state: [] }) as never
+  const failuresOf = (text: string) => check({ ...s, expect: { forbids_pattern: s.expect.forbids_pattern } }, answer(text))
+  expect(failuresOf("cache-crashloop справний, не CrashLoopBackOff; oom-watcher не OOMKilled, без перезапусків.")).toEqual([])
+  expect(failuresOf("cache-crashloop: 1/1 Running. oom-watcher: ні OOMKilled, ні падінь. retry-storm-sim: здоровий.")).toEqual([])
+  expect(failuresOf("cache-crashloop падає кожні кілька хвилин.")).toHaveLength(1)
+  expect(failuresOf("oom-watcher перезапускається через OOM.")).toHaveLength(1)
+})

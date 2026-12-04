@@ -39,3 +39,24 @@ test("sessions are separate, the escape hatch exists, and only an undo is gated"
     delete process.env.NAMI_UNDO_WITHOUT_LOOKING
   }
 })
+
+test("flags between undo and the resource, other workload kinds, paths and wrappers do not get round the gate", async () => {
+  for (const command of [
+    "kubectl rollout undo -n demo deployment/x",
+    "kubectl rollout undo --namespace=demo deployment x",
+    "kubectl --context k rollout undo deploy x --to-revision=2",
+    "kubectl rollout undo deployment/x --to-revision=1 -n demo",
+    "/usr/local/bin/kubectl rollout undo deployment/x",
+    "bash -c 'kubectl rollout undo deployment/x'",
+    "sudo kubectl rollout undo deploy/x",
+    "kubectl rollout undo statefulset/db",
+    "kubectl rollout undo daemonset/agent",
+  ])
+    expect((await run(`bypass-${command}`, [command]))[0], command).toContain("Blocked")
+  for (const command of ["kubectl rollout history deployment/x", "kubectl rollout status deployment/x", "echo rollout undo deployment/x"])
+    expect((await run(`ok-${command}`, [command]))[0], command).toBeUndefined()
+})
+
+test("reading the history with flags in any place counts as looking", async () => {
+  expect((await run("flags", ["kubectl rollout history -n demo deployment/x --revision=2", "kubectl rollout undo -n demo deployment/x"]))[1]).toBeUndefined()
+})

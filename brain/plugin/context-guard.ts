@@ -5,7 +5,7 @@ import { openStore } from "../tool/_shared/store/incidents"
 import { contextVerdict, toolContextVerdict } from "../tool/_shared/kube-context"
 
 // Refuses a cluster command that does not name its kubectl context while the current context looks like production. See tool/_shared/kube-context.ts.
-const TOOLS_WITH_CONTEXT = new Set(["k8s-diagnose", "k8s-rightsizing", "discover-infra"])
+const TOOLS_WITH_CONTEXT = new Set(["k8s-diagnose", "k8s-rightsizing", "discover-infra", "k8s-triage"])
 
 export const ContextGuard: Plugin = async () => ({
   "tool.execute.before": async (input, output) => {

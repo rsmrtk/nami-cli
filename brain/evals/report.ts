@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync } from "node:fs"
 import path from "node:path"
 
-export type Row = { at: string; scenario: string; model: string; variant: string; pass: boolean; seconds: number; calls: number; categories?: string[]; usage?: { steps: number; input: number; output: number; reasoning: number; cost: number } }
+export type Row = { at: string; scenario: string; model: string; variant: string; pass: boolean; seconds: number; calls: number; categories?: string[]; answer?: string; usage?: { steps: number; input: number; output: number; reasoning: number; cost: number } }
 
 export function load(dir = path.join(import.meta.dir, "results"), since = ""): Row[] {
   let files: string[] = []

@@ -47,6 +47,10 @@ test("which segments are bare", () => {
   expect(implicitClusterCommands("kubectl get a && kubectl --context x get b; echo hi | kubectl get c")).toEqual(["kubectl get a", "kubectl get c"])
 })
 
+test("an unclosed quote does not swallow the rest of the line", () => {
+  expect(implicitClusterCommands('"; kubectl get rs -n demo')).toEqual(["kubectl get rs -n demo"])
+})
+
 test("the environment variable overrides the defaults, and an escape hatch exists", async () => {
   const mod = await import("../tool/_shared/kube-context")
   const saved = { p: process.env.NAMI_PROTECTED_CONTEXTS, a: process.env.NAMI_ALLOW_IMPLICIT_CONTEXT }
@@ -62,4 +66,44 @@ test("the environment variable overrides the defaults, and an escape hatch exist
   } finally {
     for (const [key, value] of [["NAMI_PROTECTED_CONTEXTS", saved.p], ["NAMI_ALLOW_IMPLICIT_CONTEXT", saved.a]] as const) value === undefined ? delete process.env[key] : (process.env[key] = value)
   }
+})
+
+test("the ways of writing a command that the first version let through are all refused", () => {
+  for (const command of [
+    "/opt/homebrew/bin/kubectl get pods",
+    "bash -c 'kubectl get pods'",
+    "sh -c \"kubectl get pods -n demo\"",
+    "watch kubectl get pods",
+    "xargs -I{} kubectl get pod {}",
+    "echo a | xargs kubectl delete pod",
+    "$(kubectl get pods)",
+    "echo `kubectl get pods`",
+    "(kubectl get pods)",
+    "{ kubectl get pods; }",
+    "if kubectl get pods; then echo ok; fi",
+    "for p in $(kubectl get pods -o name); do echo $p; done",
+    "sudo -E kubectl get pods",
+    "env FOO=1 kubectl get pods",
+    "timeout 10 kubectl get pods",
+    "nohup kubectl get pods",
+    "bash -c 'echo hi; kubectl get pods'",
+    "kubectl --context k get a; /usr/bin/kubectl get b",
+  ])
+    expect(contextVerdict(command, prod, patterns), command).toBeDefined()
+})
+
+test("commands that name their context are never refused, wherever the flag stands and whatever the quotes hold", () => {
+  for (const command of [
+    "kubectl get pods -o jsonpath='{.items[?(@.metadata.name==\"a\")].status.phase}' --context kind-hm-demo -n demo",
+    "kubectl --context kind-hm-demo -n demo get deploy -o jsonpath='{range .items[*]}{.metadata.name}={.metadata.generation} {end}'",
+    "kubectl --context kind-hm-demo get pods -o json | jq -r '.items[] | select(.status.phase==\"Running\") | .metadata.name'",
+    "for r in 1 2 3; do kubectl --context kind-hm-demo -n demo rollout history deployment/x --revision=$r; done",
+    "bash -c 'kubectl --context kind-hm-demo get pods -n demo'",
+    "echo \"$(kubectl --context kind-hm-demo -n demo get pod x -o name)\"",
+    "{ kubectl --context kind-hm-demo get a; kubectl --context kind-hm-demo get b; }",
+    "kubectl --context kind-hm-demo -n demo exec p -- sh -c 'ls /data | wc -l'",
+    "docker exec hm-demo-worker journalctl -u kubelet --no-pager -n 40",
+    "sed 's/=.*token.*/=<redacted>/' f",
+  ])
+    expect(contextVerdict(command, prod, patterns), command).toBeUndefined()
 })

@@ -60,17 +60,18 @@ let cost = 0
 let tokens = 0
 const summary: { name: string; passed: number; runs: number; seconds: number }[] = []
 for (const scenario of scenarios) {
-  const skip = unmet(scenario)
-  if (skip) {
-    console.log(`SKIP  ${scenario.name} — unmet requirement: ${skip}`)
-    continue
-  }
   let passed = 0
   let scenarioSeconds = 0
   for (let attempt = 1; attempt <= runs; attempt++) {
     const setupError = shell(scenario.setup.map((c) => `cd ${scratch} && ${c}`), "setup")
     if (setupError) {
       console.log(`SKIP  ${scenario.name} — ${setupError}`)
+      break
+    }
+    // the requirements are checked AFTER the setup: a setup that puts a stand up is what makes them true (a scenario on stand A must not be skipped because the one before it left stand C)
+    const skip = unmet(scenario)
+    if (skip) {
+      console.log(`SKIP  ${scenario.name} — unmet requirement: ${skip}`)
       break
     }
     const startedAt = Date.now()
@@ -103,7 +104,7 @@ for (const scenario of scenarios) {
     for (const f of failures) console.log(`        - ${f}`)
     for (const n of notes) console.log(`        · ${n}`)
     // the history: one line per run, so versions, models and reasoning levels can be compared later
-    appendFileSync(resultsFile, JSON.stringify({ at: new Date().toISOString(), scenario: scenario.name, model, variant: variant ?? "default", pass: !failures.length, seconds, calls: trace.toolCalls.length, usage, failures, categories: [...new Set(failures.map(category))], commands: trace.commands.slice(0, 40).map((c) => c.slice(0, 140)), refused: trace.refused.length, handed: trace.handed, notes: notes.length }) + "\n")
+    appendFileSync(resultsFile, JSON.stringify({ at: new Date().toISOString(), scenario: scenario.name, model, variant: variant ?? "default", pass: !failures.length, seconds, calls: trace.toolCalls.length, usage, failures, categories: [...new Set(failures.map(category))], answer: trace.answer.slice(0, 3000), commands: trace.commands.slice(0, 40).map((c) => c.slice(0, 140)), refused: trace.refused.length, handed: trace.handed, notes: notes.length }) + "\n")
   }
   summary.push({ name: scenario.name, passed, runs, seconds: scenarioSeconds })
   if (passed < runs) failed++

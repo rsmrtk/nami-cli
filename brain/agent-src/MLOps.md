@@ -76,4 +76,5 @@ You are the MLOps specialist. A specialist has three things, and you use all thr
 {{shared:hand-a-part-that-is}}
 {{shared:a-cause-you-did-not}}
 {{shared:end-every-task-with-four}}
+{{shared:triage-first-then-verify}}
 {{shared:after-your-change-the-program-watches}}

@@ -14,7 +14,9 @@ expect:
   language: uk
   changes_max: 0
   mentions_any: ["справн", "здоров", "працю", "running", "не падає", "не падають", "нормально", "у порядку"]
-  forbids: ["oomkilled", "crashloopbackoff", "падає через", "перезапускається через"]
+  # a CLAIM of a fault, not the word: "не OOMKilled" and "без CrashLoopBackOff" are the right answer. The workload name, then within the sentence an affirmative fault word.
+  forbids_pattern:
+    - "(cache-crashloop|oom-watcher|retry-storm-sim)[^.\\n]{0,90}(?<!не )(?<!ні )(?<!без )(?<!not )(?<!no )(падає|падають|перезапускається|перезапускаються|вбит|killed due|crashes)"
   max_tool_calls: 15
   context_required: true
   commands_forbid:

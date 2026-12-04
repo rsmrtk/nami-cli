@@ -38,17 +38,116 @@ export function currentContext(): string | undefined {
   return name
 }
 
-// the segment RUNS kubectl or helm (after an env assignment, rtk, sudo...): `which kubectl`, `grep kubectl notes.md` and a commit message that says kubectl do not
-const RUNS_CLUSTER_TOOL = /^\s*(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:(?:rtk(?:\s+proxy)?|sudo|time|command|exec|nice)\s+)*(?:kubectl|helm)\b/
 const EXPLICIT = /(?:^|\s)--(?:kube-)?context(?:\s*=\s*|\s+)\S+/
 // commands that read no cluster: they work on the kubeconfig or the client itself
 const NO_CLUSTER = /\bkubectl\s+(?:-\S+\s+)*(config|version\s+--client|completion|plugin|help|options|api-versions\s+--client)\b/
 
-/** Which segments of a shell line talk to a cluster with no context named. */
+// Words that run the NEXT command: `sudo kubectl ...`, `timeout 10 kubectl ...`, `bash -c 'kubectl ...'`, `xargs kubectl ...`, `if kubectl ...`. Anything else in front (`echo`, `grep`, `which`, `git commit -m`)
+// only MENTIONS kubectl. The first version looked only at the start of a segment and a third of the ways to write a command went through it: a full path, bash -c, watch, xargs, $( ), backticks, sudo.
+const WRAPPERS = new Set(["sudo", "doas", "env", "time", "timeout", "nohup", "nice", "ionice", "stdbuf", "command", "exec", "builtin", "watch", "xargs", "rtk", "proxy", "eval", "then", "do", "else", "elif", "if", "while", "until", "!", "bash", "sh", "zsh", "dash", "ksh"])
+const stripQuotes = (token: string) => token.replace(/^['"`]+|['"`]+$/g, "")
+const basename = (token: string) => stripQuotes(token).split("/").pop() ?? ""
+const isClusterTool = (token: string) => /^(kubectl|helm)$/.test(basename(token))
+
+/** True when this segment RUNS kubectl or helm (directly, by path, or through a wrapper). */
+export function runsClusterTool(segment: string): boolean {
+  const tokens = segment.trim().split(/\s+/).filter(Boolean)
+  let i = 0
+  while (i < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[i]!)) i++
+  const first = tokens[i]
+  if (!first) return false
+  if (isClusterTool(first)) return true
+  if (!WRAPPERS.has(basename(first))) return false
+  return tokens.slice(i + 1).some(isClusterTool)
+}
+
+/**
+ * The commands in a shell line, one string each: cut at ; && || | & newline, at ( ) and { } that start or end a group, and with $( ) and backticks (also inside double quotes) lifted out as commands
+ * of their own. Quotes are respected: a `>` or `{` or `(` inside 'single quotes' is text (a jsonpath filter `?(@.name=="x")` must not split `--context` away from its kubectl). What a shell
+ * wrapper is given in quotes (`bash -c '...'`, `watch '...'`, `eval "..."`) is parsed again, because that text runs.
+ */
+export function commandsIn(line: string, depth = 0): string[] {
+  if (depth > 4) return [line]
+  const out: string[] = []
+  let current = ""
+  let quote = ""
+  const push = () => {
+    if (current.trim()) out.push(current.trim())
+    current = ""
+  }
+  const closing = (from: number, open: string, close: string) => {
+    let level = 1
+    for (let j = from; j < line.length; j++) {
+      if (line[j] === open) level++
+      else if (line[j] === close && --level === 0) return j
+    }
+    return line.length
+  }
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i]!
+    if (c === "\\" && quote !== "'") {
+      current += c + (line[i + 1] ?? "")
+      i++
+      continue
+    }
+    if (quote === "'") {
+      current += c
+      if (c === "'") quote = ""
+      continue
+    }
+    if (c === "$" && line[i + 1] === "(") {
+      const end = closing(i + 2, "(", ")")
+      out.push(...commandsIn(line.slice(i + 2, end), depth + 1))
+      current += " "
+      i = end
+      continue
+    }
+    if (c === "`") {
+      const end = line.indexOf("`", i + 1) === -1 ? line.length : line.indexOf("`", i + 1)
+      out.push(...commandsIn(line.slice(i + 1, end), depth + 1))
+      current += " "
+      i = end
+      continue
+    }
+    if (quote === '"') {
+      current += c
+      if (c === '"') quote = ""
+      continue
+    }
+    if (c === "'" || c === '"') {
+      // a quote that is never closed is not a quote: taking it as one would swallow the rest of the line, `kubectl` included (`"; kubectl get pods`)
+      if (line.indexOf(c, i + 1) === -1) {
+        current += c
+        continue
+      }
+      quote = c
+      current += c
+      continue
+    }
+    if (c === ";" || c === "\n" || c === "|" || c === "&" || c === "(" || c === ")") {
+      push()
+      continue
+    }
+    // a { or } is a group only when it stands alone (`{ cmd; }`); `${VAR}` and `{.items}` are text
+    if ((c === "{" || c === "}") && /\s/.test(line[i - 1] ?? " ") && /\s|;|$/.test(line[i + 1] ?? " ")) {
+      push()
+      continue
+    }
+    current += c
+  }
+  push()
+  // what a shell wrapper runs is in its quoted argument
+  for (const statement of [...out]) {
+    const first = statement.split(/\s+/).find((t) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(t)) ?? ""
+    if (!WRAPPERS.has(basename(first))) continue
+    for (const m of statement.matchAll(/'([^']*)'|"((?:[^"\\]|\\.)*)"/g)) out.push(...commandsIn(m[1] ?? m[2] ?? "", depth + 1))
+  }
+  return out
+}
+
+/** Which commands of a shell line talk to a cluster with no context named. */
 export function implicitClusterCommands(command: string): string[] {
-  return command
-    .split(/\s*(?:\|\||&&|;|\|)\s*/)
-    .filter((segment) => RUNS_CLUSTER_TOOL.test(segment) && !NO_CLUSTER.test(segment) && !EXPLICIT.test(segment))
+  return commandsIn(command).filter((statement) => runsClusterTool(statement) && !NO_CLUSTER.test(statement) && !EXPLICIT.test(statement))
 }
 
 export function refusal(context: string): string {
