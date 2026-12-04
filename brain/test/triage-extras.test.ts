@@ -1,0 +1,46 @@
+import { expect, test } from "bun:test"
+import { declaredFor, parseIntent } from "../tool/_shared/intent"
+import { recentChanges, renderChanges } from "../tool/_shared/triage-changes"
+
+const now = Date.parse("2026-12-04T15:00:00Z")
+const ago = (m: number) => new Date(now - m * 60_000).toISOString()
+const dep = (name: string, fields: Record<string, unknown>[]) => ({ kind: "Deployment", metadata: { name, managedFields: fields } })
+
+test("recent changes: what a person or a pipeline wrote, newest first, without the controllers talking to themselves", () => {
+  const changes = recentChanges(
+    [
+      dep("release-web", [{ manager: "kubectl-set", operation: "Update", time: ago(12) }, { manager: "kube-controller-manager", operation: "Update", time: ago(1), subresource: "status" }]),
+      dep("report-batch", [{ manager: "kubectl-patch", operation: "Update", time: ago(200) }, { manager: "nami-eval-reset-stand", operation: "Update", time: ago(40) }]),
+      dep("old", [{ manager: "kubectl", operation: "Update", time: ago(5000) }]),
+      { kind: "Pod", metadata: { name: "made-by-controller", ownerReferences: [{ kind: "ReplicaSet" }], managedFields: [{ manager: "kubectl", time: ago(2) }] } },
+      { kind: "Node", metadata: { name: "n1", managedFields: [{ manager: "kubectl", time: ago(3) }] } },
+    ],
+    now,
+  )
+  expect(changes.map((c) => `${c.object} ${c.manager} ${c.agoMinutes}`)).toEqual(["Deployment/release-web kubectl-set 12", "Deployment/report-batch nami-eval-reset-stand 40", "Deployment/report-batch kubectl-patch 200"])
+  const text = renderChanges(changes)
+  expect(text).toContain("Deployment/release-web: kubectl-set (Update) 12 min ago")
+  expect(text).toContain("3 h 20 min ago")
+  expect(text).toContain("candidate trigger, not a proven one")
+  expect(renderChanges([])).toContain("none recorded")
+})
+
+test("intent: an exception needs a match, a reason, an owner and an end date; anything less is reported and not applied", () => {
+  const ok = parseIntent("intentional:\n  - match: Deployment/web-ok\n    reason: load generator\n    owner: sre\n    until: 2026-12-31\n")
+  expect(ok.problems).toEqual([])
+  expect(ok.intents).toHaveLength(1)
+  const bad = parseIntent("intentional:\n  - match: Deployment/web-ok\n    reason: because\n  - match: x\n    reason: r\n    owner: o\n    until: soon\n")
+  expect(bad.intents).toEqual([])
+  expect(bad.problems[0]).toContain("missing owner, until")
+  expect(bad.problems[1]).toContain('until "soon" is not a date')
+  expect(parseIntent("not: [valid").problems[0]).toContain("not valid YAML")
+  expect(parseIntent("").problems).toEqual([])
+})
+
+test("intent: a glob, a word from the finding, and an end date after which the finding comes back", () => {
+  const { intents } = parseIntent("intentional:\n  - match: Deployment/web-*\n    what: restart\n    reason: r\n    owner: o\n    until: 2026-12-10\n")
+  expect(declaredFor("Deployment/web-ok", "restarting (Error)", intents, now)?.expired).toBe(false)
+  expect(declaredFor("Deployment/web-ok", "OOMKilled", intents, now)).toBeUndefined() // another finding on the same workload is still raised
+  expect(declaredFor("Deployment/api", "restarting", intents, now)).toBeUndefined()
+  expect(declaredFor("Deployment/web-ok", "restarting", intents, Date.parse("2026-12-12T00:00:00Z"))?.expired).toBe(true)
+})
