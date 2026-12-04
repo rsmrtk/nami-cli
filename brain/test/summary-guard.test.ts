@@ -70,3 +70,43 @@ test("a redirect to /dev/null or &1 writes nothing, a redirect into a file does"
   expect(text).toContain("no changes")
   expect(await run("file", [["bash", { command: "kubectl get pod p -o yaml > p.yaml" }]])).toContain("1 change")
 })
+
+test("an agent that hands work on says to whom, and Chat or Cloud God that handed nothing says so", async () => {
+  const handed = await run("h1", [["bash", { command: "kubectl get pods" }], ["task", { subagent_type: "finops" }], ["task", { subagent_type: "SRE" }], ["task", { subagent_type: "finops" }]])
+  expect(handed).toContain("· no changes · handed to FinOps, SRE")
+  const guard = await SummaryGuard({} as never)
+  await guard["chat.message"]!({ sessionID: "h2", agent: "Cloud God" } as never, { message: {}, parts: [] } as never)
+  await guard["tool.execute.after"]!({ tool: "bash", sessionID: "h2", callID: "c", args: { command: "kubectl get pods" } } as never, { title: "", metadata: {}, output: "" } as never)
+  const alone = { ...done }
+  await guard["experimental.text.complete"]!({ sessionID: "h2", messageID: "m", partID: "p" }, alone)
+  expect(alone.text).toContain("no changes · no specialist called")
+  expect(await run("h3", [["bash", { command: "kubectl get pods" }]])).not.toContain("specialist")
+})
+
+test("a specialist's calls and changes count for the agent that handed the work on", async () => {
+  const guard = await SummaryGuard({} as never)
+  const after = (sessionID: string, tool: string, args: Record<string, unknown>, metadata: Record<string, unknown> = {}) =>
+    guard["tool.execute.after"]!({ tool, sessionID, callID: "c", args } as never, { title: "", metadata, output: "" } as never)
+  // the specialist works in its own session and closes it with its own summary
+  await after("child", "bash", { command: "kubectl get pods" })
+  await after("child", "bash", { command: "kubectl -n demo rollout undo deployment/x" })
+  await after("child", "brain", { action: "note" })
+  await guard["experimental.text.complete"]!({ sessionID: "child", messageID: "m", partID: "p" }, { ...done })
+  // the parent's task call returns, carrying the child's session id
+  await after("parent", "task", { subagent_type: "DevOps" }, { sessionId: "child" })
+  await after("parent", "bash", { command: "kubectl get deploy" })
+  const summary = { ...done }
+  await guard["experimental.text.complete"]!({ sessionID: "parent", messageID: "m", partID: "p" }, summary)
+  expect(summary.text).toContain("2 tool calls · 1 reads · 0 brain records · 1 change · handed to DevOps (3 calls of their own)")
+  expect(summary.text).toContain("- [DevOps] kubectl -n demo rollout undo deployment/x")
+})
+
+test("the Ukrainian heading in either spelling gets the line", async () => {
+  for (const heading of ["Що зроблено", "Що було зроблено", "що було зроблено"]) {
+    const guard = await SummaryGuard({} as never)
+    await guard["tool.execute.after"]!({ tool: "bash", sessionID: `h-${heading}`, callID: "c", args: { command: "kubectl get pods" } } as never, { title: "", metadata: {}, output: "" } as never)
+    const out = { text: `Знайдено проблеми\n- x\n\n${heading}\n- y` }
+    await guard["experimental.text.complete"]!({ sessionID: `h-${heading}`, messageID: "m", partID: "p" }, out)
+    expect(out.text).toContain("Recorded by code:")
+  }
+})
