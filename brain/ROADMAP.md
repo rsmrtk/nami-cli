@@ -13,11 +13,14 @@ Ranked by what it buys per day of work, from what was measured on this project a
 | Logs transparency: say when only the tail of a log was read | HolmesGPT (`logs_transparency` family) | scenario 43; `k8s-diagnose` carries the limit in its output |
 | Stale memory ages, and a stale confirmed record is checked against the cluster | the retrieval-compounding study | scenario 47 |
 | A declared "this is on purpose" with an owner and an end date | what Chat said it lacked: human context | `intent.ts`, scenarios 48-49 |
+| Retry class: a change that may have taken effect is not repeated blind | the reference project (`unknown_outcome`) | `outcome.ts`, `outcome-guard.ts` |
+| Structured findings with evidence, conflicts between specialists found by code | the reference project (observation / inference / unknown), mission of cross-agent knowledge | `findings.ts`, `finding` tool, scenario 50 |
+| Mutation testing of the guards | the reference project (Stryker) | `script/mutate.ts`; two real defects found |
+| Strict private mode | privacy requirement | `private-guard.ts`; unit-tested only |
 
 ## Next, in order
 
-1. **Wire recent changes and declared intentions into the sweep.** Both exist as modules and are tested; the tool must pass `--show-managed-fields` and the project directory. *Why first:* "time is evidence" is the
-   most-cited step of every SRE method and today it costs the agent four calls to reconstruct.
+1. **A per-call result budget** (the reference project's `agentResultBudget`): a registered limit in tokens, over-budget output retained as a referenced file instead of cut. *Why first:* a step costs ~13-17 s and long outputs are the cheap thing left to shrink.
 2. **Webhook and config analyzers** (K8sGPT's default set): a validating or mutating webhook whose service has no endpoints (the Jetstack story: everything it matches is refused), a ConfigMap or Secret that is
    referenced and missing. Needs cluster-scoped reads, so it is an opt-in second call.
 3. **Model comparison table.** Run the stand scenarios on two or three other models available on the token plan and publish pass rate, time and cost per model, as HolmesGPT does per release. The data decides

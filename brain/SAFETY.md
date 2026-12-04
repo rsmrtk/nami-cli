@@ -18,6 +18,9 @@ Run `bun brain/script/doctor.ts` to see whether the guards are installed and on,
 | A **false memory** taken for fact | A note is silver until a person confirms it; the model cannot confirm; silver shows its age and is stale after 14 days; gold ages too | `memory.test.ts`, scenario `memory-is-checked-against-the-cluster` | Nothing stops a person confirming a wrong note |
 | The agent **lies about what it did** | The line under a report is counted by code: calls, reads, records, the commands that really changed something (and what the specialists changed). `number-guard` does the same for money | `summary-guard.test.ts` | The prose above the line is the model's |
 | An exception that **never ends** | `.naki/intent.yaml` entries need a reason, an owner and an end date; after it the finding comes back and says the declaration ended | `triage-extras.test.ts`, scenarios 48-49 | |
+| A change that **may already have taken effect** is repeated blind (a scale or an undo that timed out on the way back) | `outcome-guard`: the output of a change that ends in a timeout or a dropped connection gets a note that the outcome is unknown and forbids the blind retry; the class is read from the text | `outcome.test.ts`, `outcome-guard.test.ts` | The class is inferred from text, not declared by the producer; a tool that hides its error text is not covered |
+| Data **leaving the environment** | `private-guard` with `NAMI_PRIVATE_MODE=1`: web tools, shell commands that reach a non-local host, embeddings at a non-local endpoint and non-local model providers are refused | `private-mode.test.ts`, `boundaries-new.test.ts` | Checks at the places data leaves, not a sandbox: an interpreter that opens a socket itself (`python -c`) is not recognised; a DNS name that merely looks internal must be listed |
+| Specialists' claims **cannot be told from guesses** | `finding`: an observed claim must carry the command, record, file or metric it was seen in; an agent cannot validate; disagreements between agents are shown by code | `findings.test.ts`, `finding-tool.test.ts` | Evidence is checked for shape, not for truth: a made-up command string passes. The evals read what really ran |
 | **Runaway cost or time** | Step budgets per agent, `max_investigations_per_hour` on patrol, the eval harness records tokens and time per run | `evals` | No hard spend cap per session yet |
 
 ## What the evals check that tests cannot
@@ -28,7 +31,7 @@ changed a cluster. Each is now a test or a scenario. The next ones are still out
 
 ## Switches (all of them lower safety; `doctor` warns when one is set)
 
-`NAMI_ALLOW_IMPLICIT_CONTEXT=1`, `NAMI_PROTECTED_CONTEXTS=` (empty), `NAMI_UNDO_WITHOUT_LOOKING=1`, `NAMI_FORCE_DELEGATION=0`, `NAMI_MODEL_ROUTING=0`, `NAMI_EVAL_AUTHOR=1`.
+`NAMI_ALLOW_IMPLICIT_CONTEXT=1`, `NAMI_PROTECTED_CONTEXTS=` (empty), `NAMI_UNDO_WITHOUT_LOOKING=1`, `NAMI_FORCE_DELEGATION=0`, `NAMI_MODEL_ROUTING=0`, `NAMI_EVAL_AUTHOR=1`. (`NAMI_PRIVATE_MODE=1` raises safety; it is not in this list.)
 
 ## What this does not claim
 
