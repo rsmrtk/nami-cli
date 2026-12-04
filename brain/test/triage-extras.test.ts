@@ -61,3 +61,14 @@ test("a declared intention takes the finding out of the problems and into its ow
   const back = t2.findings.find((f) => f.owner === "Deployment/web-ok")
   expect(back?.hint).toContain("ended 2026-12-01")
 })
+
+test("a reservation a person declared intentional is marked on the RESERVED line itself; an expired declaration says it ended", async () => {
+  const { analyze, render } = await import("../tool/_shared/triage")
+  const batch = { kind: "Deployment", metadata: { name: "report-batch" }, spec: { replicas: 3, template: { spec: { containers: [{ name: "app", resources: { requests: { cpu: "400m", memory: "512Mi" } } }] } } }, status: { availableReplicas: 3 } }
+  const text = (until: string) => render(analyze({ items: [batch] }, now, parseIntent(`intentional:\n  - match: Deployment/report-batch\n    reason: capacity held for the quarter-end batch\n    owner: finance-platform\n    until: ${until}\n`).intents), "namespace demo")
+  expect(text("2027-12-31")).toContain("Deployment/report-batch 1200m/1536Mi [DECLARED INTENTIONAL by a person: capacity held for the quarter-end batch; owner finance-platform; until 2027-12-31]")
+  expect(text("2026-06-30")).toContain("a declaration that this is intentional ended 2026-06-30 (finance-platform: capacity held for the quarter-end batch); it applies no more")
+  expect(text("2026-06-30")).not.toContain("DECLARED INTENTIONAL by a person")
+  expect(render(analyze({ items: [batch] }, now), "namespace demo")).toContain("Deployment/report-batch 1200m/1536Mi")
+  expect(render(analyze({ items: [batch] }, now), "namespace demo")).not.toContain("DECLARED")
+})

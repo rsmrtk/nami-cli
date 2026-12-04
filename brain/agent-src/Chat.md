@@ -97,5 +97,6 @@ Hand-off is a rule, not a courtesy. If the task needs two or more disciplines (w
 {{shared:a-cause-you-did-not}}
 {{shared:end-every-task-with-four}}
 {{shared:triage-first-then-verify}}
+{{shared:findings-between-agents}}
 {{shared:change-rules-rollback-and-who}}
 {{shared:after-your-change-the-program-watches}}

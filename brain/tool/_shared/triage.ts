@@ -11,7 +11,7 @@ import { renderChanges, type Change } from "./triage-changes"
 type Obj = Record<string, any>
 export type Severity = "critical" | "warning" | "info"
 export type Finding = { severity: Severity; owner: string; what: string; evidence: string; hint?: string; count: number }
-export type Triage = { findings: Finding[]; declared: { finding: Finding; declared: Declared }[]; changes: Change[]; healthy: string[]; requests: { owner: string; cpu: number; memory: number; replicas: number }[]; counts: Record<string, number> }
+export type Triage = { findings: Finding[]; declared: { finding: Finding; declared: Declared }[]; changes: Change[]; healthy: string[]; requests: { owner: string; cpu: number; memory: number; replicas: number; intent?: Declared }[]; counts: Record<string, number> }
 
 const BAD_WAITING = new Set(["ImagePullBackOff", "ErrImagePull", "CrashLoopBackOff", "CreateContainerConfigError", "CreateContainerError", "InvalidImageName", "RunContainerError", "ImageInspectError", "ErrImageNeverPull"])
 const rank: Record<Severity, number> = { critical: 0, warning: 1, info: 2 }
@@ -249,6 +249,8 @@ export function analyze(list: { items?: Obj[] }, now = Date.now(), intents: Inte
       memory: containers.reduce((sum, c) => sum + memBytes(c.resources?.requests?.memory), 0) * (o.spec?.replicas ?? 1),
     }
   })
+  // what a workload reserves is not a "finding" (it is healthy), but it is exactly what a cost question calls waste: a person's declaration that the reservation is on purpose has to reach THAT line too
+  for (const r of requests) r.intent = declaredFor(r.owner, "reserved capacity requests waste", intents, now)
   const counts = Object.fromEntries(["Pod", "Deployment", "StatefulSet", "CronJob", "Service", "PersistentVolumeClaim", "Job", "Node"].map((k) => [k, by(k).length]))
   return { findings, declared, changes: [], healthy, requests, counts }
 }
@@ -268,7 +270,7 @@ export function render(t: Triage, scope: string): string {
   if (t.changes.length) out.push(`\n${renderChanges(t.changes)}`)
   if (t.healthy.length) out.push(`\nHEALTHY by status (a workload's name says nothing): ${t.healthy.join(", ")}`)
   const reserve = t.requests.filter((r) => r.cpu > 0 || r.memory > 0).toSorted((a, b) => b.cpu - a.cpu).slice(0, 8)
-  if (reserve.length) out.push(`\nRESERVED (requests x replicas, from the spec; NOT usage): ${reserve.map((r) => `${r.owner} ${Math.round(r.cpu * 1000)}m/${mi(r.memory)}`).join(", ")}`)
+  if (reserve.length) out.push(`\nRESERVED (requests x replicas, from the spec; NOT usage): ${reserve.map((r) => `${r.owner} ${Math.round(r.cpu * 1000)}m/${mi(r.memory)}${r.intent ? (r.intent.expired ? ` [a declaration that this is intentional ended ${r.intent.intent.until} (${r.intent.intent.owner}: ${r.intent.intent.reason}); it applies no more]` : ` [DECLARED INTENTIONAL by a person: ${r.intent.intent.reason}; owner ${r.intent.intent.owner}; until ${r.intent.intent.until}]`) : ""}`).join(", ")}`)
   out.push("\nNOT LOOKED AT: container logs, live usage (kubectl top, metrics), nodes and the control plane, other namespaces, network paths. A finding above is what the objects report; whether it is the cause is yours to establish.")
   return out.join("\n")
 }

@@ -27,6 +27,8 @@ and whether Prometheus and Loki answer. Every line is `ok`, `warn` or `FAIL` wit
 | `undo-guard` | a `rollout undo` before the session has read that deployment's revisions (an undo to an equally broken revision cures nothing) | `NAMI_UNDO_WITHOUT_LOOKING=1` |
 | `delegation-guard` | after a shift handover, only `task` once three preparatory calls are used: the work is handed to the specialists | `NAMI_FORCE_DELEGATION=0` |
 | `intent-guard` | agents cannot write or edit `.naki/intent.yaml`, the file where a person declares that something is on purpose (a reason, an owner and an end date are required) | |
+| `outcome-guard` | the output of a change that ended in a timeout or a dropped connection says the outcome is unknown and forbids the blind retry | |
+| `private-guard` | with `NAMI_PRIVATE_MODE=1`: web tools, shell commands to a non-local host and non-local model providers are refused | `NAMI_PRIVATE_MODE`, `NAMI_PRIVATE_ALLOW_HOSTS`, `NAMI_PRIVATE_PROVIDERS` |
 | `eval-guard` | hides the eval stands' answer key from agents working outside this repository | `NAMI_EVAL_AUTHOR=1` |
 | `output-guard` | secrets are redacted from everything a tool prints, before the model sees it | |
 | `language-guard` | stray Chinese and Russian spelling removed from answers and from what is written to memory | |
@@ -37,7 +39,7 @@ and whether Prometheus and Loki answer. Every line is `ok`, `warn` or `FAIL` wit
 
 ## The tools (`tool/`)
 
-`k8s-triage` (one sweep of a namespace, judged by status and never by name), `k8s-diagnose`, `deploy-timeline`, `metric-query`, `log-query`, `slo-status`, `dependency-map`, `discover-infra`,
+`k8s-triage` (one sweep of a namespace, judged by status and never by name), `finding` (structured findings shared between agents), `k8s-diagnose`, `deploy-timeline`, `metric-query`, `log-query`, `slo-status`, `dependency-map`, `discover-infra`,
 `blast-radius`, `k8s-rightsizing`, `k8s-cost-breakdown`, `find-idle-resources`, `cost-diagnose`, `cost-anomaly-scan`, `commitment-coverage`, `plan-cost-forecast`, `aws-price`, `calc`, `knowledge`
 (reference notes, searched not loaded), `brain` / `log-case` / `log-incident` / `search-*` / `postmortem-draft` (the memory). Tools that read a cluster take a `context`.
 
