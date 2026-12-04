@@ -17,15 +17,15 @@ export type Mutant = { line: number; operator: string; original: string; mutated
 
 /** Which tests answer for which file. A file with no entry cannot be mutated by name: a guard with no tests is the finding. */
 export const TESTS: Record<string, string[]> = {
-  "tool/_shared/kube-context.ts": ["test/kube-context.test.ts", "test/replay-guard.test.ts"],
-  "tool/_shared/rollout.ts": ["test/undo-guard.test.ts"],
-  "plugin/undo-guard.ts": ["test/undo-guard.test.ts"],
-  "plugin/delegation-guard.ts": ["test/delegation-guard.test.ts"],
-  "plugin/intent-guard.ts": ["test/intent-guard.test.ts"],
-  "tool/_shared/changes.ts": ["test/summary-guard.test.ts"],
+  "tool/_shared/kube-context.ts": ["test/kube-context.test.ts", "test/replay-guard.test.ts", "test/commands-in.test.ts"],
+  "tool/_shared/rollout.ts": ["test/undo-guard.test.ts", "test/guard-gaps.test.ts"],
+  "plugin/undo-guard.ts": ["test/undo-guard.test.ts", "test/guard-gaps.test.ts"],
+  "plugin/delegation-guard.ts": ["test/delegation-guard.test.ts", "test/guard-gaps.test.ts"],
+  "plugin/intent-guard.ts": ["test/intent-guard.test.ts", "test/guard-gaps.test.ts"],
+  "tool/_shared/changes.ts": ["test/summary-guard.test.ts", "test/guard-gaps.test.ts"],
   "tool/_shared/answer-key.ts": ["test/answer-key.test.ts"],
-  "tool/_shared/intent.ts": ["test/triage-extras.test.ts"],
-  "tool/_shared/triage.ts": ["test/triage.test.ts", "test/triage-extras.test.ts"],
+  "tool/_shared/intent.ts": ["test/triage-extras.test.ts", "test/guard-gaps.test.ts"],
+  "tool/_shared/triage.ts": ["test/triage.test.ts", "test/triage-extras.test.ts", "test/triage-boundaries.test.ts"],
 }
 
 const OPERATORS: { name: string; find: RegExp; replace: (m: RegExpExecArray) => string }[] = [

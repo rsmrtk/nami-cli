@@ -1,3 +1,4 @@
+import { isLocalUrl, privateMode } from "../private-mode"
 import { readFileSync } from "node:fs"
 import { createHash } from "node:crypto"
 import { homedir } from "node:os"
@@ -100,6 +101,8 @@ export function embedConfig(env = process.env): EmbedConfig | undefined {
   const keyEnv = file.key_env as string | undefined
   const key = env.HM_EMBED_KEY ?? (keyEnv ? env[keyEnv] : undefined) ?? env.DASHSCOPE_API_KEY
   if (!url || !key) return undefined
+  // private mode: text is embedded only at a local endpoint. Without this a DASHSCOPE_API_KEY in the environment is enough to send notes to a cloud service.
+  if (privateMode(env) && !isLocalUrl(String(url), env)) return undefined
   return { url: String(url).replace(/\/+$/, ""), key, model: String(env.HM_EMBED_MODEL ?? file.model ?? "text-embedding-v3"), dims: Number(env.HM_EMBED_DIMS ?? file.dims) || undefined, batch: Number(file.batch) || undefined }
 }
 
