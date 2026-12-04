@@ -20,7 +20,7 @@ function install(guards: string[], link: boolean) {
 const ALL = ["policy-guard", "auto-guard", "context-guard", "undo-guard", "delegation-guard", "language-guard", "number-guard", "summary-guard", "output-guard", "eval-guard", "intent-guard", "outcome-guard", "private-guard"]
 const probe = (over: Partial<Probe> = {}, guards = ALL, link = true): Probe => {
   const { dir, brain } = install(guards, link)
-  return { pluginDir: dir, brainPluginDir: brain, currentContext: () => "prod-sim", protectedPatterns: () => [/prod/i], config: () => ({ small_model: "ollama/x" }), memory: () => ({ incidents: 3, unconfirmed: 1, lessons: 2 }), reachable: async () => true, env: {}, ...over }
+  return { pluginDir: dir, brainPluginDir: brain, currentContext: () => "prod-sim", protectedPatterns: () => [/prod/i], config: () => ({ small_model: "ollama/x" }), memory: () => ({ incidents: 3, unconfirmed: 1, lessons: 2 }), reachable: async () => true, embeddings: () => ({ url: "http://localhost:11434/v1", local: true }), env: {}, ...over }
 }
 const levels = (checks: { level: string; what: string }[]) => Object.fromEntries(checks.map((c) => [c.what.slice(0, 18), c.level]))
 
@@ -52,4 +52,17 @@ test("the switches that turn a guard off are named, the memory backlog and unrea
 
 test("no protected pattern means the context guard is reported as off", async () => {
   expect((await diagnose(probe({ protectedPatterns: () => [] }))).some((c) => c.level === "warn" && c.what.includes("context guard is switched off"))).toBe(true)
+})
+
+test("the embedding line: not configured is a warning, local is ok, remote is ok but named, remote under private mode is a warning", async () => {
+  const text = async (over: Partial<Probe>) => (await diagnose(probe(over))).filter((c) => /embedding|private mode/.test(c.what))
+  expect((await text({ embeddings: () => ({}) }))[0]).toMatchObject({ level: "warn" })
+  expect((await text({ embeddings: () => ({}) }))[0]!.what).toContain("words only")
+  expect((await text({}))[0]).toMatchObject({ level: "ok" })
+  const remote = await text({ embeddings: () => ({ url: "https://dashscope.aliyuncs.com/v1", local: false }) })
+  expect(remote[0]).toMatchObject({ level: "ok" })
+  expect(remote[0]!.what).toContain("text of notes is sent there")
+  const strict = await text({ embeddings: () => ({ url: "https://dashscope.aliyuncs.com/v1", local: false }), env: { NAMI_PRIVATE_MODE: "1" } })
+  expect(strict[0]).toMatchObject({ level: "warn" })
+  expect(strict.some((c) => c.what.includes("private mode is on"))).toBe(true)
 })

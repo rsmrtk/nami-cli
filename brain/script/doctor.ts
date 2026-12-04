@@ -16,6 +16,8 @@ export type Probe = {
   config: () => Record<string, unknown>
   memory: () => { incidents: number; unconfirmed: number; lessons: number } | undefined
   reachable: (url: string) => Promise<boolean>
+  /** where note text is embedded: nothing configured, or a URL */
+  embeddings: () => { url?: string; local?: boolean }
   env: Record<string, string | undefined>
 }
 
@@ -61,6 +63,13 @@ export async function diagnose(p: Probe): Promise<Check[]> {
   else if (memory.unconfirmed > 5) add("warn", `${memory.unconfirmed} of ${memory.incidents} incidents and ${memory.lessons} lessons wait for a person's confirmation: gold is empty, so recall rests on unconfirmed notes`, "bun brain/script/review.ts")
   else add("ok", `memory: ${memory.incidents} incidents, ${memory.unconfirmed} unconfirmed`)
 
+  // 4b. how the memory is searched, and whether note text leaves the machine to be embedded
+  const emb = p.embeddings()
+  if (!emb.url) add("warn", "no embedding endpoint is configured: recall searches by words only (FTS), never by meaning", "set HM_EMBED_URL (and a key) or ~/.config/hm/embeddings.yaml; for private use, a local server")
+  else if (emb.local) add("ok", `embeddings are computed at a local endpoint (${emb.url})`)
+  else add(p.env.NAMI_PRIVATE_MODE === "1" ? "warn" : "ok", `embeddings are computed at ${emb.url}: the text of notes is sent there${p.env.NAMI_PRIVATE_MODE === "1" ? " (private mode refuses it: embeddings are off)" : ""}`)
+  if (p.env.NAMI_PRIVATE_MODE === "1") add("ok", "private mode is on: web tools, non-local hosts and non-local model providers are refused")
+
   // 5. what the agent can see
   for (const [key, label] of [["prometheus_url", "Prometheus"], ["loki_url", "Loki"]] as const) {
     const url = (p.env[`NAKI_${key.toUpperCase()}`] || config[key]) as string | undefined
@@ -82,6 +91,7 @@ if (import.meta.main) {
     }
   }
   const { protectedContexts, currentContext } = await import("../tool/_shared/kube-context")
+  const { isLocalUrl } = await import("../tool/_shared/private-mode")
   const checks = await diagnose({
     pluginDir: path.join(home, ".config", "nami", "plugin"),
     brainPluginDir: path.join(brain, "plugin"),
@@ -95,6 +105,17 @@ if (import.meta.main) {
       } catch {
         return undefined
       }
+    },
+    embeddings: () => {
+      const hasKey = !!(process.env.HM_EMBED_KEY || process.env.DASHSCOPE_API_KEY)
+      let url = process.env.HM_EMBED_URL
+      if (!url) {
+        try {
+          url = (JSON.parse(JSON.stringify((Bun as unknown as { YAML: { parse(t: string): Record<string, unknown> } }).YAML.parse(readFileSync(path.join(process.env.HM_CONFIG_DIR ?? path.join(process.env.XDG_CONFIG_HOME ?? path.join(home, ".config"), "hm"), "embeddings.yaml"), "utf8")))) as { url?: string }).url
+        } catch {}
+      }
+      if (!url || !hasKey) return {}
+      return { url: url.replace(/\/\/[^/@]*@/, "//"), local: isLocalUrl(url) }
     },
     reachable: async (url) => {
       try {
