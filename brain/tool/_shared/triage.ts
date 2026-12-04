@@ -5,10 +5,13 @@
 // decides what they mean; this only puts them in front of it, with the evidence field each came from and the things it did NOT look at.
 //
 // Everything here is judged from status, never from a name (`crash-loop` can be a healthy pod, `payments-api` a crashing one), and a restart after a clean exit is not a crash.
+import { declaredFor, type Declared, type Intent } from "./intent"
+import { renderChanges, type Change } from "./triage-changes"
+
 type Obj = Record<string, any>
 export type Severity = "critical" | "warning" | "info"
 export type Finding = { severity: Severity; owner: string; what: string; evidence: string; hint?: string; count: number }
-export type Triage = { findings: Finding[]; healthy: string[]; requests: { owner: string; cpu: number; memory: number; replicas: number }[]; counts: Record<string, number> }
+export type Triage = { findings: Finding[]; declared: { finding: Finding; declared: Declared }[]; changes: Change[]; healthy: string[]; requests: { owner: string; cpu: number; memory: number; replicas: number }[]; counts: Record<string, number> }
 
 const BAD_WAITING = new Set(["ImagePullBackOff", "ErrImagePull", "CrashLoopBackOff", "CreateContainerConfigError", "CreateContainerError", "InvalidImageName", "RunContainerError", "ImageInspectError", "ErrImageNeverPull"])
 const rank: Record<Severity, number> = { critical: 0, warning: 1, info: 2 }
@@ -33,7 +36,7 @@ export function memBytes(value: unknown): number {
   return Number(m[1]) * (unit[m[2] ?? ""] ?? 1)
 }
 
-export function analyze(list: { items?: Obj[] }, now = Date.now()): Triage {
+export function analyze(list: { items?: Obj[] }, now = Date.now(), intents: Intent[] = []): Triage {
   const items = list.items ?? []
   const by = (kind: string) => items.filter((o) => kindOf(o) === kind)
   const replicaSets = new Map(by("ReplicaSet").map((o) => [name(o), o]))
@@ -215,6 +218,18 @@ export function analyze(list: { items?: Obj[] }, now = Date.now()): Triage {
   const CLEAN = "restarted after a clean exit"
   const clean = [...merged.values()].filter((f) => f.what === CLEAN)
   for (const f of clean) merged.delete(`${f.severity}|${f.owner}|${f.what}`)
+  // what a person has declared intentional (a file only a person writes) is not raised again; an expired declaration is raised, with the note that it expired
+  const declared: Triage["declared"] = []
+  for (const [key, f] of [...merged]) {
+    const d = f.severity === "info" ? undefined : declaredFor(f.owner, f.what, intents, now)
+    if (!d) continue
+    if (d.expired) {
+      f.hint = `${f.hint ? `${f.hint} ` : ""}[a declaration that this is intentional ended ${d.intent.until} (${d.intent.owner}: ${d.intent.reason}); it applies no more]`
+      continue
+    }
+    declared.push({ finding: f, declared: d })
+    merged.delete(key)
+  }
   const findings = [...merged.values()].toSorted((a, b) => rank[a.severity] - rank[b.severity] || a.owner.localeCompare(b.owner))
   if (clean.length) {
     const names = clean.map((f) => `${f.owner}${f.count > 1 ? ` x${f.count}` : ""}`)
@@ -235,7 +250,7 @@ export function analyze(list: { items?: Obj[] }, now = Date.now()): Triage {
     }
   })
   const counts = Object.fromEntries(["Pod", "Deployment", "StatefulSet", "CronJob", "Service", "PersistentVolumeClaim", "Job", "Node"].map((k) => [k, by(k).length]))
-  return { findings, healthy, requests, counts }
+  return { findings, declared, changes: [], healthy, requests, counts }
 }
 
 const mi = (bytes: number) => `${Math.round(bytes / 1024 ** 2)}Mi`
@@ -248,6 +263,9 @@ export function render(t: Triage, scope: string): string {
     const rows = groups(severity)
     if (rows.length) out.push(`\n${title}\n${rows.map(line).join("\n")}`)
   }
+  if (t.declared.length)
+    out.push(`\nDECLARED INTENTIONAL by a person (.naki/intent.yaml; not problems to raise, but say they exist and when the declaration ends):\n${t.declared.map(({ finding, declared }) => `- ${finding.owner}: ${finding.what}${finding.count > 1 ? ` (x${finding.count})` : ""} -- ${declared.intent.reason} (owner ${declared.intent.owner}, until ${declared.intent.until})`).join("\n")}`)
+  if (t.changes.length) out.push(`\n${renderChanges(t.changes)}`)
   if (t.healthy.length) out.push(`\nHEALTHY by status (a workload's name says nothing): ${t.healthy.join(", ")}`)
   const reserve = t.requests.filter((r) => r.cpu > 0 || r.memory > 0).toSorted((a, b) => b.cpu - a.cpu).slice(0, 8)
   if (reserve.length) out.push(`\nRESERVED (requests x replicas, from the spec; NOT usage): ${reserve.map((r) => `${r.owner} ${Math.round(r.cpu * 1000)}m/${mi(r.memory)}`).join(", ")}`)

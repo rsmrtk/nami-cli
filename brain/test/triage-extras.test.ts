@@ -44,3 +44,20 @@ test("intent: a glob, a word from the finding, and an end date after which the f
   expect(declaredFor("Deployment/api", "restarting", intents, now)).toBeUndefined()
   expect(declaredFor("Deployment/web-ok", "restarting", intents, Date.parse("2026-12-12T00:00:00Z"))?.expired).toBe(true)
 })
+
+test("a declared intention takes the finding out of the problems and into its own block; an expired one comes back with the note", async () => {
+  const { analyze, render } = await import("../tool/_shared/triage")
+  const deploy = { kind: "Deployment", metadata: { name: "web-ok" }, spec: { replicas: 1, template: { spec: { containers: [{ name: "c" }] } } }, status: { availableReplicas: 0, conditions: [{ type: "Progressing", status: "True" }] } }
+  const live = parseIntent("intentional:\n  - match: Deployment/web-ok\n    reason: load generator\n    owner: sre\n    until: 2026-12-31\n").intents
+  const t = analyze({ items: [deploy] }, now, live)
+  expect(t.findings.some((f) => f.owner === "Deployment/web-ok")).toBe(false)
+  expect(t.declared).toHaveLength(1)
+  const text = render(t, "namespace demo")
+  expect(text).toContain("DECLARED INTENTIONAL")
+  expect(text).toContain("load generator (owner sre, until 2026-12-31)")
+  const expired = parseIntent("intentional:\n  - match: Deployment/web-ok\n    reason: load generator\n    owner: sre\n    until: 2026-12-01\n").intents
+  const t2 = analyze({ items: [deploy] }, now, expired)
+  expect(t2.declared).toHaveLength(0)
+  const back = t2.findings.find((f) => f.owner === "Deployment/web-ok")
+  expect(back?.hint).toContain("ended 2026-12-01")
+})

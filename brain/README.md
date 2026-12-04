@@ -26,6 +26,7 @@ and whether Prometheus and Loki answer. Every line is `ok`, `warn` or `FAIL` wit
 | `context-guard` | `kubectl` / `helm` / a cluster tool with no `--context` while the current context looks like production | `NAMI_PROTECTED_CONTEXTS`, `protected_contexts` in `~/.naki/config.json`, `NAMI_ALLOW_IMPLICIT_CONTEXT=1` |
 | `undo-guard` | a `rollout undo` before the session has read that deployment's revisions (an undo to an equally broken revision cures nothing) | `NAMI_UNDO_WITHOUT_LOOKING=1` |
 | `delegation-guard` | after a shift handover, only `task` once three preparatory calls are used: the work is handed to the specialists | `NAMI_FORCE_DELEGATION=0` |
+| `intent-guard` | agents cannot write or edit `.naki/intent.yaml`, the file where a person declares that something is on purpose (a reason, an owner and an end date are required) | |
 | `eval-guard` | hides the eval stands' answer key from agents working outside this repository | `NAMI_EVAL_AUTHOR=1` |
 | `output-guard` | secrets are redacted from everything a tool prints, before the model sees it | |
 | `language-guard` | stray Chinese and Russian spelling removed from answers and from what is written to memory | |

@@ -1,6 +1,8 @@
 import { tool } from "@nami/plugin"
 import { kubectlJson, useKubectlContext, CONTEXT_ARG_HELP } from "./_shared/kubectl-json"
 import { analyze, render } from "./_shared/triage"
+import { loadIntent } from "./_shared/intent"
+import { recentChanges } from "./_shared/triage-changes"
 
 // One read, one answer to "what is wrong in this namespace": see _shared/triage.ts.
 export default tool({
@@ -13,13 +15,15 @@ export default tool({
     await ctx.ask({ permission: "k8s_diagnose", patterns: [`triage/${args.namespace}`], always: ["*"], metadata: { namespace: args.namespace, context: args.context } })
     useKubectlContext(args.context)
     const resources = "pods,deployments,replicasets,statefulsets,daemonsets,jobs,cronjobs,persistentvolumeclaims,services,endpoints,resourcequotas,horizontalpodautoscalers,poddisruptionbudgets,ingresses,events"
-    const { data, error } = await kubectlJson(["get", resources, "-n", args.namespace])
+    const { data, error } = await kubectlJson(["get", resources, "-n", args.namespace, "--show-managed-fields"])
     if (!data) return { title: `triage ${args.namespace}`, output: `Could not read namespace ${args.namespace}: ${error || "no answer"}. Say that; do not describe the namespace from memory.` }
-    const triage = analyze(data)
+    const { intents, problems } = loadIntent(ctx.directory ?? process.cwd())
+    const triage = analyze(data, Date.now(), intents)
+    triage.changes = recentChanges(data.items ?? [], Date.now())
     return {
       title: `triage ${args.namespace}`,
-      output: render(triage, `namespace ${args.namespace}${args.context ? ` (context ${args.context})` : ""}`),
-      metadata: { namespace: args.namespace, context: args.context ?? "", problems: triage.findings.filter((f) => f.severity !== "info").length },
+      output: render(triage, `namespace ${args.namespace}${args.context ? ` (context ${args.context})` : ""}`) + (problems.length ? `\n\n.naki/intent.yaml has problems and was not applied as written: ${problems.join("; ")}` : ""),
+      metadata: { namespace: args.namespace, context: args.context ?? "", problems: triage.findings.filter((f) => f.severity !== "info").length, declared: triage.declared.length },
     }
   },
 })

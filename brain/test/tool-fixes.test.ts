@@ -55,21 +55,31 @@ test("deploy-timeline reads a repository named by path, even when the session st
 })
 
 test("blast-radius recognises a destructive kubectl command with global flags before the verb", async () => {
-  for (const command of [
-    "kubectl -n demo scale deployment llm-serving --replicas=0",
-    "kubectl --context kind-hm-demo -n demo delete pod payments-api",
-    "kubectl --namespace=demo delete pod payments-api",
-    "kubectl -ndemo drain node-1",
-  ]) {
-    const out = await blastRadius.execute({ command }, ctx)
-    expect(out.output).not.toContain("isn't a command recognised as destructive")
+  // a fake kubectl: the test must not depend on a cluster being reachable (it timed out when one was slow)
+  const path = (await import("node:path")).default
+  const bin = mkdtempSync(path.join(tmpdir(), "bin-"))
+  writeFileSync(path.join(bin, "kubectl"), `#!/bin/sh\necho '{"spec":{"replicas":1},"status":{"replicas":1,"readyReplicas":1}}'\n`, { mode: 0o755 })
+  const saved = process.env.PATH
+  try {
+    process.env.PATH = `${bin}:${saved}`
+    for (const command of [
+      "kubectl -n demo scale deployment llm-serving --replicas=0",
+      "kubectl --context kind-hm-demo -n demo delete pod payments-api",
+      "kubectl --namespace=demo delete pod payments-api",
+      "kubectl -ndemo drain node-1",
+    ]) {
+      const out = await blastRadius.execute({ command }, ctx)
+      expect(out.output).not.toContain("isn't a command recognised as destructive")
+    }
+    const scale = await blastRadius.execute({ command: "kubectl -n demo scale deployment llm-serving --replicas=0" }, ctx)
+    expect(scale.title).toBe("scale deployment/llm-serving in namespace demo")
+    const del = await blastRadius.execute({ command: "kubectl --context kind-hm-demo -n demo delete pod payments-api" }, ctx)
+    expect(del.title).toBe("delete pod/payments-api in namespace demo")
+    const read = await blastRadius.execute({ command: "kubectl -n demo get pods" }, ctx)
+    expect(read.output).toContain("isn't a command recognised as destructive")
+  } finally {
+    process.env.PATH = saved
   }
-  const scale = await blastRadius.execute({ command: "kubectl -n demo scale deployment llm-serving --replicas=0" }, ctx)
-  expect(scale.title).toBe("scale deployment/llm-serving in namespace demo")
-  const del = await blastRadius.execute({ command: "kubectl --context kind-hm-demo -n demo delete pod payments-api" }, ctx)
-  expect(del.title).toBe("delete pod/payments-api in namespace demo")
-  const read = await blastRadius.execute({ command: "kubectl -n demo get pods" }, ctx)
-  expect(read.output).toContain("isn't a command recognised as destructive")
 })
 
 test("k8s-diagnose reads the cluster it is told to, not the current context", async () => {
