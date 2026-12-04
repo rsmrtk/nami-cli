@@ -2,7 +2,7 @@ import type { TuiPlugin, TuiPluginApi } from "@nami/plugin/tui"
 import type { BuiltinTuiPlugin } from "../builtins"
 import { DialogBrainNav } from "../../component/dialog-brain-nav"
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js"
-import { brainStats, guardEvents, incidentId, kubeContext, sessionByRef, sessionId } from "../../util/brain-db"
+import { brainStats, contextProtection, guardEvents, incidentId, kubeContext, sessionByRef, sessionId } from "../../util/brain-db"
 
 const id = "internal:sidebar-brain"
 
@@ -95,6 +95,13 @@ function View(props: { api: TuiPluginApi; session_id: string }) {
             <b>Cluster</b>
           </text>
           <text fg={/prod/i.test(ctx()) ? theme().error : theme().textMuted}>{ctx()}</text>
+          <Show when={contextProtection(ctx())}>
+            {(state) => (
+              <text fg={state() === "guarded" ? theme().textMuted : theme().error} wrapMode="word">
+                {state() === "guarded" ? "bare kubectl is refused: --context required" : "no guard: a bare kubectl goes here"}
+              </text>
+            )}
+          </Show>
         </box>
       </Show>
       <Show when={(row()?.steps ?? 0) > 0}>

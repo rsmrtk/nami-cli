@@ -55,6 +55,23 @@ export function kubeContext(): string {
   }
 }
 
+/**
+ * What stands between a forgotten --context and the cluster the shell points at. "guarded" when the context looks like production AND the context guard is installed and not switched off;
+ * "open" when it looks like production and nothing stops a bare command; undefined when there is nothing to say. Read from the plugin directory and the environment: no process is started.
+ */
+export function contextProtection(context: string): "guarded" | "open" | undefined {
+  const patterns = process.env.NAMI_PROTECTED_CONTEXTS !== undefined ? process.env.NAMI_PROTECTED_CONTEXTS.split(",").map((x) => x.trim()).filter(Boolean) : ["prod", "^arn:aws:", "^gke_", "^aks-"]
+  if (!context || !patterns.some((p) => { try { return new RegExp(p, "i").test(context) } catch { return false } })) return undefined
+  const installed = (() => {
+    try {
+      return readFileSync(path.join(os.homedir(), ".config", "nami", "plugin", "context-guard.ts"), "utf8").length > 0
+    } catch {
+      return false
+    }
+  })()
+  return installed && process.env.NAMI_ALLOW_IMPLICIT_CONTEXT !== "1" ? "guarded" : "open"
+}
+
 // ---- one incident in full, for the Brain pop-up (read-only) ----------------------------------------------------------------------------
 export type IncidentFull = { num: number; title: string; status: string; severity: string; context: string; namespace: string; opened_at: string; closed_at: string | null; opened_by: string; root_cause: string; summary: string; confirmed: number; events: { ts: string; kind: string; actor: string; text: string; target: string }[]; todos: { text: string; done: number }[] }
 export const incidentFull = (num: number) =>
