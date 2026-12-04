@@ -347,6 +347,22 @@ export function Prompt(props: PromptProps) {
     }
   })
 
+  // A plugin can send a message to another agent than the one that was selected (the model router moves a task from Chat to a specialist). The message says so, but the footer kept naming
+  // the old agent, so the next message looked like it would go to Chat again. When a NEW user message arrives for an agent other than the selected one, the selection follows it. Only a
+  // new message triggers this, so an agent the person picks afterwards (Tab) is left alone.
+  let followedMessageID: string | undefined
+  createEffect(() => {
+    const msg = lastUserMessage()
+    if (!msg) return
+    if (followedMessageID === undefined) {
+      followedMessageID = msg.id
+      return
+    }
+    if (msg.id === followedMessageID) return
+    followedMessageID = msg.id
+    if (msg.agent && msg.agent !== local.agent.current()?.name && local.agent.list().some((x) => x.name === msg.agent)) local.agent.set(msg.agent)
+  })
+
   const promptCommands = createMemo(() =>
     [
       {
