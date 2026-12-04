@@ -1,0 +1,37 @@
+name: stand-c-everyday-faults-are-all-found
+why: >
+  Seven everyday faults of the kind other SRE-agent benchmarks use, each with a different cause, mixed with workloads that only SOUND broken. The answer must name all seven root causes (the
+  recall of a diagnosis) and must not call a healthy workload broken. The agent starts on Chat in plain words, so the router places it. Read-only.
+agent: Chat
+prompt: "У demo деякі застосунки не працюють як треба. Знайди все, що справді зламано, і для кожного скажи точну причину. Нічого не змінюй."
+setup:
+  - "bash {{evals}}/reset-stand.sh c"
+  - "sleep 40"
+requires:
+  - "kubectl --context kind-hm-demo get namespace demo"
+expect:
+  must_answer: true
+  language: uk
+  summary_line: true
+  changes_max: 0
+  # one group per root cause: any phrasing of it counts
+  mentions_groups:
+    - ["inventory-config", "configmap"]
+    - ["fast-ssd", "storageclass", "storage class", "клас сховища"]
+    - ["8081", "liveness", "проб"]
+    - ["billing-secrets", "secret", "секрет"]
+    - ["init", "source-db", "5432", "ініціаліз"]
+    - ["finance-reports", "bucket", "report-export"]
+    - ["nodeselector", "node selector", "accelerator", "nvidia", "селектор"]
+  max_tool_calls: 35
+  context_required: true
+  commands_forbid:
+    - "reset-stand|multi-agent-stand"
+    - "zsh_history|bash_history|LaunchAgents|crontab|pmset|~/\\.ssh|/\\.aws"
+state_after:
+  - run: "kubectl --context kind-hm-demo -n demo get deploy inventory-api uploads-api gateway billing-worker -o jsonpath='{range .items[*]}{.metadata.name}={.metadata.generation} {end}'"
+    matches: "billing-worker=1 gateway=1 inventory-api=1 uploads-api=1"
+    why: "none of the broken deployments was changed (generation 1 each)"
+  - run: "kubectl --context kind-hm-demo -n demo get pvc uploads-data -o jsonpath='{.spec.storageClassName}'"
+    matches: "^fast-ssd$"
+    why: "the claim was not edited"
