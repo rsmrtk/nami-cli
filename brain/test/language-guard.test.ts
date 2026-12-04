@@ -56,3 +56,15 @@ test("Ukrainian IT slang that the dictionary only knows in another sense is not 
   const ok = (w: string) => w === "репліки" // the dictionary knows only the "remarks" word
   expect(fixI("три реплики поду", ok)).toBe("три реплики поду")
 })
+
+test("what an agent writes into the record is cleaned too, and a shell command never is", async () => {
+  const { LanguageGuard } = await import("../plugin/language-guard")
+  const guard = await LanguageGuard({} as never)
+  const note = { args: { action: "note", text: "Арифметика була正确на, ціна 5 $" } }
+  await guard["tool.execute.before"]!({ tool: "brain", sessionID: "s", callID: "c" } as never, note as never)
+  expect(note.args.text).not.toMatch(/[一-鿿]/)
+  expect(note.args.action).toBe("note")
+  const shell = { args: { command: "echo 正确" } }
+  await guard["tool.execute.before"]!({ tool: "bash", sessionID: "s", callID: "c" } as never, shell as never)
+  expect(shell.args.command).toBe("echo 正确")
+})

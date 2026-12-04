@@ -25,7 +25,7 @@ export const AutoGuard: Plugin = async () => {
           bump(db, input.sessionID, "denied", `auto: ${label}`)
           logGuard(db, input.sessionID, { kind: "denied", tool: input.tool, label: `auto: ${label}`, detail: redactSecrets(detail).slice(0, 300) })
         } catch {}
-        throw new Error(`Refused on patrol (Mode: One man army changes nothing): ${why}. Write what you would change as a to-do for a human, with the exact command and what it touches.`)
+        throw new Error(`Refused on patrol (Mode: One man army changes nothing): ${why}. Do not try another command for the same change (patch, set, edit, apply are all the same refusal): write what you would change as a to-do for a human, with the exact command, what it touches and the way back.`)
       }
       const denied = DENIED_TOOLS[input.tool]
       if (denied) return refuse(input.tool, input.tool, denied)

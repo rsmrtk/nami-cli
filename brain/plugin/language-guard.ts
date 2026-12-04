@@ -68,14 +68,38 @@ function rearm(h: Helper) {
   idle = setTimeout(() => {
     h.proc.kill()
     helper = undefined
-  }, 180_000)
+  }, 600_000)
   idle.unref?.()
 }
 
-export const LanguageGuard: Plugin = async () => ({
+// What the agent WRITES INTO the record (brain notes, to-dos, causes, cases) is read by people later, so it gets the same cleaning as an answer.
+// The tools are named, not guessed: a shell command or a file path must never be rewritten.
+const RECORD_TOOLS = new Set(["brain", "log-case", "log-incident"])
+
+export const LanguageGuard: Plugin = async () => {
+  // measured: the first answer of a session waited 2.6 s for the dictionary helper to start (later ones 0 ms). Start it now, in the background,
+  // so by the time the first answer is written it is already up.
+  try {
+    helper ??= start()
+    if (helper) rearm(helper)
+  } catch {}
+  return hooks
+}
+
+const hooks = {
+  "tool.execute.before": async (input, output) => {
+    if (!RECORD_TOOLS.has(input.tool)) return
+    const args = output.args as Record<string, unknown> | undefined
+    if (!args) return
+    for (const [key, value] of Object.entries(args)) {
+      if (typeof value !== "string" || value.length < 3) continue
+      const first = cleanLanguage(value)
+      args[key] = /[іїєґІЇЄҐ]/.test(first) || /[\u0400-\u04FF]/.test(first) ? await check(first).catch(() => first) : first
+    }
+  },
   "experimental.text.complete": async (_input, output) => {
     const first = cleanLanguage(output.text)
     // only Ukrainian text is worth a dictionary round trip
     output.text = /[іїєґІЇЄҐ]/.test(first) || /[Ѐ-ӿ]/.test(first) ? await check(first).catch(() => first) : first
   },
-})
+} satisfies Awaited<ReturnType<Plugin>>
