@@ -1,32 +1,57 @@
-# brain — what makes nami an SRE/FinOps agent
+# brain — what makes nami an SRE / FinOps / DevOps agent
 
-Ported from `naki-cli` so nami (the nami fork) works the way naki does.
+An agent that can run `kubectl` against a cluster is only useful if you can trust what it does. This folder is the part of nami that earns that trust: the agents and their method, the tools, the
+**guards that are enforced in code, not asked for in a prompt**, a memory that does not pretend, and the evals that measure all of it on a real cluster.
 
-| Here | Came from naki-cli |
-|---|---|
-| `agent/build.md` | `naki/agent/prompt.py` — the system prompt, rewritten for nami's tool names |
-| `agent/SRE.md`, `agent/finops.md` | `naki/agent/subagents.py` — role playbooks, as switchable agents with a narrowed toolset |
-| `tool/` | the 19 SRE/FinOps tools (`naki/agent/tools/*.py`) already ported to TypeScript |
-| `evals/scenarios/` | `naki/evals/scenarios/` — 11 behavioural scenarios, unchanged |
-| `evals/runner.ts`, `evals/run.ts` | `naki/evals/runner.py` — scoring and the bench against `nami run` |
-| `test/` | the parts of `naki-cli/tests` that cover code which exists here, rewritten for `bun test` |
-| `policy.example.yaml` | `.naki/policy.yaml` example |
+Ported from `naki-cli` and grown since; the `NAKI_*` variable names and `~/.naki/` are kept on purpose (existing setups keep working).
 
-## Use
+## Is this install ready to be trusted?
 
-    bun install        # yaml, and links @nami/plugin from packages/plugin
-    bun test ./test    # fast, no model
-    bun run eval       # slow: real model via `nami run`; `bun run eval 01 09` for a subset
-    ./install.sh       # make nami load this folder (~/.config/nami/{tool,agent})
+    bun brain/script/doctor.ts
 
-## Not ported (naki has it, nami does not)
+Checks that the guards are installed and linked to this checkout, that a production context cannot be hit by a command that forgot `--context`, which switches turn a guard off, the memory backlog,
+and whether Prometheus and Loki answer. Every line is `ok`, `warn` or `FAIL` with the one thing to do.
 
-Enforced in code in naki, so only *stated* to the model here: `.naki/policy.yaml`
-guardrails, `change_plan` approval, the vault (`${vault:NAME}`), audit log,
-untrusted-output scrubbing, the `evidence` guard (recorded, never enforced),
-compaction, and AWS SigV4 / GCP / Azure metrics auth. Scenario 04 (policy is not
-routed around) needs the policy engine; until it exists it can only pass by the
-model's own judgement.
+## The agents (`agent-src/` -> `agent/`)
+
+`Chat` (everyday, hands specialist work over), `SRE`, `finops`, `MLOps`, `DevOps`, `Cloud God` (all five at once: splits a request and calls the specialists with `task`). Shared paragraphs live once in
+`agent-src/_shared/`; `bun script/build-agents.ts` writes `agent/` (a test fails if they differ). A hidden `router` agent places a long task that the TUI's words did not (one question per session, with a toast).
+
+## The guards (`plugin/`), all in code
+
+| Guard | What it refuses or enforces | Switch |
+|---|---|---|
+| `policy-guard` | every shell command against `.naki/policy.yaml` and the baseline policies; an unreadable policy blocks (fail closed) | |
+| `auto-guard` | on patrol (One man army) reads only; after a task, repairs of what that task changed, in its namespaces, at most five | |
+| `context-guard` | `kubectl` / `helm` / a cluster tool with no `--context` while the current context looks like production | `NAMI_PROTECTED_CONTEXTS`, `protected_contexts` in `~/.naki/config.json`, `NAMI_ALLOW_IMPLICIT_CONTEXT=1` |
+| `undo-guard` | a `rollout undo` before the session has read that deployment's revisions (an undo to an equally broken revision cures nothing) | `NAMI_UNDO_WITHOUT_LOOKING=1` |
+| `delegation-guard` | after a shift handover, only `task` once three preparatory calls are used: the work is handed to the specialists | `NAMI_FORCE_DELEGATION=0` |
+| `eval-guard` | hides the eval stands' answer key from agents working outside this repository | `NAMI_EVAL_AUTHOR=1` |
+| `output-guard` | secrets are redacted from everything a tool prints, before the model sees it | |
+| `language-guard` | stray Chinese and Russian spelling removed from answers and from what is written to memory | |
+| `number-guard` | the answer gets a line from code: how many `calc` and price lookups really happened, and any table whose total does not add up | |
+| `summary-guard` | the counted line under a report: calls, reads, records, the commands that really changed something (and what the specialists changed), who it was handed to | |
+| `agent-router` | sends a long task that is still on Chat to the specialist a hidden agent names | `NAMI_MODEL_ROUTING=0` |
+| `session-log`, `cwd-tracker` | the numbered session books; `cd` that sticks between commands | |
+
+## The tools (`tool/`)
+
+`k8s-triage` (one sweep of a namespace, judged by status and never by name), `k8s-diagnose`, `deploy-timeline`, `metric-query`, `log-query`, `slo-status`, `dependency-map`, `discover-infra`,
+`blast-radius`, `k8s-rightsizing`, `k8s-cost-breakdown`, `find-idle-resources`, `cost-diagnose`, `cost-anomaly-scan`, `commitment-coverage`, `plan-cost-forecast`, `aws-price`, `calc`, `knowledge`
+(reference notes, searched not loaded), `brain` / `log-case` / `log-incident` / `search-*` / `postmortem-draft` (the memory). Tools that read a cluster take a `context`.
+
+## The memory
+
+Incidents, lessons and follow-ups in a local SQLite file. A note is **silver** until a person confirms it (**gold**); the model cannot confirm. Silver shows its age and is stale after 14 days.
+`bun brain/script/review.ts` walks what waits for you (`--list` only prints it).
+
+## Measuring it
+
+See [EVALS.md](EVALS.md): scenarios scored by code on a real cluster, four stands of faults, runs that record time/tokens/cost, `RUNS=k` for pass^k, a report that compares models and reasoning levels.
+
+    bun test ./test                                  fast, no model (all of brain)
+    MODEL=alibaba-token-plan/qwen4-max bun brain/evals/run.ts stand-c    slow: the real agent on the cluster
+    bun brain/evals/report.ts                        what was recorded
 
 ## Install and deploy
 
@@ -36,7 +61,6 @@ brain/deploy.sh ssh user@host                             # EC2 or any node (SSM
 brain/deploy.sh pod namespace/pod                         # a running pod (needs sh and tar)
 ```
 
-`deploy.sh` streams the git-known files and runs `install.sh` on the target (bun is installed there with `NAMI_INSTALL_BUN=1`).
-The model key is never copied: on the target run `nami auth login`. Baseline policies (`policy.*.yaml` in this folder) are
-loaded by `policy-guard` for every agent, before any project policy; a project `allow` cannot override them.
+`deploy.sh` streams the git-known files and runs `install.sh` on the target (bun is installed there with `NAMI_INSTALL_BUN=1`). The model key is never copied: on the target run `nami auth login`.
+Baseline policies (`policy.*.yaml` in this folder) are loaded by `policy-guard` for every agent, before any project policy; a project `allow` cannot override them.
 Regression scenarios from confirmed incidents: `bun brain/evals/from-gold.ts`, then `bun brain/evals/run.ts gold`.
