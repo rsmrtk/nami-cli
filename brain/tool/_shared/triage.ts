@@ -162,6 +162,12 @@ export function analyze(list: { items?: Obj[] }, now = Date.now()): Triage {
     if (ready && ready.status !== "True") add("critical", ref(n), "node not Ready", `${ready.reason}: ${ready.message}`)
     for (const c of n.status?.conditions ?? []) if (/Pressure$/.test(c.type) && c.status === "True") add("warning", ref(n), c.type, String(c.message ?? c.reason ?? ""))
   }
+  // jobs that pile up: each run of a CronJob starts before the previous one ended (a failing job is another finding)
+  for (const c of by("CronJob")) {
+    const running = [...jobs.values()].filter((j) => (j.metadata?.ownerReferences ?? []).some((o: Obj) => o.name === name(c)) && (j.status?.active ?? 0) > 0 && !j.status?.completionTime)
+    if (running.length >= 3)
+      add("warning", ref(c), `${running.length} jobs are running at once`, `schedule ${c.spec?.schedule}; concurrencyPolicy ${c.spec?.concurrencyPolicy ?? "Allow"}; each run starts before the previous one ended`, "set concurrencyPolicy to Forbid (or Replace), or make the period longer than a run: the pile grows by one job per period and holds its resources")
+  }
   const endpoints = new Map(by("Endpoints").map((o) => [name(o), o]))
   for (const s of by("Service")) {
     const selector = s.spec?.selector
@@ -180,7 +186,10 @@ export function analyze(list: { items?: Obj[] }, now = Date.now()): Triage {
   // ---- the Warning events that no finding already explains -----------------------------------------------------------------------------------------
   const seenReasons = new Set(raw.map((f) => `${f.owner}`))
   const grouped = new Map<string, { reason: string; object: string; message: string; count: number }>()
+  // an event outlives its object (an hour by default): one about a pod that no longer exists is history, and reads as a current fault
+  const exists = new Set(items.filter((o) => kindOf(o) !== "Event").map((o) => ref(o)))
   for (const e of warnings) {
+    if (!exists.has(`${e.involvedObject?.kind}/${e.involvedObject?.name}`)) continue
     if (["BackOff", "Failed", "FailedMount", "Unhealthy"].includes(e.reason) === false && ageMs(e.lastTimestamp ?? e.eventTime, now) > 3 * 3600_000) continue
     const object = `${e.involvedObject?.kind}/${e.involvedObject?.name}`
     const key = `${e.reason}|${object.replace(/-[a-z0-9]{5,10}(-[a-z0-9]{5})?$/, "")}`
@@ -202,7 +211,15 @@ export function analyze(list: { items?: Obj[] }, now = Date.now()): Triage {
     else merged.set(key, { ...f })
     if (f.severity !== "info") problemOwners.add(f.owner)
   }
+  // the same harmless thing on a dozen pods (a sleep ended after a pause of the host) is one line, not a dozen: a long answer is paid for in tokens and in the reader's attention
+  const CLEAN = "restarted after a clean exit"
+  const clean = [...merged.values()].filter((f) => f.what === CLEAN)
+  for (const f of clean) merged.delete(`${f.severity}|${f.owner}|${f.what}`)
   const findings = [...merged.values()].toSorted((a, b) => rank[a.severity] - rank[b.severity] || a.owner.localeCompare(b.owner))
+  if (clean.length) {
+    const names = clean.map((f) => `${f.owner}${f.count > 1 ? ` x${f.count}` : ""}`)
+    findings.push({ severity: "info", owner: `${clean.length} workload(s)`, what: `${CLEAN} (a sleep or a short job ended, not a crash)`, evidence: `${names.slice(0, 10).join(", ")}${names.length > 10 ? `, and ${names.length - 10} more` : ""}`, count: clean.reduce((n, f) => n + f.count, 0) })
+  }
 
   // ---- what is healthy by status, and what each workload reserves ---------------------------------------------------------------------------------
   const healthy = [...by("Deployment"), ...by("StatefulSet")]

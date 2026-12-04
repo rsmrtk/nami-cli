@@ -72,13 +72,28 @@ test("two failing jobs of one CronJob are one finding about the CronJob", () => 
   expect(jobs.find((f) => f.what === "ImagePullBackOff")?.count).toBe(2)
 })
 
-test("names that sound like faults are not findings, and a restart after a clean exit is information", () => {
+test("names that sound like faults are not findings, and restarts after a clean exit are one line of information", () => {
   const t = analyze(fixture, now)
   expect(t.findings.some((f) => f.owner === "Pod/crash-loop")).toBe(false)
-  const restart = t.findings.find((f) => f.owner === "Pod/oom-killed")
+  const restart = t.findings.find((f) => f.what.startsWith("restarted after a clean exit"))
   expect(restart?.severity).toBe("info")
-  expect(restart?.what).toBe("restarted after a clean exit")
+  expect(restart?.evidence).toContain("Pod/oom-killed")
+  expect(t.findings.filter((f) => f.what.startsWith("restarted after a clean exit"))).toHaveLength(1)
   expect(t.findings.some((f) => f.owner.includes("job-done"))).toBe(false)
+})
+
+test("an event about an object that no longer exists is history, not a finding", () => {
+  const t = analyze(
+    {
+      items: [
+        pod("alive", { ...running(0, undefined, true) }),
+        { kind: "Event", type: "Warning", reason: "Failed", message: "old pull error", lastTimestamp: minutesAgo(5), involvedObject: { kind: "Pod", name: "long-gone" } },
+        { kind: "Event", type: "Warning", reason: "Unhealthy", message: "probe failed", lastTimestamp: minutesAgo(5), involvedObject: { kind: "Pod", name: "alive" } },
+      ],
+    },
+    now,
+  )
+  expect(t.findings.map((f) => f.owner)).toEqual(["Pod/alive"])
 })
 
 test("severity orders the output, healthy workloads and reservations are listed, and what was not looked at is said", () => {
@@ -122,4 +137,15 @@ test("a Job of its own that ran out of retries, a stuck autoscaler, a backend th
   expect(find("Node/n1")?.what).toBe("node not Ready")
   expect(t.findings.some((f) => f.owner === "Node/n1" && f.what === "MemoryPressure")).toBe(true)
   expect(find("PodDisruptionBudget/db")?.severity).toBe("info")
+})
+
+test("a CronJob whose runs overlap is one finding that names the policy", () => {
+  const job = (n: string) => ({ kind: "Job", metadata: meta(n, { ownerReferences: owner("CronJob", "report-builder") }), status: { active: 1 } })
+  const t = analyze({ items: [{ kind: "CronJob", metadata: meta("report-builder"), spec: { schedule: "*/1 * * * *", concurrencyPolicy: "Allow" } }, job("a"), job("b"), job("c")] }, now)
+  const f = t.findings.find((x) => x.owner === "CronJob/report-builder")
+  expect(f?.what).toBe("3 jobs are running at once")
+  expect(f?.evidence).toContain("concurrencyPolicy Allow")
+  expect(f?.hint).toContain("Forbid")
+  const two = analyze({ items: [{ kind: "CronJob", metadata: meta("c"), spec: {} }, job("a"), job("b")] }, now)
+  expect(two.findings).toEqual([])
 })
