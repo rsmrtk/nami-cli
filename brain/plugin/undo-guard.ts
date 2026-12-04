@@ -25,7 +25,8 @@ export const UndoGuard: Plugin = async () => ({
       wanted.push(...undone(statement))
     }
     if (process.env.NAMI_UNDO_WITHOUT_LOOKING === "1") return
-    const missing = wanted.find((name) => !seen.has("*") && ![...seen].some((s) => s === name || name.startsWith(s) || s.startsWith(name)))
+    // the name must match exactly: looking at the history of `web` is not looking at the history of `web-ok` (the first version matched on a prefix, which a mutation run showed no test noticed)
+    const missing = wanted.find((name) => !seen.has("*") && !seen.has(name))
     if (missing)
       throw new Error(
         `Blocked: you are about to roll ${missing} back and have not looked at its revisions in this session. Read \`kubectl rollout history deployment/${missing} --revision=<N>\` for the current revision and for the one you would return to ` +

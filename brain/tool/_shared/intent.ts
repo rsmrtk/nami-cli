@@ -54,7 +54,7 @@ export function declaredFor(owner: string, what: string, intents: Intent[], now 
   for (const intent of intents) {
     if (!glob(intent.match).test(owner)) continue
     if (intent.what && !what.toLowerCase().includes(intent.what.toLowerCase())) continue
-    return { intent, expired: Date.parse(intent.until) + 86_400_000 < now }
+    return { intent, expired: Date.parse(intent.until) + 86_400_000 <= now }
   }
   return undefined
 }
