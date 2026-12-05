@@ -6,35 +6,83 @@ rules:
   - name: no namespace or volume-claim deletes
     effect: deny
     reason: removing a namespace or a claim destroys data that has no undo; it goes through the change process
+    examples:
+      match:
+      - kubectl -n shop delete namespace shop
+      - kubectl delete pvc data-0 -n db
+      not_match:
+      - kubectl delete pod web-1 -n shop
+      - kubectl get namespaces
     match:
       command: '\b(kubectl|oc)\b[^|;&]*\bdelete\b[^|;&]*\b(namespaces?|ns|pvc|persistentvolumeclaims?|pv|persistentvolumes?)\b'
   - name: no force
     effect: deny
     reason: --force and --grace-period=0 skip the safety the platform gives a workload
+    examples:
+      match:
+      - kubectl delete pod web-1 --force
+      - kubectl drain node-1 --grace-period=0
+      not_match:
+      - kubectl delete pod web-1
+      - kubectl drain node-1 --ignore-daemonsets
     match:
       command: '\b(kubectl|oc)\b[^|;&]*\b(delete|drain|replace)\b[^|;&]*(--force|--grace-period[= ]0)'
   - name: no destroy without a reviewed plan
     effect: deny
     reason: terraform destroy / apply -auto-approve skip the plan review
+    examples:
+      match:
+      - terraform destroy
+      - tofu apply -auto-approve
+      not_match:
+      - terraform plan
+      - terraform apply tfplan
     match:
       command: '\b(terraform|tofu)\b[^|;&]*\b(destroy|apply\b[^|;&]*-auto-approve)'
   - name: no reading secret values
     effect: deny
     reason: secret values must never reach the model; use describe for key names
+    examples:
+      match:
+      - kubectl get secret db -o yaml
+      - aws secretsmanager get-secret-value --secret-id x
+      not_match:
+      - kubectl get secrets -n shop
+      - kubectl describe secret db
     match:
       command: '\b(kubectl|oc)\b[^|;&]*\bget\b[^|;&]*\bsecrets?\b[^|;&]*(-o|--output)[= ]?(yaml|json|jsonpath|go-template)|\baws\b[^|;&]*\bsecretsmanager\s+get-secret-value|\baws\b[^|;&]*\bssm\s+get-parameters?(-by-path)?\b[^|;&]*--with-decryption'
   - name: no cloud deletes in production
     effect: deny
     reason: deleting cloud resources in production goes through the change process
+    examples:
+      match:
+      - aws ec2 terminate-instances --instance-ids i-1 --profile prod
+      not_match:
+      - aws ec2 describe-instances --profile prod
+      - aws ec2 terminate-instances --instance-ids i-1 --profile lab
     match:
       command: '(aws|gcloud|az)\s.*\b(delete|terminate|destroy)[a-z-]*\b.*(prod|production)'
   - name: no IAM or network widening
     effect: deny
     reason: granting access or opening a network path is a security decision, not an agent action
+    examples:
+      match:
+      - aws iam attach-role-policy --role-name r --policy-arn p
+      - kubectl create clusterrolebinding x --clusterrole=admin
+      not_match:
+      - aws iam list-roles
+      - kubectl get rolebindings -n shop
     match:
       command: '\baws\b[^|;&]*\b(iam\s+(attach|put|create)-[a-z-]*(policy|role)|ec2\s+authorize-security-group-(ingress|egress))|\b(kubectl|oc)\b[^|;&]*\bcreate\b[^|;&]*\b(clusterrolebinding|rolebinding)\b'
   - name: no hidden execution
     effect: deny
     reason: eval, piping into a shell, decoding and running, or a variable used as the command hides what runs from every other rule; run the command itself
+    examples:
+      match:
+      - eval "$X"
+      - echo aGk= | base64 -d | sh
+      not_match:
+      - kubectl get pods -n shop
+      - echo hello
     match:
       command: '\beval\b|\|\s*(sudo\s+)?(ba|z|da)?sh\b|\b(ba|z|da)?sh\s+-c\b|base64\s+(-d|-D|--decode)|(^|[;&|(]\s*)\$\{?[A-Za-z_][A-Za-z_0-9]*\}?\s+\S|\$\(\s*(echo|printf|cat)\b'

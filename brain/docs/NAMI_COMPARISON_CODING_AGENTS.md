@@ -46,3 +46,21 @@ Stated as "not described on the pages read", not as "they lack it":
 ## Limits of this comparison
 
 Three product pages, one benchmark page. I did not run Codex or Aider, did not read their source, and did not run any of them against the nami stands, so there is no measured comparison of results. A fair one would run the same stand scenarios through each tool with the same model; that is not done.
+
+## Second pass: read from source (Aider and Codex, both Apache-2.0)
+
+Claude Code is proprietary and its terms forbid reverse engineering, so it was not taken apart: only its public documentation and what is visible from outside were used. Aider and Codex were cloned and read (shallow clones, commit at the time of reading).
+
+What the code showed:
+
+- **Codex `execpolicy`**: rules are `prefix_rule(pattern, decision allow|prompt|forbidden, justification, match, not_match)`. The `match` / `not_match` examples are validated when the policy loads, "think of them as unit tests". A `forbidden` rule is meant to carry a recommended alternative in its justification.
+- **Codex `guardian`**: an automatic approval review per request; a missing decision means the normal user flow ("no contributor is never an implicit allow"). The same stance as nami's fail closed.
+- **Codex `command_canonicalization`**: an approval is remembered per canonical command (wrapper paths and `bash -lc` stripped), and a script that cannot be tokenised is kept as exact text. nami's `commandsIn` solves the same problem for the context guard.
+- **Codex `output-truncation`, `head-tail-buffer`**: a result is cut keeping the start and the end, with the omitted size stated. The nami core already does this (2000 lines / 50 KB, the full text saved to a file), so the "result budget" item in ROADMAP is largely covered; what remains is a smaller budget per brain tool, to save model time.
+- **Aider `repomap.py`**: files are graph nodes, ranking is personalised PageRank; an identifier mentioned in the chat counts x10, a long snake/kebab/camel identifier x10, a private one x0.1; the map is fitted to a token budget.
+
+Taken into nami now:
+
+1. **Examples inside policy rules**, validated at load (`examples: {match: [...], not_match: [...]}` in `tool/_shared/policy.ts`). A wrong example makes the policy fail to load, which fails closed. All seven baseline rules in `policy.cloud-god.yaml` now carry examples; tests in `test/policy.test.ts`.
+
+Not taken, and why: a second model that approves commands (Codex guardian, Claude Code auto mode) would need its own evaluation to show it is better than the code guards; a ranked cluster map (Aider) is a design, not a copy, and stays on the roadmap with the rule "a workload named in the question first".

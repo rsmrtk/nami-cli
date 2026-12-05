@@ -75,3 +75,12 @@ describe("audit log", () => {
     await t.cleanup()
   })
 })
+
+// Borrowed from Codex's execpolicy: examples in a rule are checked when the policy loads.
+test("a rule's examples are checked at load: a wrong one fails the load", () => {
+  const rule = (ex: string) => `rules:\n  - name: x\n    effect: deny\n    reason: r\n    match: {command: 'kubectl\\s+delete'}\n    examples: ${ex}`
+  expect(() => parsePolicy(rule("{match: ['kubectl delete pod a'], not_match: ['kubectl get pod a']}"))).not.toThrow()
+  expect(() => parsePolicy(rule("{match: ['kubectl get pod a']}"))).toThrow(/does not match it/)
+  expect(() => parsePolicy(rule("{not_match: ['kubectl delete pod a']}"))).toThrow(/rule matches it/)
+  expect(() => parsePolicy(rule("{match: ['kubectl del\"\"ete pod a']}"))).not.toThrow() // the spelled-out form counts, as for a real command
+})

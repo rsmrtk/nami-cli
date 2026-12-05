@@ -25,6 +25,12 @@ export function parsePolicy(text: string): Rule[] {
     } catch {
       throw new PolicyError(`${name}: match.command is not a valid regular expression`)
     }
+    // Borrowed from Codex's execpolicy: a rule carries examples that must match and must not match, checked when the policy
+    // loads. A regular expression nobody tried against a real command is a wish; a wrong example fails the load (fail closed).
+    const hits = (c: string) => command.test(c) || command.test(normalizeCommand(c))
+    const examples = (r?.examples ?? {}) as { match?: unknown; not_match?: unknown }
+    for (const c of [].concat((examples.match ?? []) as never)) if (!hits(String(c))) throw new PolicyError(`${name}: the example \`${c}\` is listed under examples.match but the rule does not match it`)
+    for (const c of [].concat((examples.not_match ?? []) as never)) if (hits(String(c))) throw new PolicyError(`${name}: the example \`${c}\` is listed under examples.not_match but the rule matches it`)
     const ns = r.match.namespace
     return { name, effect: r.effect, reason: String(r.reason), command, namespaces: ns === undefined ? [] : [].concat(ns).map(String) }
   })
