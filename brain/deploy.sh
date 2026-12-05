@@ -11,7 +11,9 @@ mode=${1:?usage: deploy.sh ssh|pod|local <target> [dir]}
 target=${2:?missing target}
 dir=${3:-nami}
 
-pack() { (cd "$root" && git ls-files -z -co --exclude-standard | tr '\0' '\n' | while IFS= read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done | tar -czf - -T -); }
+# never ships: the audit trail and other .naki journals, local databases, key material and env files (a model key is set on the target, never copied)
+never='(^|/)(\.naki/[^/]*\.(jsonl|db)|\.env($|\.[^e])|[^/]*\.(pem|key|p12|pfx|kdbx)|id_(rsa|ed25519|ecdsa)[^/]*|[^/]*credentials[^/]*|evals/results/.*)$'
+pack() { (cd "$root" && git ls-files -z -co --exclude-standard | tr '\0' '\n' | grep -Ev "$never" | while IFS= read -r f; do [ -e "$f" ] && printf '%s\n' "$f"; done | tar -czf - -T -); }
 remote="mkdir -p $dir && tar xzf - -C $dir && NAMI_INSTALL_BUN=1 sh $dir/brain/install.sh"
 
 case "$mode" in

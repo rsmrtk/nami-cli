@@ -32,3 +32,8 @@ UPCOMING_CHANGELOG.md
 logs/
 *.bun-build
 tsconfig.tsbuildinfo
+
+# nami project state that must not be committed or shipped: the audit trail, the case ledger, the session books (the policy and the intent file ARE meant to be committed)
+.naki/*.jsonl
+.naki/*.db
+brain/evals/results/

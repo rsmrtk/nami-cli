@@ -39,5 +39,8 @@ Rule: what must be true is code (guards, redaction, audit, human confirm); judge
 | – | GPU tools (DCGM, Slurm, NCCL) | only if the customer runs GPU clouds | MLOps says "not measured" until then |
 | – | Team memory | accept | same schema, Postgres, planned |
 
-## Known gap found while answering
-`policy.cloud-god.yaml` is a file in `brain/`; `policy-guard` reads `<project>/.naki/policy.yaml`. The Cloud God rules apply only if that file is copied there. Not wired by default.
+## Known gap found while answering (closed)
+`policy.cloud-god.yaml` used to apply only if it was copied into `<project>/.naki/policy.yaml`. `policy-guard` now loads every `policy.*.yaml` in the brain folder first (`tool/_shared/baseline.ts`), and a project `allow` cannot override them. This file said otherwise until 2026-12-05.
+
+## What this file does not show (added 2026-12-05)
+The picture above is one interactive request. Also in the code, and drawn in `docs/diagrams/`: patrol (`shift.yaml`: code polls Alertmanager and starts a read-only session per new alert), the router for a long task that names no specialist, the specialists reached with `task`, the findings tool between them, and the guards that sit before and after every tool: `policy`, `context`, `undo`, `self`, `intent`, `private`, `output` (secrets removed), `outcome`, `summary` (the counted line).
