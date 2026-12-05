@@ -5,6 +5,8 @@ An agent that can run `kubectl` against a cluster is only useful if you can trus
 
 Ported from `naki-cli` and grown since; the `NAKI_*` variable names and `~/.naki/` are kept on purpose (existing setups keep working).
 
+Diagrams of how it all works (open in a browser): [docs/diagrams/index.html](docs/diagrams/index.html): architecture, one request's path, memory and findings, delegation, the eval loop.
+
 ## Is this install ready to be trusted?
 
     bun brain/script/doctor.ts
