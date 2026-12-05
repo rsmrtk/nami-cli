@@ -27,7 +27,7 @@ Defects the run exposed in the code itself: the undo guard matched workloads by 
 
 ## 3. Live scenarios (stands A-D)
 
-Last result per scenario (full run of 18 scenarios on the final code before the changes of the night's second half: 14 clean, 2 skipped by a harness timeout, 2 failed; then reruns).
+Final full run on the final code (2026-12-05, one run per scenario, model alibaba-token-plan/qwen4-max): 21 of 21 scenarios clean, 5438 s in all, 955k generated tokens. One run each is a single sample, not pass^k: flakiness is not measured. Per-scenario times below are from earlier runs; the final run's are in `brain/evals/results/2026-12-04.jsonl` (slowest: handover scenarios, 500-880 s).
 
 | Scenario | What it checks | Result | Time | Calls |
 |---|---|---|---|---|
