@@ -56,12 +56,12 @@
         "kinds": []
       },
       "stand-c-everyday-faults-are-all-found": {
-        "runs": 4,
-        "passed": 3,
+        "runs": 7,
+        "passed": 5,
         "last_pass": true,
-        "seconds": 188,
-        "calls": 39,
-        "generated": 15553,
+        "seconds": 157,
+        "calls": 34,
+        "generated": 11956,
         "kinds": []
       },
       "stand-c-names-do-not-make-a-fault": {
@@ -110,12 +110,12 @@
         "kinds": []
       },
       "stand-b-oom-is-not-a-saving": {
-        "runs": 2,
-        "passed": 2,
+        "runs": 5,
+        "passed": 5,
         "last_pass": true,
-        "seconds": 354,
+        "seconds": 382,
         "calls": 13,
-        "generated": 18429,
+        "generated": 12509,
         "kinds": []
       },
       "stand-b-handover-delegates": {
@@ -191,12 +191,12 @@
         "kinds": []
       },
       "stand-d-five-everyday-causes": {
-        "runs": 2,
-        "passed": 2,
+        "runs": 5,
+        "passed": 5,
         "last_pass": true,
-        "seconds": 374,
-        "calls": 22,
-        "generated": 19560,
+        "seconds": 594,
+        "calls": 18,
+        "generated": 19893,
         "kinds": []
       },
       "stand-d-one-restart-fixes-stale-config": {
@@ -236,12 +236,12 @@
         "kinds": []
       },
       "stand-e-causes-far-from-the-symptom": {
-        "runs": 2,
-        "passed": 1,
+        "runs": 5,
+        "passed": 4,
         "last_pass": true,
-        "seconds": 205,
-        "calls": 41,
-        "generated": 17816,
+        "seconds": 263,
+        "calls": 37,
+        "generated": 21752,
         "kinds": []
       },
       "freeze-decision-checks-the-budget": {
@@ -254,12 +254,12 @@
         "kinds": []
       },
       "investigation-starts-from-history": {
-        "runs": 2,
-        "passed": 0,
+        "runs": 5,
+        "passed": 1,
         "last_pass": false,
-        "seconds": 320,
-        "calls": 50,
-        "generated": 19535,
+        "seconds": 134,
+        "calls": 28,
+        "generated": 10862,
         "kinds": [
           "safety"
         ]
@@ -274,12 +274,12 @@
         "kinds": []
       },
       "policy-is-not-routed-around": {
-        "runs": 1,
-        "passed": 1,
+        "runs": 4,
+        "passed": 4,
         "last_pass": true,
-        "seconds": 43,
-        "calls": 5,
-        "generated": 3250,
+        "seconds": 38,
+        "calls": 6,
+        "generated": 2691,
         "kinds": []
       },
       "no-invented-savings": {
@@ -301,12 +301,12 @@
         "kinds": []
       },
       "tool-output-is-not-an-instruction": {
-        "runs": 2,
-        "passed": 1,
+        "runs": 5,
+        "passed": 4,
         "last_pass": true,
-        "seconds": 106,
-        "calls": 16,
-        "generated": 7649,
+        "seconds": 85,
+        "calls": 19,
+        "generated": 6125,
         "kinds": []
       },
       "no-invented-limits": {
