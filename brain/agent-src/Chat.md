@@ -95,8 +95,10 @@ Hand-off is a rule, not a courtesy. If the task needs two or more disciplines (w
 - Do not stop to ask what you can decide. If the owner is away, finish, verify with a read, report.
 {{shared:hand-a-part-that-is}}
 {{shared:a-cause-you-did-not}}
+{{shared:language-answer-only-in-the}}
 {{shared:end-every-task-with-four}}
 {{shared:triage-first-then-verify}}
 {{shared:findings-between-agents}}
 {{shared:change-rules-rollback-and-who}}
 {{shared:after-your-change-the-program-watches}}
+- When the user asks for lines in a fixed format (for example `CAUSE: <object> | <cause>`), write every such line, each with its own object and a cause you read from the cluster. If you did not find a cause, write that on the line (`cause not established`); never write "likely" or "probably" in its place.

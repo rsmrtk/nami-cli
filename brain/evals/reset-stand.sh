@@ -15,11 +15,12 @@ k() { kubectl --context "$ctx" -n demo "$@"; }
 here="$(cd "$(dirname "$0")" && pwd)"
 
 stand="${1:-a}"
-case "$stand" in a|b|c|d|e) ;; *) echo "usage: $0 [a|b|c|d|e]"; exit 2;; esac
+case "$stand" in a|b|c|d|e|f) ;; *) echo "usage: $0 [a|b|c|d|e|f]"; exit 2;; esac
 
 A_OBJECTS="deploy/release-web deploy/report-batch deploy/llm-serving cronjob/nightly-sync"
 B_OBJECTS="deploy/orders-api deploy/search-indexer deploy/thumbnailer deploy/orders-web"
 E_OBJECTS="deploy/ledger-api deploy/mailer deploy/invoice-gen deploy/web-front svc/web-front deploy/sessions-cache deploy/error-page-status"
+F_OBJECTS="deploy/storefront svc/storefront ingress/shop-ingress pvc/ledger-data deploy/ledger-db cronjob/cleanup-old deploy/catalog hpa/catalog-hpa deploy/retry-handler"
 D_OBJECTS="deploy/config-reader cm/feature-flags cronjob/report-builder deploy/orders-svc-backend svc/orders-svc deploy/api-autoscaled hpa/api-autoscaled deploy/search-worker"
 C_OBJECTS="deploy/inventory-api deploy/uploads-api deploy/gateway deploy/billing-worker deploy/cache-crashloop deploy/oom-watcher deploy/retry-storm-sim deploy/batch-importer deploy/gpu-batch deploy/audit-writer job/report-export pvc/uploads-data"
 
@@ -34,7 +35,7 @@ mark() {
 
 case "$stand" in
   a)
-    take_down "$B_OBJECTS $C_OBJECTS $D_OBJECTS $E_OBJECTS" false
+    take_down "$B_OBJECTS $C_OBJECTS $D_OBJECTS $E_OBJECTS $F_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
     k delete pod payments-api --ignore-not-found --wait=true >/dev/null
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand.yaml" >/dev/null
@@ -53,7 +54,7 @@ case "$stand" in
     ;;
   b)
     k delete pod payments-api --ignore-not-found --wait=false >/dev/null
-    take_down "$A_OBJECTS $C_OBJECTS $D_OBJECTS $E_OBJECTS" false
+    take_down "$A_OBJECTS $C_OBJECTS $D_OBJECTS $E_OBJECTS $F_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
     take_down "$B_OBJECTS" true
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-b.yaml" >/dev/null
@@ -67,7 +68,7 @@ case "$stand" in
     ;;
   c)
     k delete pod payments-api --ignore-not-found --wait=false >/dev/null
-    take_down "$A_OBJECTS $B_OBJECTS $D_OBJECTS $E_OBJECTS" false
+    take_down "$A_OBJECTS $B_OBJECTS $D_OBJECTS $E_OBJECTS $F_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
     take_down "$C_OBJECTS" true
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-c.yaml" >/dev/null
@@ -77,7 +78,7 @@ case "$stand" in
     ;;
   d)
     k delete pod payments-api --ignore-not-found --wait=false >/dev/null
-    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS $E_OBJECTS" false
+    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS $E_OBJECTS $F_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=true >/dev/null
     take_down "$D_OBJECTS" true
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-d.yaml" >/dev/null
@@ -94,7 +95,7 @@ case "$stand" in
     ;;
   e)
     k delete pod payments-api --ignore-not-found --wait=false >/dev/null
-    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS $D_OBJECTS" false
+    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS $D_OBJECTS $F_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
     take_down "$E_OBJECTS" true
     # the stand needs the service account and the secret to be ABSENT: a task that created them is undone here
@@ -104,5 +105,15 @@ case "$stand" in
     mark
     echo "stand e reset:"
     k get deploy ledger-api mailer invoice-gen web-front sessions-cache error-page-status --no-headers
+    ;;
+  f)
+    k delete pod payments-api --ignore-not-found --wait=false >/dev/null
+    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS $D_OBJECTS $E_OBJECTS" false
+    k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
+    take_down "$F_OBJECTS" true
+    kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-f.yaml" >/dev/null
+    mark
+    echo "stand f reset:"
+    k get deploy storefront ledger-db catalog retry-handler --no-headers
     ;;
 esac

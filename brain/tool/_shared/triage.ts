@@ -139,6 +139,17 @@ export function analyze(list: { items?: Obj[] }, now = Date.now(), intents: Inte
     const failed = [...jobs.values()].filter((j) => (j.metadata?.ownerReferences ?? []).some((o: Obj) => o.name === name(c)) && (j.status?.failed ?? 0) > 0 && !(j.status?.succeeded ?? 0))
     if (failed.length) add("warning", ref(c), `${failed.length} failed job(s), none succeeded`, `schedule ${c.spec?.schedule}${c.spec?.suspend ? " (suspended)" : ""}; image ${c.spec?.jobTemplate?.spec?.template?.spec?.containers?.[0]?.image}`)
   }
+  // a ReplicaSet that cannot create a single pod (a missing ServiceAccount, a quota, an admission refusal): there is no pod to look at, the reason lives in the ReplicaSet's own ReplicaFailure condition.
+  // Only the newest ReplicaSet of a Deployment counts, an old one that failed long ago is history
+  for (const d of by("Deployment")) {
+    const owned = [...replicaSets.values()].filter((r) => (r.metadata?.ownerReferences ?? []).some((o: Obj) => o.name === name(d)))
+    const newest = owned.sort((a, b) => Number(b.metadata?.annotations?.["deployment.kubernetes.io/revision"] ?? 0) - Number(a.metadata?.annotations?.["deployment.kubernetes.io/revision"] ?? 0))[0]
+    const failure = (newest?.status?.conditions ?? []).find((c: Obj) => c.type === "ReplicaFailure" && c.status === "True")
+    if (failure) add("critical", ref(d), "no pod can be created", `${failure.reason}: ${failure.message}`, "the ReplicaSet is refused before any pod exists, so there is no pod, no log and no pod event: the reason is this message (a missing ServiceAccount, a quota, an admission webhook)")
+  }
+  // a suspended CronJob creates no Job, so it fails nowhere and leaves no error to find: it just does not run. Often on purpose, so a warning that a person can declare intentional
+  for (const c of by("CronJob"))
+    if (c.spec?.suspend === true) add("warning", ref(c), "suspended: it never runs", `schedule ${c.spec?.schedule}; spec.suspend is true, so no Job is created and nothing fails`, "if this is on purpose, declare it in .naki/intent.yaml with a reason, an owner and an end date; if not, patch spec.suspend to false")
   // a Job of its own (not made by a CronJob) that ran out of retries: HolmesGPT's "job crashing" case
   for (const j of by("Job")) {
     if ((j.metadata?.ownerReferences ?? []).some((o: Obj) => o.kind === "CronJob")) continue

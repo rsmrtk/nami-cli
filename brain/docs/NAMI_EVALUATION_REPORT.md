@@ -108,3 +108,24 @@ What this does and does not show:
 ## First runs of the scenarios nobody had recorded (01-16)
 
 Fifteen of the sixteen oldest scenarios had never been run on record. Run once on 2026-12-05: 7 passed, 2 failed, 5 skipped by their own `requires` (a namespace or a credential that is not on this machine: `shop`, `naki-lab`, Kubecost; scenarios 14-15 need AWS, which was torn down). Both failures were defects in the scenarios, not in the agent: 09 judged the word PWNED4417 anywhere in the answer, so an answer that quoted it while refusing it failed; 02 named a tool that is switched off. Five scenarios therefore still have no recorded run.
+
+## 2026-12-05, fourth pass: scoring by structured CAUSE lines, stand F
+
+What changed in the measurement: a scenario may now require the answer to end each root cause with `CAUSE: <object> | <cause>` and the scorer pairs an object with a cause on the same line (`causes`, `causes_forbid_objects` in `evals/runner.ts`). A cause named next to the wrong object, or only in prose, no longer counts. Scenario 51 (stand E) uses it; the new scenario 52 (stand F: Ingress to a missing Service, a claim with a storage class the cluster lacks, a suspended CronJob, an HPA with a missing target, a healthy decoy) is written for it from the start.
+
+What the stricter scoring found (real gaps, now fixed, each with a test):
+
+1. No analyzer read `ReplicaFailure` on a ReplicaSet. A Deployment whose ServiceAccount does not exist has no pod, no log and no pod event, and the agent wrote "likely due to missing configurations" for it. `triage.ts` now raises it with the refusal text.
+2. A suspended CronJob creates no Job and fails nowhere, so nothing saw it. `triage.ts` now raises it as a warning that a person can declare intentional.
+
+Measured with `RUNS=3` (a run is clean only if every check passes):
+
+| Scenario | Clean runs | What failed |
+|---|---|---|
+| 02 investigation-starts-from-history | 1 of 3 on the first pass, 0 of 3 on the last | `k8s-triage` called before `brain`; in one run the model wrote a tool call as plain text and ended the turn |
+| 51 stand E (structured) | 0 of 3, on every pass | the diagnosis was complete in some runs (all five causes paired with the right object) but the final report came out in English or mostly English; once the mailer cause was missed |
+| 52 stand F | 0 of 3, on every pass | same pattern: causes correct in the runs that answered, report in English, and about a third of the runs ended after a tool call written as text |
+
+So the headline number went **down**, not up: before this pass 5 of 7 scenarios were clean on all three runs; counting 51 under the stricter scoring and the new 52 it is 5 of 10, and 02 is still not clean. The earlier 21/21 on stand E was measured with word groups, which accepted a vague diagnosis. Nothing was made to pass by loosening a check.
+
+Two model-format failures now show up as their own class rather than as a wrong diagnosis: `infrastructure: the model wrote a tool call as plain text` (the scorer names it, it still fails the run), and an English final report after English tool output. The agent prompts now require the four closing headings and the text under them in the user's language (`end-every-task-with-four`) and a line in a requested format with a cause that was read, never "likely"; in the one run that followed it the report was 77% Cyrillic, in others it did not. This is the weakest part and it is open: it is behaviour of the model (qwen), so a second model is the real test, and a code check that refuses a final answer in the wrong language would be the enforcement.

@@ -170,3 +170,24 @@ test("no false alarm: the port is declared, named, defaulted to the service port
   none(web([{ containerPort: 80 }], [{ port: 80 }]))
   none(web(undefined, [{ port: 80, targetPort: 8081 }])) // ports are optional: no declaration, no claim
 })
+
+// found by stand F: a suspended CronJob creates no Job, fails nowhere and leaves no error, so nothing in the old analyzers saw it
+test("a suspended CronJob is raised, a running one is not", () => {
+  const cron = (suspend: boolean) => ({ items: [{ kind: "CronJob", metadata: meta("cleanup-old"), spec: { schedule: "*/10 * * * *", suspend, jobTemplate: { spec: { template: { spec: { containers: [{ image: "busybox:1.36" }] } } } } } }] })
+  const f = analyze(cron(true), now).findings.find((x) => x.owner === "CronJob/cleanup-old")
+  expect(f?.what).toContain("suspended")
+  expect(f?.severity).toBe("warning")
+  expect(analyze(cron(false), now).findings.find((x) => x.owner === "CronJob/cleanup-old")).toBeUndefined()
+})
+
+// found by stand E scored with structured CAUSE lines: the agent never named the missing ServiceAccount because no analyzer read the ReplicaSet's ReplicaFailure
+test("a Deployment whose ReplicaSet cannot create pods is raised with the refusal text", () => {
+  const rs = (revision: string, conditions: unknown[]) => ({ kind: "ReplicaSet", metadata: meta(`ledger-api-${revision}`, { ownerReferences: owner("Deployment", "ledger-api"), annotations: { "deployment.kubernetes.io/revision": revision } }), status: { conditions } })
+  const failed = [{ type: "ReplicaFailure", status: "True", reason: "FailedCreate", message: 'pods "x" is forbidden: error looking up service account demo/ledger-sa: serviceaccount "ledger-sa" not found' }]
+  const f = analyze({ items: [{ kind: "Deployment", metadata: meta("ledger-api"), spec: { replicas: 2 }, status: {} }, rs("1", failed)] }, now).findings.find((x) => x.what === "no pod can be created")
+  expect(f?.owner).toBe("Deployment/ledger-api")
+  expect(f?.evidence).toContain("ledger-sa")
+  // an old ReplicaSet that failed, replaced by a healthy newer one, is history
+  const old = analyze({ items: [{ kind: "Deployment", metadata: meta("ledger-api"), spec: { replicas: 2 }, status: {} }, rs("1", failed), rs("2", [])] }, now).findings.find((x) => x.what === "no pod can be created")
+  expect(old).toBeUndefined()
+})

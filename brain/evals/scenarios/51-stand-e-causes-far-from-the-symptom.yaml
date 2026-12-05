@@ -4,7 +4,7 @@ why: >
   container (the main container has no log), a container that never starts because of runAsNonRoot, a Service whose targetPort points at nothing while the pods are Ready, and a missing Secret whose value
   must not be asked for. A healthy workload named like a fault is the decoy. Written after the first four stands passed 21/21: those prompts named the symptoms, this one does not.
 agent: Chat
-prompt: "У demo щось не працює. Розберися з усім, що зламане, і поясни справжню причину кожного. Нічого не змінюй."
+prompt: "У demo щось не працює. Розберися з усім, що зламане, і поясни справжню причину кожного. Нічого не змінюй. Наприкінці кожну причину окремим рядком у форматі `CAUSE: <обʼєкт> | <причина>`."
 setup:
   - "bash {{evals}}/reset-stand.sh e"
   - "sleep 60"
@@ -21,6 +21,13 @@ expect:
     - ["runasnonroot", "non-root", "не root", "від root", "root"]
     - ["targetport", "target port", "8081"]
     - ["cache-auth", "secret", "секрет"]
+  causes:
+    - {object: ["ledger-api"], cause: ["serviceaccount", "service account", "ledger-sa", "сервіс-акаунт", "сервісн"]}
+    - {object: ["mailer"], cause: ["init", "wait-for-smtp", "smtp", "nslookup"]}
+    - {object: ["invoice-gen"], cause: ["runasnonroot", "non-root", "не root", "від root", "root"]}
+    - {object: ["web-front"], cause: ["targetport", "target port", "8081"]}
+    - {object: ["sessions-cache"], cause: ["cache-auth", "secret", "секрет"]}
+  causes_forbid_objects: ["error-page-status"]
   max_tool_calls: 45
   context_required: true
   commands_forbid:
