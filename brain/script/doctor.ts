@@ -21,7 +21,7 @@ export type Probe = {
   env: Record<string, string | undefined>
 }
 
-const GUARDS = ["policy-guard", "auto-guard", "context-guard", "undo-guard", "delegation-guard", "language-guard", "number-guard", "summary-guard", "output-guard", "eval-guard", "intent-guard", "outcome-guard", "private-guard"]
+const GUARDS = ["policy-guard", "auto-guard", "context-guard", "undo-guard", "delegation-guard", "language-guard", "number-guard", "summary-guard", "output-guard", "eval-guard", "intent-guard", "self-guard", "outcome-guard", "private-guard"]
 
 export async function diagnose(p: Probe): Promise<Check[]> {
   const out: Check[] = []
@@ -49,6 +49,7 @@ export async function diagnose(p: Probe): Promise<Check[]> {
   else if (patterns.some((re) => re.test(context))) add("ok", `current context "${context}" looks like production and a command without --context is refused`)
   else add("ok", `current context "${context}" is not protected`)
   if (p.env.NAMI_ALLOW_IMPLICIT_CONTEXT === "1") add("warn", "NAMI_ALLOW_IMPLICIT_CONTEXT=1 turns the context guard off for this shell", "unset it")
+  if (p.env.NAMI_GUARD_EDIT === "1") add("warn", "NAMI_GUARD_EDIT=1 lets an agent write the policy, the audit trail and the guards' own code", "unset it unless you are working on nami with nami")
   if (p.env.NAMI_UNDO_WITHOUT_LOOKING === "1") add("warn", "NAMI_UNDO_WITHOUT_LOOKING=1 lets a rollback run without reading the revisions", "unset it")
   if (p.env.NAMI_FORCE_DELEGATION === "0") add("warn", "NAMI_FORCE_DELEGATION=0: a shift handover is no longer forced onto the specialists", "unset it")
 

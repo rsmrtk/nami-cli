@@ -128,3 +128,23 @@ test("a > inside quotes is text, a redirect outside quotes is a change, and a co
   expect(await run("q3", [["bash", { command: "kubectl get pods > pods.txt" }]])).toContain("1 change")
   expect(await run("q4", [["bash", { command: "sh -c 'kubectl delete pod x'" }]])).toContain("1 change")
 })
+
+// found by reading the counter: these were all "reads" or invisible, so the line said "no changes" over a run that had changed things
+test("a cloud deletion, a call inside a pod, a file tool and a mutating HTTP call are changes in the line under the report", async () => {
+  const text = await run("c-changes", [
+    ["bash", { command: "aws ec2 terminate-instances --instance-ids i-1" }],
+    ["bash", { command: "kubectl exec web-1 -- kill 1" }],
+    ["bash", { command: "curl -X DELETE https://api.example/items/1" }],
+    ["write", { filePath: "/work/deploy.yaml" }],
+    ["edit", { filePath: "/work/values.yaml" }],
+    ["bash", { command: "kubectl get pods" }],
+  ])
+  expect(text).toContain("5 changes")
+  expect(text).toContain("- write /work/deploy.yaml")
+  expect(text).not.toContain("no changes")
+})
+test("a script is not called a read and not called a change: it is said to be a script", async () => {
+  const text = await run("c-opaque", [["bash", { command: "bash ./fix.sh" }], ["bash", { command: "kubectl get pods" }]])
+  expect(text).toContain("no changes · 1 ran a script or interpreter")
+  expect(text).toContain("1 reads")
+})

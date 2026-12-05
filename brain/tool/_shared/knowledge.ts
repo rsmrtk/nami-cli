@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
+import { englishFor } from "./terms-uk"
 
 // The knowledge base: reference documents per domain (brain/knowledge/<domain>/*.md). It is searched, not loaded into the prompt, because
 // every token of a prompt is paid for on every request. A specialist asks for its own domain; Cloud God asks across all of them.
@@ -29,7 +30,9 @@ function sections(file: string): { heading: string; text: string }[] {
 }
 
 export function search(query: string, domain?: string, limit = 4, dir = root()): Hit[] {
-  const terms = [...new Set(words(query).filter((w) => !STOP.has(w)))]
+  const asked = words(query).filter((w) => !STOP.has(w))
+  // a Ukrainian word also searches for the English terms the notes use for it
+  const terms = [...new Set([...asked, ...englishFor(asked)])]
   if (!terms.length) return []
   const domains = domain && domain !== "all" ? [domain] : readdirSync(dir).filter((d) => statSync(path.join(dir, d)).isDirectory())
   const hits: Hit[] = []

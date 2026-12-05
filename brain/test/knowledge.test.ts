@@ -16,3 +16,17 @@ test("a specialist does not see another domain, Cloud God (no domain) sees all, 
   expect(search("zzzqqq xyzzy")).toEqual([])
   expect(search("the and for")).toEqual([])
 })
+
+// found by asking in Ukrainian: with no English word in the query, the English notes were not found at all
+import { search as searchReal } from "../tool/_shared/knowledge"
+import { englishFor } from "../tool/_shared/terms-uk"
+test("a question with no English word finds the English notes", () => {
+  const sources = (q: string, limit = 4) => searchReal(q, undefined, limit).map((h) => h.source)
+  expect(sources("відкат ревізія")[0]).toBe("devops/rollback-rules.md")
+  expect(sources("під не стартує OOM пам'ять").some((s) => s.startsWith("sre/"))).toBe(true)
+  expect(sources("перезапуск конфіг не підхопився").length).toBeGreaterThan(0)
+})
+test("the Ukrainian stems map to the terms the notes use, by prefix", () => {
+  expect(englishFor(["перезапустити", "ліміти"])).toEqual(expect.arrayContaining(["restart", "limit"]))
+  expect(englishFor(["hello"])).toEqual([])
+})

@@ -50,7 +50,7 @@ export const DENIED_TOOLS: Record<string, string> = {
 export type Verdict = { ok: true } | { ok: false; reason: string }
 const no = (reason: string): Verdict => ({ ok: false, reason })
 
-const PLAIN = new Set(["ls", "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "wc", "sort", "uniq", "cut", "tr", "jq", "yq", "column", "date", "echo", "printf", "pwd", "whoami", "hostname", "uname", "df", "du", "ps", "uptime", "free", "stat", "file", "which", "basename", "dirname", "diff", "dig", "nslookup", "host", "nproc", "id", "mdfind", "true", "false", "test", "["])
+const PLAIN = new Set(["ls", "cat", "head", "tail", "grep", "egrep", "fgrep", "rg", "wc", "sort", "uniq", "cut", "tr", "jq", "yq", "column", "date", "echo", "printf", "pwd", "whoami", "hostname", "uname", "df", "du", "ps", "uptime", "free", "stat", "file", "which", "basename", "dirname", "diff", "nproc", "id", "mdfind", "true", "false", "test", "["])
 const KUBECTL = new Set(["get", "describe", "logs", "top", "explain", "api-resources", "api-versions", "version", "cluster-info", "events", "diff"])
 const KUBECTL_VALUE_FLAGS = new Set(["-n", "--namespace", "--context", "--cluster", "--kubeconfig", "-l", "--selector", "-o", "--output", "-c", "--container", "--user", "--since", "--tail"])
 const TERRAFORM = new Set(["plan", "show", "validate", "output", "providers", "version", "graph"])
@@ -90,6 +90,15 @@ function segmentVerdict(segment: string): Verdict {
   if (cmd === "sort" && /(^| )(-[a-zA-Z]*o\b|--output)/.test(joined)) return no("sort -o writes a file")
   if (cmd === "yq" && /(^| )(-[a-zA-Z]*i\b|--inplace)/.test(joined)) return no("yq -i edits a file")
   if (cmd === "uniq" && args.filter((a) => !a.startsWith("-")).length > 1) return no("uniq with an output file writes it")
+  // A DNS query is a read that leaves the machine: the NAME is the message (`<secret>.attacker.example`) and the server a person did not choose receives it. Only names inside the
+  // cluster or the machine (no dot, .svc, .cluster.local, .local, .internal, localhost) and no chosen server.
+  if (cmd === "dig" || cmd === "nslookup" || cmd === "host") {
+    if (args.some((a) => a.startsWith("@"))) return no("a DNS query to a chosen server can carry data out")
+    const names = args.filter((a) => !a.startsWith("-") && !/^(A|AAAA|MX|TXT|SRV|NS|CNAME|SOA|PTR|ANY|\+\S*)$/i.test(a))
+    if (cmd !== "dig" && names.length > 1) return no(`${cmd} with a second argument names a DNS server`)
+    const local = (n: string) => !n.includes(".") || /(^|\.)(svc|cluster\.local|local|internal|localhost|in-addr\.arpa|ip6\.arpa)\.?$/i.test(n) || /^[0-9.:]+$/.test(n)
+    return names.every(local) ? { ok: true } : no("a DNS query for an outside name can carry data out in the name; only names inside the cluster are read on patrol")
+  }
   if (PLAIN.has(cmd)) return { ok: true }
   if (cmd === "find") return /(^| )-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)\b/.test(joined) ? no("find with an action can change files") : { ok: true }
   if (cmd === "sed") return /(^| )-[a-zA-Z]*i/.test(joined) || /(^| )--in-place/.test(joined) ? no("sed -i edits files") : { ok: true }
@@ -115,6 +124,8 @@ function segmentVerdict(segment: string): Verdict {
   if (cmd === "git") {
     const v = verb(args, new Set(["-C", "-c"]))
     if (!v || !GIT.has(v.verb)) return no(`git ${v?.verb ?? ""} can change the repository`)
+    // ls-remote contacts a server: only a configured remote's NAME, never a URL a log line could have supplied
+    if (v.verb === "ls-remote" && !v.rest.filter((r) => !r.startsWith("-")).every((r) => /^[\w-]+$/.test(r))) return no("git ls-remote with a URL contacts a server of someone else's choosing")
     return v.verb === "remote" && v.rest.some((r) => ["add", "remove", "rm", "set-url", "rename"].includes(r)) ? no("git remote changes the repository") : { ok: true }
   }
   if (cmd === "gh") {

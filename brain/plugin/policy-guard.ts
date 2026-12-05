@@ -5,7 +5,7 @@ import path from "node:path"
 import { bump, logGuard } from "../tool/_shared/sessions"
 import { redact } from "../tool/_shared/store/embed"
 import { openStore } from "../tool/_shared/store/incidents"
-import { audit } from "../tool/_shared/audit"
+import { audit, policyVersion } from "../tool/_shared/audit"
 import { evaluate, parsePolicy, PolicyError, type Rule } from "../tool/_shared/policy"
 import { baselineRules } from "../tool/_shared/baseline"
 
@@ -37,7 +37,8 @@ export const PolicyGuard: Plugin = async (ctx) => {
         throw new Error(`Blocked: the project policy is unreadable (${rules.message}). Fix .naki/policy.yaml; commands stay blocked until then.`)
       }
       const verdict = evaluate(rules, command)
-      await audit({ tool: "bash", command, verdict: verdict.effect, rule: verdict.rule, reason: verdict.reason }, root)
+      const policy = policyVersion(existsSync(file) ? await readFile(file, "utf-8").catch(() => undefined) : undefined)
+      await audit({ tool: "bash", command, verdict: verdict.effect, rule: verdict.rule, reason: verdict.reason, policy }, root)
       if (verdict.effect === "deny")
         try {
           const db = openStore().db

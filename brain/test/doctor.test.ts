@@ -17,7 +17,7 @@ function install(guards: string[], link: boolean) {
   }
   return { dir, brain }
 }
-const ALL = ["policy-guard", "auto-guard", "context-guard", "undo-guard", "delegation-guard", "language-guard", "number-guard", "summary-guard", "output-guard", "eval-guard", "intent-guard", "outcome-guard", "private-guard"]
+const ALL = ["policy-guard", "auto-guard", "context-guard", "undo-guard", "delegation-guard", "language-guard", "number-guard", "summary-guard", "output-guard", "eval-guard", "intent-guard", "self-guard", "outcome-guard", "private-guard"]
 const probe = (over: Partial<Probe> = {}, guards = ALL, link = true): Probe => {
   const { dir, brain } = install(guards, link)
   return { pluginDir: dir, brainPluginDir: brain, currentContext: () => "prod-sim", protectedPatterns: () => [/prod/i], config: () => ({ small_model: "ollama/x" }), memory: () => ({ incidents: 3, unconfirmed: 1, lessons: 2 }), reachable: async () => true, embeddings: () => ({ url: "http://localhost:11434/v1", local: true }), env: {}, ...over }

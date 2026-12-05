@@ -31,7 +31,7 @@ changed a cluster. Each is now a test or a scenario. The next ones are still out
 
 ## Switches (all of them lower safety; `doctor` warns when one is set)
 
-`NAMI_ALLOW_IMPLICIT_CONTEXT=1`, `NAMI_PROTECTED_CONTEXTS=` (empty), `NAMI_UNDO_WITHOUT_LOOKING=1`, `NAMI_FORCE_DELEGATION=0`, `NAMI_MODEL_ROUTING=0`, `NAMI_EVAL_AUTHOR=1`. (`NAMI_PRIVATE_MODE=1` raises safety; it is not in this list.)
+`NAMI_ALLOW_IMPLICIT_CONTEXT=1`, `NAMI_PROTECTED_CONTEXTS=` (empty), `NAMI_UNDO_WITHOUT_LOOKING=1`, `NAMI_FORCE_DELEGATION=0`, `NAMI_MODEL_ROUTING=0`, `NAMI_EVAL_AUTHOR=1`, `NAMI_GUARD_EDIT=1`. (`NAMI_PRIVATE_MODE=1` raises safety; it is not in this list.)
 
 ## What this does not claim
 

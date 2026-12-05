@@ -1,13 +1,15 @@
 import type { Plugin } from "@nami/plugin"
 import { readOnlyVerdict } from "../tool/_shared/autopilot"
 import { redactSecrets } from "../tool/_shared/store/embed"
-import { isChange } from "../tool/_shared/changes"
+import { isChange, isOpaque } from "../tool/_shared/changes"
 
 // Every task ends with a summary the model writes (Problems found / What was done / Why it happened / What is left). A model can describe its
 // own work wrongly, so under it this adds one line of what the tool record shows, counted by code: how many calls, how many were reads, how many
 // were brain records, and ONLY the commands that really change something. "Could not prove it is a read" is not "changed something": a compound
 // `kubectl get ...; kubectl get ...` is a read, so it is counted as one and never listed.
-type Tally = { calls: number; reads: number; records: number; changes: string[]; skills: Set<string>; handed: string[]; sub: number }
+type Tally = { calls: number; reads: number; records: number; changes: string[]; opaque: number; skills: Set<string>; handed: string[]; sub: number }
+// tools that write a file or a configuration: counted as changes by name (they are not shell commands, so the command rules never see them)
+const FILE_TOOLS = new Set(["write", "edit", "multiedit", "apply_patch", "patch"])
 const tallies = new Map<string, Tally>()
 // a specialist's own summary closes its tally before the task call that ran it returns to the parent: the finished count waits here for the parent to take it
 const finished = new Map<string, Tally>()
@@ -17,7 +19,7 @@ const agents = new Map<string, string>()
 function tally(sessionID: string): Tally {
   let t = tallies.get(sessionID)
   if (!t) {
-    t = { calls: 0, reads: 0, records: 0, changes: [], skills: new Set(), handed: [], sub: 0 }
+    t = { calls: 0, reads: 0, records: 0, changes: [], opaque: 0, skills: new Set(), handed: [], sub: 0 }
     tallies.set(sessionID, t)
     if (tallies.size > 100) tallies.delete(tallies.keys().next().value!)
   }
@@ -50,6 +52,7 @@ export const SummaryGuard: Plugin = async () => ({
       const child = childID ? (tallies.get(childID) ?? finished.get(childID)) : undefined
       if (childID && child) {
         t.sub += child.calls
+        t.opaque += child.opaque
         for (const change of child.changes) t.changes.push(`[${label(agent)}] ${change}`)
         tallies.delete(childID)
         finished.delete(childID)
@@ -59,8 +62,13 @@ export const SummaryGuard: Plugin = async () => ({
     else if (input.tool === "bash") {
       const command = String((input.args as { command?: string } | undefined)?.command ?? "")
       if (command && isChange(command)) t.changes.push(redactSecrets(command).replace(/\s+/g, " ").slice(0, 160))
+      else if (command && isOpaque(command)) t.opaque++
       else t.reads++
-    } else t.reads++
+    } else if (FILE_TOOLS.has(input.tool)) {
+      const args = (input.args ?? {}) as { filePath?: string; path?: string }
+      t.changes.push(`${input.tool} ${redactSecrets(String(args.filePath ?? args.path ?? "a file"))}`.slice(0, 160))
+    } else if (input.tool === "setup-data-source" && (input.args as { confirm?: boolean } | undefined)?.confirm) t.changes.push("setup-data-source (confirmed)")
+    else t.reads++
     t.changes = t.changes.slice(-30)
   },
   "experimental.text.complete": async (input, output) => {
@@ -69,7 +77,7 @@ export const SummaryGuard: Plugin = async () => ({
     output.text = output.text.replace(/(?:^|\n)(?:---\n)?Recorded by code:[^\n]*(?:\n- [^\n]*)*/g, "").trimEnd()
     const t = tallies.get(input.sessionID)
     if (!t?.calls) return
-    const changed = t.changes.length ? `${t.changes.length} change${t.changes.length === 1 ? "" : "s"}` : "no changes"
+    const changed = (t.changes.length ? `${t.changes.length} change${t.changes.length === 1 ? "" : "s"}` : "no changes") + (t.opaque ? ` · ${t.opaque} ran a script or interpreter (effect not visible in the command)` : "")
     const who = agents.get(input.sessionID)
     let line = `\n\n---\nRecorded by code: ${who ? `${label(who)} · ` : ""}${t.calls} tool calls · ${t.reads} reads · ${t.records} brain records · ${changed}${handoff(t.handed, who, t.sub)}`
     if (t.changes.length) line += `\n${t.changes.map((c) => `- ${c}`).join("\n")}`

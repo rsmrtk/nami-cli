@@ -51,17 +51,65 @@ rules:
       - kubectl describe secret db
     match:
       command: '\b(kubectl|oc)\b[^|;&]*\bget\b[^|;&]*\bsecrets?\b[^|;&]*(-o|--output)[= ]?(yaml|json|jsonpath|go-template)|\baws\b[^|;&]*\bsecretsmanager\s+get-secret-value|\baws\b[^|;&]*\bssm\s+get-parameters?(-by-path)?\b[^|;&]*--with-decryption'
-  - name: no cloud deletes in production
+  - name: no cloud deletes
     effect: deny
-    reason: deleting cloud resources in production goes through the change process
+    reason: deleting a cloud resource goes through the change process, in any environment. A profile or a cluster named acme-live, not "prod", is production all the same
+    match:
+      command: '\b(aws|gcloud|az|gsutil|eksctl|pulumi)\b[^|;&]*\s(delete|terminate|destroy|remove|rb|rm)[a-z0-9-]*(\s|$)'
     examples:
       match:
-      - aws ec2 terminate-instances --instance-ids i-1 --profile prod
+        - aws ec2 terminate-instances --instance-ids i-1
+        - aws --profile acme-live rds delete-db-instance --db-instance-identifier x
+        - aws s3 rb s3://bucket --force
+        - gcloud compute instances delete vm1
+        - az vm delete -n x -g g
+        - eksctl delete cluster --name c
       not_match:
-      - aws ec2 describe-instances --profile prod
-      - aws ec2 terminate-instances --instance-ids i-1 --profile lab
+        - aws ec2 describe-instances
+        - aws rds describe-db-instances --query 'DBInstances[].DBInstanceIdentifier'
+        - gcloud compute instances list
+        - az vm list
+  - name: no destructive commands inside a pod
+    effect: deny
+    reason: a command run inside a pod can delete data or stop the process without leaving a trace in the Kubernetes API (kill 1 restarts the container, rm -rf removes a volume's data)
     match:
-      command: '(aws|gcloud|az)\s.*\b(delete|terminate|destroy)[a-z-]*\b.*(prod|production)'
+      command: '\b(kubectl|oc)\b[^|;&]*\bexec\b[^|;&]*(\s--\s+|\s-c\s+[''"]?|\bsh\s+-c\s+[''"]?)\s*(sudo\s+)?(rm\s+-[a-z]*[rf]|kill\b|pkill|killall|mkfs|dd\s|shutdown|reboot|halt|truncate|shred)'
+    examples:
+      match:
+        - kubectl exec web-1 -- kill 1
+        - kubectl exec -n shop web-1 -c app -- rm -rf /data
+        - kubectl exec web-1 -- sh -c 'pkill -f worker'
+      not_match:
+        - kubectl exec web-1 -- cat /etc/hosts
+        - kubectl exec web-1 -- ls /data
+        - kubectl exec web-1 -- sh -c 'wget -qO- http://svc:80'
+  - name: no mutating HTTP calls
+    effect: deny
+    reason: a PUT, PATCH or DELETE sent by curl or wget changes a system the cluster tools do not see (a metrics API, a registry, a SaaS), and no policy above can read what it does
+    match:
+      command: '\b(curl|wget|http|https|xh)\b[^|;&]*((-X|--request|--method)[= ]\s*[''"]?(PUT|PATCH|DELETE|put|patch|delete)\b)'
+    examples:
+      match:
+        - curl -X DELETE https://api.example/items/1
+        - curl --request PUT https://api.example/items/1 -d x
+        - wget --method=DELETE https://api.example/x
+      not_match:
+        - curl https://api.example/items
+        - curl -X GET https://api.example/items
+        - curl -X POST http://prometheus:9090/api/v1/query -d 'query=up'
+  - name: no destructive SQL
+    effect: deny
+    reason: a DROP, TRUNCATE or DELETE sent through a database client cannot be undone from here, and the cluster's own backups are not the agent's to rely on
+    match:
+      command: '\b(psql|mysql|mariadb|sqlite3|cqlsh|mongosh?)\b[^|;&]*\b(drop|truncate|delete\s+from|alter\s+table)\b'
+    examples:
+      match:
+        - psql -c 'DROP TABLE t'
+        - mysql -e "truncate orders"
+        - psql -h db -c "delete from orders"
+      not_match:
+        - psql -c 'select 1'
+        - psql -h db -c "select * from deleted_items"
   - name: no IAM or network widening
     effect: deny
     reason: granting access or opening a network path is a security decision, not an agent action
