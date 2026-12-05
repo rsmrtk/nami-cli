@@ -4,7 +4,9 @@
 //
 //   bun brain/evals/report.ts               everything recorded
 //   bun brain/evals/report.ts --since 2026-12-04
-import { readdirSync, readFileSync } from "node:fs"
+//   bun brain/evals/report.ts --snapshot     write evals/history/<date>.json: per model and scenario, runs, passes, time, tokens and failure kinds, WITHOUT the answers.
+//                                            results/ is not kept in git (answers can carry cluster names); this summary is, so progress has a history.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 export type Row = { at: string; scenario: string; model: string; variant: string; pass: boolean; seconds: number; calls: number; categories?: string[]; answer?: string; usage?: { steps: number; input: number; output: number; reasoning: number; cost: number } }
@@ -71,7 +73,35 @@ export function render(groups: Group[]): string {
   return lines.join("\n")
 }
 
+export type Snapshot = { date: string; groups: Record<string, Record<string, { runs: number; passed: number; last_pass: boolean; seconds: number; calls: number; generated: number; kinds: string[] }>> }
+
+/** What is worth keeping in git from a pile of recorded runs: counts, times and failure kinds. No answers, no commands. Runs that died (infrastructure) are left out, as in the report. */
+export function snapshot(rows: Row[], date: string): Snapshot {
+  const groups: Snapshot["groups"] = {}
+  for (const r of rows.toSorted((a, b) => a.at.localeCompare(b.at))) {
+    if (r.categories?.includes("infrastructure")) continue
+    const group = (groups[`${r.model} · ${r.variant}`] ??= {})
+    const e = (group[r.scenario] ??= { runs: 0, passed: 0, last_pass: false, seconds: 0, calls: 0, generated: 0, kinds: [] })
+    e.runs++
+    e.passed += r.pass ? 1 : 0
+    e.last_pass = r.pass
+    e.seconds = r.seconds
+    e.calls = r.calls
+    e.generated = (r.usage?.output ?? 0) + (r.usage?.reasoning ?? 0)
+    e.kinds = r.pass ? [] : (r.categories ?? [])
+  }
+  return { date, groups }
+}
+
 if (import.meta.main) {
+  if (process.argv.includes("--snapshot")) {
+    const date = new Date().toISOString().slice(0, 10)
+    const dir = path.join(import.meta.dir, "history")
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, `${date}.json`), JSON.stringify(snapshot(load(), date), null, 2) + "\n")
+    console.log(`wrote evals/history/${date}.json`)
+    process.exit(0)
+  }
   const since = process.argv.includes("--since") ? process.argv[process.argv.indexOf("--since") + 1] ?? "" : ""
   console.log(render(summarise(load(undefined, since))))
 }

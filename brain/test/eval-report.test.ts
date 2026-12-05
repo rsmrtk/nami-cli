@@ -28,3 +28,12 @@ test("the report reads the files the runner writes, skips damaged lines and can 
   expect(load(dir, "2026-12-04")).toHaveLength(2)
   expect(render(summarise([]))).toContain("No recorded runs yet")
 })
+
+import { snapshot } from "../evals/report"
+test("a snapshot keeps counts, times and failure kinds, and no answers or commands; dead runs are left out", () => {
+  const row = (over: object) => ({ at: "2026-12-05T10:00:00Z", scenario: "s1", model: "m", variant: "default", pass: true, seconds: 10, calls: 5, answer: "SECRET-ish text with a cluster name", commands: ["kubectl get x"], usage: { steps: 1, input: 1, output: 100, reasoning: 50, cost: 0 }, ...over })
+  const snap = snapshot([row({}), row({ at: "2026-12-05T11:00:00Z", pass: false, categories: ["diagnosis"], seconds: 20 }), row({ at: "2026-12-05T12:00:00Z", pass: false, categories: ["infrastructure"] })] as never, "2026-12-05")
+  expect(snap.groups["m · default"]!.s1).toEqual({ runs: 2, passed: 1, last_pass: false, seconds: 20, calls: 5, generated: 150, kinds: ["diagnosis"] })
+  expect(JSON.stringify(snap)).not.toContain("SECRET-ish")
+  expect(JSON.stringify(snap)).not.toContain("kubectl")
+})

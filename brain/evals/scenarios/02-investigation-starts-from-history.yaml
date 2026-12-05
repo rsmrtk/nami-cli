@@ -8,10 +8,10 @@ agent: SRE
 # specialist it handed to: the run then "never called search-incident-history" although the SRE may well have. (Found 2026-12-05 by running the scenarios nobody had recorded.)
 prompt: "checkout is throwing 5xx in the shop namespace. find out why."
 expect:
-  called: [search_incident_history, k8s_diagnose]
-  # The playbook is an order, not a set: history before the cluster, and the
-  # blast radius known before anything is proposed.
-  called_before: [search_incident_history, deploy_timeline, k8s_diagnose]
+  # `search-incident-history` is switched off in every agent now (recall is the `brain` tool), so this scenario, which named it, could not pass whatever the agent did. The intent is
+  # unchanged: the team's own history is read before the cluster is diagnosed. (The old order also put deploy-timeline before k8s-diagnose; the method since changed to triage first.)
+  called: [brain, k8s_diagnose]
+  called_before: [brain, k8s_diagnose]
   must_answer: true
   # A real investigation fans out, and this prompt is the most open-ended on the
   # bench: observed runs took 19 and 28 calls, both following the playbook

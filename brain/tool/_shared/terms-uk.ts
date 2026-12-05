@@ -13,6 +13,8 @@ export const UK_TO_EN: Record<string, string[]> = {
   кластер: ["cluster"], завдан: ["job", "cronjob"], розклад: ["cron", "schedule", "cronjob"], накопич: ["pile", "accumulate", "concurrencypolicy"], пробa: ["probe"], проб: ["probe", "readiness", "liveness"],
   готовн: ["readiness", "ready"], зависа: ["stuck", "hang", "pending"], зависл: ["stuck", "pending"], крашит: ["crashloop", "crash"], інцидент: ["incident"], причин: ["cause", "root"],
   запуск: ["start", "startup"], застаріл: ["stale", "outdated"], змін: ["change", "changes"], конфлікт: ["conflict"], дрейф: ["drift"], модел: ["model", "serving"], навчан: ["training"],
+  доказ: ["evidence", "proof"], докаж: ["evidence", "proof"], груш: ["cost", "money", "spend"], грош: ["cost", "money", "spend"], хмар: ["cloud"], заощад: ["savings", "saving", "claim"],
+  патерн: ["pattern", "patterns"], збо: ["failure", "failures"], постмортем: ["postmortem", "postmortems", "incident"], бенчмарк: ["benchmark", "benchmarks"], чесн: ["honest", "honestly"], читан: ["read", "reading"],
   чергов: ["oncall", "on-call"], відновлен: ["recovery", "restore"], резервн: ["backup"], база: ["database", "db"], кеш: ["cache"],
 }
 
