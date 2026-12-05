@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 
@@ -62,6 +62,32 @@ export const findingStats = (sinceMinutes = 180, now = Date.now()): FindingStats
     },
     { total: 0, observed: 0, inferred: 0, agents: 0, withoutEvidence: 0 },
   )
+
+/**
+ * Change plans of a project (`.naki/plans/*.json`, written by brain/tool/_shared/plans.ts): how many wait for a person, and how many are approved and still valid. Counts only; deciding
+ * is done in a terminal (`bun brain/script/plan.ts approve <id>`), never here.
+ */
+export type PlanStats = { pending: number; approved: number }
+export function planStats(directory: string, now = Date.now()): PlanStats {
+  const dir = path.join(directory, ".naki", "plans")
+  try {
+    return readdirSync(dir)
+      .filter((f) => /^plan-[0-9a-f]{8}\.json$/.test(f))
+      .reduce<PlanStats>(
+        (total, f) => {
+          try {
+            const plan = JSON.parse(readFileSync(path.join(dir, f), "utf8")) as { status?: string; expires_at?: string }
+            if (plan.status === "pending") total.pending++
+            else if (plan.status === "approved" && plan.expires_at && Date.parse(plan.expires_at) > now) total.approved++
+          } catch {}
+          return total
+        },
+        { pending: 0, approved: 0 },
+      )
+  } catch {
+    return { pending: 0, approved: 0 }
+  }
+}
 
 // the kube-context kubectl is using now, read from the kubeconfig (no process is started)
 export function kubeContext(): string {

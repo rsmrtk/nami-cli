@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
 import { contextProtection } from "./brain-db"
 
 test("a production-looking context is guarded, a lab one says nothing, and the switches are honoured", () => {
@@ -50,4 +50,26 @@ test("finding stats: none before the table exists, and counts by status and agen
   } finally {
     saved === undefined ? delete process.env.HM_INCIDENTS_DB : (process.env.HM_INCIDENTS_DB = saved)
   }
+})
+
+describe("change plans in the sidebar", () => {
+  test("pending and still-valid approved plans are counted; expired, rejected and strangers' files are not", async () => {
+    const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs")
+    const { tmpdir } = await import("node:os")
+    const path = await import("node:path")
+    const { planStats } = await import("./brain-db")
+    const dir = mkdtempSync(path.join(tmpdir(), "planstats-"))
+    expect(planStats(dir)).toEqual({ pending: 0, approved: 0 }) // no directory is not an error
+    const plans = path.join(dir, ".naki", "plans")
+    mkdirSync(plans, { recursive: true })
+    const now = Date.parse("2026-12-05T12:00:00Z")
+    const put = (name: string, body: object | string) => writeFileSync(path.join(plans, name), typeof body === "string" ? body : JSON.stringify(body))
+    put("plan-00000001.json", { status: "pending" })
+    put("plan-00000002.json", { status: "approved", expires_at: "2026-12-05T13:00:00Z" })
+    put("plan-00000003.json", { status: "approved", expires_at: "2026-12-05T11:00:00Z" })
+    put("plan-00000004.json", { status: "rejected" })
+    put("plan-00000005.json", "{not json")
+    put("notes.json", { status: "pending" })
+    expect(planStats(dir, now)).toEqual({ pending: 1, approved: 1 })
+  })
 })
