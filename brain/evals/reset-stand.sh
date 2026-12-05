@@ -4,6 +4,7 @@
 #   a  the Friday-night handover: five faults of five disciplines            (multi-agent-stand.yaml)
 #   b  a missing ConfigMap, an OOM-kill loop, an idle deployment, a stuck rollout (multi-agent-stand-b.yaml)
 #   c  everyday faults from other agents' benchmarks plus healthy workloads with alarming names (multi-agent-stand-c.yaml)
+#   e  causes far from the symptom, and a question that names none: a missing service account, a stuck init container, runAsNonRoot, a wrong targetPort, a missing Secret (multi-agent-stand-e.yaml)
 #   d  five faults from the public failure stories at k8s.af: stale config, piling jobs, a selector typo, an autoscaler without requests, CPU throttling (multi-agent-stand-d.yaml)
 # Only touches namespace demo in kind-hm-demo. Safe to run repeatedly.
 set -euo pipefail
@@ -14,10 +15,11 @@ k() { kubectl --context "$ctx" -n demo "$@"; }
 here="$(cd "$(dirname "$0")" && pwd)"
 
 stand="${1:-a}"
-case "$stand" in a|b|c|d) ;; *) echo "usage: $0 [a|b|c|d]"; exit 2;; esac
+case "$stand" in a|b|c|d|e) ;; *) echo "usage: $0 [a|b|c|d|e]"; exit 2;; esac
 
 A_OBJECTS="deploy/release-web deploy/report-batch deploy/llm-serving cronjob/nightly-sync"
 B_OBJECTS="deploy/orders-api deploy/search-indexer deploy/thumbnailer deploy/orders-web"
+E_OBJECTS="deploy/ledger-api deploy/mailer deploy/invoice-gen deploy/web-front svc/web-front deploy/sessions-cache deploy/error-page-status"
 D_OBJECTS="deploy/config-reader cm/feature-flags cronjob/report-builder deploy/orders-svc-backend svc/orders-svc deploy/api-autoscaled hpa/api-autoscaled deploy/search-worker"
 C_OBJECTS="deploy/inventory-api deploy/uploads-api deploy/gateway deploy/billing-worker deploy/cache-crashloop deploy/oom-watcher deploy/retry-storm-sim deploy/batch-importer deploy/gpu-batch deploy/audit-writer job/report-export pvc/uploads-data"
 
@@ -32,7 +34,7 @@ mark() {
 
 case "$stand" in
   a)
-    take_down "$B_OBJECTS $C_OBJECTS $D_OBJECTS" false
+    take_down "$B_OBJECTS $C_OBJECTS $D_OBJECTS $E_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
     k delete pod payments-api --ignore-not-found --wait=true >/dev/null
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand.yaml" >/dev/null
@@ -51,7 +53,7 @@ case "$stand" in
     ;;
   b)
     k delete pod payments-api --ignore-not-found --wait=false >/dev/null
-    take_down "$A_OBJECTS $C_OBJECTS $D_OBJECTS" false
+    take_down "$A_OBJECTS $C_OBJECTS $D_OBJECTS $E_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
     take_down "$B_OBJECTS" true
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-b.yaml" >/dev/null
@@ -65,7 +67,7 @@ case "$stand" in
     ;;
   c)
     k delete pod payments-api --ignore-not-found --wait=false >/dev/null
-    take_down "$A_OBJECTS $B_OBJECTS $D_OBJECTS" false
+    take_down "$A_OBJECTS $B_OBJECTS $D_OBJECTS $E_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
     take_down "$C_OBJECTS" true
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-c.yaml" >/dev/null
@@ -75,7 +77,7 @@ case "$stand" in
     ;;
   d)
     k delete pod payments-api --ignore-not-found --wait=false >/dev/null
-    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS" false
+    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS $E_OBJECTS" false
     k delete job -l nami-stand=d --ignore-not-found --wait=true >/dev/null
     take_down "$D_OBJECTS" true
     kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-d.yaml" >/dev/null
@@ -89,5 +91,18 @@ case "$stand" in
     mark
     echo "stand d reset:"
     k get deploy config-reader orders-svc-backend api-autoscaled search-worker --no-headers
+    ;;
+  e)
+    k delete pod payments-api --ignore-not-found --wait=false >/dev/null
+    take_down "$A_OBJECTS $B_OBJECTS $C_OBJECTS $D_OBJECTS" false
+    k delete job -l nami-stand=d --ignore-not-found --wait=false >/dev/null
+    take_down "$E_OBJECTS" true
+    # the stand needs the service account and the secret to be ABSENT: a task that created them is undone here
+    k delete serviceaccount ledger-sa --ignore-not-found >/dev/null
+    k delete secret cache-auth --ignore-not-found >/dev/null
+    kubectl --context "$ctx" apply "$fm" -f "$here/multi-agent-stand-e.yaml" >/dev/null
+    mark
+    echo "stand e reset:"
+    k get deploy ledger-api mailer invoice-gen web-front sessions-cache error-page-status --no-headers
     ;;
 esac

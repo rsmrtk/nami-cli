@@ -2226,6 +2226,7 @@ function WebSearch(props: ToolProps) {
  */
 function SubagentStrip(props: { parts: ToolPart[]; childShortcut: string; backgroundShortcut: string }) {
   const { theme } = useTheme()
+  const local = useLocal()
   const { navigate } = useRoute()
   const sync = useSync()
   const [open, setOpen] = createSignal<string | undefined>()
@@ -2248,6 +2249,8 @@ function SubagentStrip(props: { parts: ToolPart[]; childShortcut: string; backgr
         id: part.id,
         sessionID,
         agent: Locale.agentLabel(stringValue(state.input?.subagent_type) ?? "agent"),
+        // the agent's own colour: the same one its messages and the prompt use, so a row is told apart by it
+        color: local.agent.color(stringValue(state.input?.subagent_type) ?? "agent"),
         what: stringValue(state.input?.description) ?? "",
         running,
         failed,
@@ -2273,13 +2276,16 @@ function SubagentStrip(props: { parts: ToolPart[]; childShortcut: string; backgr
       <For each={rows()}>
         {(row) => (
           <box
+            border={["left"]}
+            borderColor={row.color}
+            paddingLeft={1}
             onMouseUp={() => {
               if (row.sessionID) navigate({ type: "session", sessionID: row.sessionID })
               else setOpen(open() === row.id ? undefined : row.id)
             }}
           >
             <text fg={row.failed ? theme.error : theme.text} wrapMode="none">
-              {row.running ? "◌" : row.failed ? "✗" : "✓"} <b>{row.agent}</b>
+              {row.running ? "◌" : row.failed ? "✗" : "✓"} <b style={{ fg: row.failed ? theme.error : row.color }}>{row.agent}</b>
               <span style={{ fg: theme.textMuted }}>
                 {row.what ? `  ${Locale.truncate(row.what, 48)}` : ""}
                 {row.tools ? `  · ${row.tools} tools` : ""}

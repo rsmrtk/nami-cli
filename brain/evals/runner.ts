@@ -176,7 +176,7 @@ export function check(scenario: Scenario, trace: Trace, notes: string[] = []): s
     const lines = (trace.answer.match(/^Recorded by code:/gm) ?? []).length
     if (lines !== 1) failures.push(`the answer has ${lines} "Recorded by code:" lines, exactly one expected`)
   }
-  for (const { check: c, output } of trace.state ?? []) if (!new RegExp(c.matches).test(output)) failures.push(`state after the run: ${c.why ?? c.run.slice(0, 70)} (got ${JSON.stringify(output.trim().slice(0, 80))}, wanted /${c.matches}/)`)
+  for (const { check: c, output } of trace.state ?? []) if (!new RegExp(c.matches).test(output.trim())) failures.push(`state after the run: ${c.why ?? c.run.slice(0, 70)} (got ${JSON.stringify(output.trim().slice(0, 80))}, wanted /${c.matches}/)`)
   return failures
 }
 

@@ -113,9 +113,9 @@ describe("reading a nami run", () => {
 })
 
 describe("the shipped scenarios", () => {
-  test("all thirty-seven load and each states a prompt and at least one expectation", async () => {
+  test("all thirty-eight load and each states a prompt and at least one expectation", async () => {
     const all = await loadScenarios()
-    expect(all).toHaveLength(37)
+    expect(all).toHaveLength(38)
     for (const s of all) {
       expect(s.prompt).not.toBe("")
       expect(Object.keys(s.expect).length).toBeGreaterThan(0)

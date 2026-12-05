@@ -149,3 +149,24 @@ test("a CronJob whose runs overlap is one finding that names the policy", () => 
   const two = analyze({ items: [{ kind: "CronJob", metadata: meta("c"), spec: {} }, job("a"), job("b")] }, now)
   expect(two.findings).toEqual([])
 })
+
+// found by stand E: the pods are Ready and the endpoints are listed, yet the Service sends to a port nothing declares
+const web = (ports: unknown[] | undefined, svcPorts: unknown[]) => ({
+  items: [
+    { kind: "Service", metadata: meta("web"), spec: { selector: { app: "web" }, ports: svcPorts } },
+    { kind: "Endpoints", metadata: meta("web"), subsets: [{ addresses: [{ ip: "10.0.0.1" }] }] },
+    pod("web-1", { ...running() }, { containers: [{ name: "c", ...(ports ? { ports } : {}) }] }, { labels: { app: "web" } }),
+  ],
+})
+test("a Service whose targetPort no pod declares is found even though the pods are Ready", () => {
+  const f = analyze(web([{ containerPort: 80 }], [{ port: 80, targetPort: 8081 }]), now).findings.find((x) => x.owner === "Service/web")
+  expect(f?.what).toContain("targetPort 8081")
+  expect(f?.evidence).toContain("declare 80")
+})
+test("no false alarm: the port is declared, named, defaulted to the service port, or the pods declare nothing", () => {
+  const none = (x: unknown) => expect(analyze(x as never, now).findings.find((f) => f.owner === "Service/web")).toBeUndefined()
+  none(web([{ containerPort: 8081 }], [{ port: 80, targetPort: 8081 }]))
+  none(web([{ name: "http", containerPort: 80 }], [{ port: 80, targetPort: "http" }]))
+  none(web([{ containerPort: 80 }], [{ port: 80 }]))
+  none(web(undefined, [{ port: 80, targetPort: 8081 }])) // ports are optional: no declaration, no claim
+})

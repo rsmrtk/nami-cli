@@ -176,7 +176,20 @@ export function analyze(list: { items?: Obj[] }, now = Date.now(), intents: Inte
     const selector = s.spec?.selector
     if (!selector || s.spec?.type === "ExternalName") continue
     const addresses = (endpoints.get(name(s))?.subsets ?? []).flatMap((x: Obj) => x.addresses ?? [])
-    if (addresses.length) continue
+    if (addresses.length) {
+      // pods Ready and endpoints listed, and still nothing answers: the Service sends to a port no pod declares. containerPort is optional,
+      // so this is only said when the matching pods DO declare ports and none of them is the target (a named target is looked up by name)
+      const pods = by("Pod").filter((p) => Object.entries(selector).every(([k, v]) => p.metadata?.labels?.[k] === v))
+      const declared = pods.flatMap((p) => (p.spec?.containers ?? []).flatMap((c: Obj) => c.ports ?? []))
+      if (declared.length)
+        for (const sp of s.spec?.ports ?? []) {
+          const target = sp.targetPort ?? sp.port
+          const ok = declared.some((d: Obj) => (typeof target === "number" ? d.containerPort === target : d.name === target))
+          if (!ok)
+            add("warning", ref(s), `targetPort ${target} is not a port any pod behind it declares`, `service port ${sp.port} -> targetPort ${target}; the pods declare ${[...new Set(declared.map((d: Obj) => d.containerPort))].join(", ")}; endpoints exist because the pods are Ready, not because anything listens there`, "containerPort is optional, so confirm with a request from inside the cluster before changing the Service")
+        }
+      continue
+    }
     const matching = by("Pod").filter((p) => Object.entries(selector).every(([k, v]) => p.metadata?.labels?.[k] === v)).length
     add("warning", ref(s), "no ready endpoints", matching ? `selector matches ${matching} pod(s), none Ready` : "selector matches no pod", matching ? undefined : "the selector and the pod labels do not agree")
   }
