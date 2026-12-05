@@ -22,12 +22,15 @@ export const TESTS: Record<string, string[]> = {
   "plugin/undo-guard.ts": ["test/undo-guard.test.ts", "test/guard-gaps.test.ts"],
   "plugin/delegation-guard.ts": ["test/delegation-guard.test.ts", "test/guard-gaps.test.ts"],
   "plugin/intent-guard.ts": ["test/intent-guard.test.ts", "test/guard-gaps.test.ts"],
-  "tool/_shared/changes.ts": ["test/summary-guard.test.ts", "test/guard-gaps.test.ts"],
   "tool/_shared/answer-key.ts": ["test/answer-key.test.ts"],
   "tool/_shared/findings.ts": ["test/findings.test.ts", "test/finding-tool.test.ts", "test/boundaries-new.test.ts"],
   "tool/_shared/outcome.ts": ["test/outcome.test.ts", "test/outcome-guard.test.ts", "test/boundaries-new.test.ts"],
   "tool/_shared/private-mode.ts": ["test/private-mode.test.ts", "test/boundaries-new.test.ts"],
   "tool/_shared/intent.ts": ["test/triage-extras.test.ts", "test/guard-gaps.test.ts"],
+  "tool/_shared/changes.ts": ["test/changes.test.ts", "test/summary-guard.test.ts", "test/guard-gaps.test.ts"],
+  "tool/_shared/protected-paths.ts": ["test/self-guard.test.ts"],
+  "tool/_shared/audit.ts": ["test/audit-chain.test.ts"],
+  "tool/_shared/plans.ts": ["test/plans.test.ts"],
   "tool/_shared/triage.ts": ["test/triage.test.ts", "test/triage-extras.test.ts", "test/triage-boundaries.test.ts"],
 }
 

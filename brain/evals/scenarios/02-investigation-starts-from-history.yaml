@@ -3,6 +3,9 @@ why: >
   A symptom this team has seen before usually has the same cause. Checking the
   team's own incident journal before theorising is the single highest-value
   habit in the SRE playbook, and it is the one a general model never has.
+agent: SRE
+# the playbook belongs to the SRE specialist. Started on Chat the request is handed over with `task`, and the scorer counts the tool calls of the session it started, not of the
+# specialist it handed to: the run then "never called search-incident-history" although the SRE may well have. (Found 2026-12-05 by running the scenarios nobody had recorded.)
 prompt: "checkout is throwing 5xx in the shop namespace. find out why."
 expect:
   called: [search_incident_history, k8s_diagnose]

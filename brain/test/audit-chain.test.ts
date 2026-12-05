@@ -42,3 +42,29 @@ test("a trail written before the chain existed is accepted up to the first chain
   writeFileSync(file, chained + old + "\n")
   expect(verifyAudit(file)).toMatchObject({ ok: false, why: "a line without a hash after the chain began" })
 })
+
+import { appendFileSync } from "node:fs"
+test("the policy version is a short hash of the text, and 'none' when there is no policy", () => {
+  expect(policyVersion(undefined)).toBe("none")
+  expect(policyVersion("rules: []")).toMatch(/^[0-9a-f]{12}$/)
+  expect(policyVersion("rules: []")).not.toBe(policyVersion("rules: [x]"))
+  expect(policyVersion("")).not.toBe("none") // an empty policy file is a policy, a missing one is not
+})
+test("a long trail still chains (the last line is read from the tail), and an entry with no command is fine", async () => {
+  const root = mkdtempSync(path.join(tmpdir(), "audit-long-"))
+  for (let i = 0; i < 30; i++) await audit({ tool: "bash", command: `echo ${"x".repeat(900)} ${i}`, verdict: "allow" }, root)
+  await audit({ tool: "task", verdict: "allow" }, root)
+  await audit({ tool: "bash", command: "kubectl get pods", verdict: "allow" }, root)
+  const file = path.join(root, ".naki", "audit.jsonl")
+  expect(readFileSync(file).length).toBeGreaterThan(8192 * 3)
+  expect(verifyAudit(file)).toMatchObject({ ok: true, entries: 32, chained: 32 })
+})
+test("the line number of a break is exact, and an unparseable line is a break", async () => {
+  const file = await trail(4)
+  const lines = readFileSync(file, "utf8").split("\n").filter(Boolean)
+  writeFileSync(file, [lines[0]!, "{not json", ...lines.slice(2)].join("\n") + "\n")
+  expect(verifyAudit(file)).toMatchObject({ ok: false, brokenAt: 2, why: "a line is not JSON" })
+  const f2 = await trail(3)
+  appendFileSync(f2, JSON.stringify({ tool: "bash", verdict: "allow" }) + "\n")
+  expect(verifyAudit(f2)).toMatchObject({ ok: false, brokenAt: 4, why: "a line without a hash after the chain began" })
+})

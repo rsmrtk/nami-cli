@@ -28,6 +28,8 @@ and whether Prometheus and Loki answer. Every line is `ok`, `warn` or `FAIL` wit
 | `context-guard` | `kubectl` / `helm` / a cluster tool with no `--context` while the current context looks like production | `NAMI_PROTECTED_CONTEXTS`, `protected_contexts` in `~/.naki/config.json`, `NAMI_ALLOW_IMPLICIT_CONTEXT=1` |
 | `undo-guard` | a `rollout undo` before the session has read that deployment's revisions (an undo to an equally broken revision cures nothing) | `NAMI_UNDO_WITHOUT_LOOKING=1` |
 | `delegation-guard` | after a shift handover, only `task` once three preparatory calls are used: the work is handed to the specialists | `NAMI_FORCE_DELEGATION=0` |
+| `self-guard` | agents cannot write the policy, the audit trail, the protected-context settings, the patrol state, the guards' code or a change plan's approval | `NAMI_GUARD_EDIT=1` (not for plan approval) |
+| `plan-guard` | with `NAMI_REQUIRE_PLAN=1` a change runs only if a person approved a plan that contains exactly that command (`change-plan` tool, `script/plan.ts`) | `NAMI_REQUIRE_PLAN` |
 | `intent-guard` | agents cannot write or edit `.naki/intent.yaml`, the file where a person declares that something is on purpose (a reason, an owner and an end date are required) | |
 | `outcome-guard` | the output of a change that ended in a timeout or a dropped connection says the outcome is unknown and forbids the blind retry | |
 | `private-guard` | with `NAMI_PRIVATE_MODE=1`: web tools, shell commands to a non-local host and non-local model providers are refused | `NAMI_PRIVATE_MODE`, `NAMI_PRIVATE_ALLOW_HOSTS`, `NAMI_PRIVATE_PROVIDERS` |
@@ -41,7 +43,7 @@ and whether Prometheus and Loki answer. Every line is `ok`, `warn` or `FAIL` wit
 
 ## The tools (`tool/`)
 
-`k8s-triage` (one sweep of a namespace, judged by status and never by name), `finding` (structured findings shared between agents), `k8s-diagnose`, `deploy-timeline`, `metric-query`, `log-query`, `slo-status`, `dependency-map`, `discover-infra`,
+`change-plan` (propose a change for a person to approve), `k8s-triage` (one sweep of a namespace, judged by status and never by name), `finding` (structured findings shared between agents), `k8s-diagnose`, `deploy-timeline`, `metric-query`, `log-query`, `slo-status`, `dependency-map`, `discover-infra`,
 `blast-radius`, `k8s-rightsizing`, `k8s-cost-breakdown`, `find-idle-resources`, `cost-diagnose`, `cost-anomaly-scan`, `commitment-coverage`, `plan-cost-forecast`, `aws-price`, `calc`, `knowledge`
 (reference notes, searched not loaded), `brain` / `log-case` / `log-incident` / `search-*` / `postmortem-draft` (the memory). Tools that read a cluster take a `context`.
 

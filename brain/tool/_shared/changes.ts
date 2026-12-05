@@ -7,11 +7,12 @@
 
 // the mutating verbs of the cloud CLIs. A denylist of verb prefixes (`delete`, `delete-db-instance`, `terminate-instances`, `put-object`) read after the service name;
 // a plain read (`describe-*`, `list-*`, `get-*`) never starts with one of these.
-const CLOUD_VERB =
-  "(?:delete|terminate|destroy|remove|create|run|start|stop|reboot|restart|deallocate|modify|update|put|attach|detach|associate|disassociate|authorize|revoke|release|allocate|register|deregister|tag|untag|invoke|publish|send|enable|disable|reset|restore|cancel|apply|add|set|import|replace|resize|scale|upgrade|deploy|promote|failover|purge|empty|rb|mb|rm|mv|cp|sync|rotate|schedule|execute|assign|grant|move|copy|snapshot|patch|rollback|rollout|drain)[a-z0-9-]*"
+export const CLOUD_VERBS = ["delete", "terminate", "destroy", "remove", "create", "run", "start", "stop", "reboot", "restart", "deallocate", "modify", "update", "put", "attach", "detach", "associate", "disassociate", "authorize", "revoke", "release", "allocate", "register", "deregister", "tag", "untag", "invoke", "publish", "send", "enable", "disable", "reset", "restore", "cancel", "apply", "add", "set", "import", "replace", "resize", "scale", "upgrade", "deploy", "promote", "failover", "purge", "empty", "rb", "mb", "rm", "mv", "cp", "sync", "rotate", "schedule", "execute", "assign", "grant", "move", "copy", "snapshot", "patch", "rollback", "rollout", "drain"]
+const CLOUD_VERB = `(?:${CLOUD_VERBS.join("|")})[a-z0-9-]*`
 
 // the verbs of a database client or a cache that change data
-const SQL_WRITE = "(?:drop|delete|truncate|update|insert|alter|create|grant|revoke|flushall|flushdb|replace|merge|vacuum|reindex|del|set|expire|rename)"
+export const SQL_VERBS = ["drop", "delete", "truncate", "update", "insert", "alter", "create", "grant", "revoke", "flushall", "flushdb", "replace", "merge", "vacuum", "reindex", "del", "set", "expire", "rename"]
+const SQL_WRITE = `(?:${SQL_VERBS.join("|")})`
 
 export const CHANGING = [
   /\b(?:kubectl|oc)\b[^|;&]*\b(apply|delete|patch|scale|replace|create|label|annotate|drain|cordon|uncordon|taint|edit|set|run|expose|autoscale)\b/,
@@ -32,8 +33,8 @@ export const CHANGING = [
   /\b(curl|http|https|xh|wget)\b[^|;&]*(?:(?:-X|--request|--method)[=\s]*['"]?(?:POST|PUT|PATCH|DELETE|post|put|patch|delete)\b|\s(?:--post-data|--post-file|--body-data|--body-file)(?=[\s=]|$))/,
   /\b(curl|http|https|xh)\b[^|;&]*\s(?:-d|-F|-T|--data(?:-[a-z]+)?|--form|--upload-file)(?=[\s='"@]|$)/,
   // commands that act inside a pod or on a host: the thing they stop or write is not visible to kubectl
-  /(?:^|\s--\s+|\bexec\b[^|;&]*?\s|\b(?:sh|bash|zsh)\s+-c\s+['"]\s*)(?:sudo\s+)?(?:kill|pkill|killall|reboot|shutdown|halt|poweroff|mkfs[.\w]*|dd|truncate|apt(?:-get)?\s+(?:install|remove|purge)|apk\s+(?:add|del)|yum\s+(?:install|remove)|systemctl\s+(?:start|stop|restart|disable|enable|reload|mask)|service\s+\S+\s+(?:start|stop|restart|reload))(?=\s|$)/,
-  /^(?:sudo\s+)?(?:kill|pkill|killall|reboot|shutdown|halt|poweroff|mkfs[.\w]*|dd|truncate|systemctl\s+(?:start|stop|restart|disable|enable|reload|mask)|service\s+\S+\s+(?:start|stop|restart|reload))(?=\s|$)/,
+  /(?:^|\s--\s+|\bexec\b[^|;&]*?\s|\b(?:sh|bash|zsh)\s+-c\s+['"]\s*)(?:sudo\s+)?(?:kill|pkill|killall|reboot|shutdown|halt|poweroff|mkfs[.\w]*|dd|truncate|apt(?:-get)?\s+(?:install|remove|purge)|apk\s+(?:add|del)|yum\s+(?:install|remove)|systemctl\s+(?:start|stop|restart|disable|enable|reload|mask)|service\s+\S+\s+(?:start|stop|restart|reload))(?=[\s'";|&)]|$)/,
+  /^(?:sudo\s+)?(?:kill|pkill|killall|reboot|shutdown|halt|poweroff|mkfs[.\w]*|dd|truncate|systemctl\s+(?:start|stop|restart|disable|enable|reload|mask)|service\s+\S+\s+(?:start|stop|restart|reload))(?=[\s'";|&)]|$)/,
   // packages installed on the machine
   /\b(?:npm|pnpm|yarn|bun|pip3?|brew|apt(?:-get)?|apk|yum|dnf|gem|cargo|go)\s+(?:install|uninstall|remove|add|upgrade|update|i)\b/,
   // SQL and cache clients: a statement that writes
@@ -47,6 +48,9 @@ export const CHANGING = [
 const emptyQuotes = (segment: string) => segment.replace(/'[^']*'|"[^"]*"/g, "''")
 const REDIRECT = CHANGING[CHANGING.length - 1]!
 const segments = (command: string) => command.split(/\s*(?:\|\||&&|;|\n|\|)\s*/)
+
+/** The parts of a command line that change something, one by one: an approval is given to a command, not to a line that hides a second one behind `&&`. */
+export const changingSegments = (command: string) => segments(command).map((x) => x.trim()).filter((segment) => CHANGING.some((re) => (re === REDIRECT ? re.test(emptyQuotes(segment)) : re.test(segment))))
 
 export const isChange = (command: string) => segments(command).some((segment) => CHANGING.some((re) => (re === REDIRECT ? re.test(emptyQuotes(segment)) : re.test(segment))))
 

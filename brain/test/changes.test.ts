@@ -92,3 +92,61 @@ test("a script or an interpreter on a file is neither a change nor a read: it is
   for (const c of ["bash ./fix.sh", "python3 repair.py", "./run.sh --now", "sh deploy.sh", "ssh host restart-things", "kubectl exec web-1 -- sh /scripts/fix.sh"]) expect([c, isOpaque(c)]).toEqual([c, true])
   for (const c of ["kubectl get pods", "bash -c 'echo hi'", "kubectl delete pod x", "node -e 'console.log(1)'"]) expect([c, isOpaque(c)]).toEqual([c, false])
 })
+
+// every element of a list is tried, so a verb that is dropped from a pattern is found by a test and not by luck
+import { CLOUD_VERBS, SQL_VERBS } from "../tool/_shared/changes"
+test("every mutating cloud verb is a change, for each cloud CLI, with a profile or options before the service", () => {
+  for (const verb of CLOUD_VERBS) {
+    for (const cli of ["aws ec2", "aws --profile p --region eu-north-1 rds", "gcloud compute instances", "az vm", "gsutil", "eksctl", "pulumi"]) {
+      const c = `${cli} ${verb}-thing --name x`
+      expect([c, isChange(c)]).toEqual([c, true])
+    }
+  }
+})
+test("every SQL or cache verb is a change when it reaches a database client, in either case", () => {
+  for (const verb of SQL_VERBS)
+    for (const client of ["psql -c", "mysql -e", "redis-cli", "mongosh --eval", "sqlite3 db.sqlite"]) {
+      for (const text of [verb, verb.toUpperCase()]) {
+        const c = `${client} '${text} x'`
+        expect([c, isChange(c)]).toEqual([c, true])
+      }
+    }
+})
+test("what is run inside a pod or on a host is a change for every stopping, killing or installing command, behind -- , exec or sh -c", () => {
+  const inner = ["kill 1", "pkill -f w", "killall w", "reboot", "shutdown -h now", "halt", "poweroff", "mkfs.ext4 /dev/x", "dd if=/dev/zero of=/x", "truncate -s 0 /x", "apt-get install x", "apt remove x", "apk add x", "apk del x", "yum install x", "yum remove x", "systemctl restart x", "systemctl stop x", "systemctl start x", "systemctl disable x", "service nginx restart", "service nginx stop"]
+  for (const cmd of inner) {
+    for (const wrap of [(c: string) => `kubectl exec web-1 -- ${c}`, (c: string) => `kubectl exec web-1 -- sh -c '${c}'`, (c: string) => `kubectl exec web-1 -- bash -c "${c}"`, (c: string) => `kubectl exec web-1 -- zsh -c '${c}'`, (c: string) => `sudo ${c}`, (c: string) => c]) {
+      const c = wrap(cmd)
+      expect([c, isChange(c)]).toEqual([c, true])
+    }
+  }
+})
+test("a package installed on the machine is a change for each package manager", () => {
+  for (const mgr of ["npm", "pnpm", "yarn", "bun", "pip", "pip3", "brew", "apt", "apt-get", "apk", "yum", "dnf", "gem", "cargo", "go"]) for (const v of ["install", "uninstall", "remove", "add", "upgrade", "update"]) {
+    const c = `${mgr} ${v} thing`
+    expect([c, isChange(c)]).toEqual([c, true])
+  }
+})
+test("a script or an interpreter is opaque for each interpreter, with a relative path, and not when it only runs a one-liner", () => {
+  for (const x of ["bash", "sh", "zsh", "dash", "python", "python3", "node", "bun", "deno", "ruby", "perl", "php", "source", "."]) {
+    const c = `${x} ./fix.sh`
+    expect([c, isOpaque(c)]).toEqual([c, true])
+  }
+  for (const c of ["./fix.sh", "../fix.sh", "sudo ./fix.sh"]) expect([c, isOpaque(c)]).toEqual([c, true])
+  for (const c of ["python3 -c 'print(1)'", "bash -c 'echo hi'", "node -e '1'"]) expect([c, isOpaque(c)]).toEqual([c, false])
+})
+test("an HTTP method is a change in either case, with = or a space, and for each tool", () => {
+  for (const tool of ["curl", "http", "xh", "wget"]) for (const m of ["POST", "PUT", "PATCH", "DELETE", "post", "put", "patch", "delete"]) {
+    for (const flag of ["-X", "--request", "--method"]) for (const sep of [" ", "="]) {
+      const c = `${tool} ${flag}${sep}${m} https://x`
+      expect([c, isChange(c)]).toEqual([c, true])
+    }
+  }
+  for (const c of ["wget --post-data=a=b https://x", "wget --post-file f https://x", "wget --body-data=a https://x", "curl --data-binary @f https://x", "curl --upload-file f https://x", "curl --form a=b https://x", "curl --data-raw a https://x"]) expect([c, isChange(c)]).toEqual([c, true])
+})
+test("commands joined by every separator are looked at one by one", () => {
+  for (const sep of [" && ", " ; ", " || ", " | ", "\n"]) {
+    const c = `kubectl get pods${sep}kubectl delete pod x`
+    expect([c, isChange(c)]).toEqual([c, true])
+  }
+})

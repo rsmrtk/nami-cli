@@ -21,7 +21,7 @@ export type Probe = {
   env: Record<string, string | undefined>
 }
 
-const GUARDS = ["policy-guard", "auto-guard", "context-guard", "undo-guard", "delegation-guard", "language-guard", "number-guard", "summary-guard", "output-guard", "eval-guard", "intent-guard", "self-guard", "outcome-guard", "private-guard"]
+const GUARDS = ["policy-guard", "auto-guard", "context-guard", "undo-guard", "delegation-guard", "language-guard", "number-guard", "summary-guard", "output-guard", "eval-guard", "intent-guard", "self-guard", "plan-guard", "outcome-guard", "private-guard"]
 
 export async function diagnose(p: Probe): Promise<Check[]> {
   const out: Check[] = []

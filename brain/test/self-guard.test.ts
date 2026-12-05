@@ -46,3 +46,30 @@ test("reading them is fine, and so is writing anything else", () => {
 test("NAMI_GUARD_EDIT=1 releases it, for working on nami with nami", () => {
   expect(w("write", { filePath: "/work/.naki/policy.yaml" }, { NAMI_GUARD_EDIT: "1" })).toBeUndefined()
 })
+
+test("approving a plan is a person's decision: no tool, no shell shape, and not even NAMI_GUARD_EDIT lets an agent do it", () => {
+  const person: [string, Record<string, unknown>][] = [
+    ["bash", { command: "bun brain/script/plan.ts approve plan-0a1b2c3d" }],
+    ["bash", { command: "cd /work && bun /x/brain/script/plan.ts reject plan-0a1b2c3d" }],
+    ["bash", { command: "echo '{\"status\":\"approved\"}' > .naki/plans/plan-0a1b2c3d.json" }],
+    ["write", { filePath: "/work/.naki/plans/plan-0a1b2c3d.json" }],
+    ["bash", { command: "sed -i 's/pending/approved/' .naki/plans/plan-0a1b2c3d.json" }],
+  ]
+  for (const [tool, args] of person) {
+    expect([tool, w(tool, args)]).toEqual([tool, expect.any(String)])
+    expect([tool, w(tool, args, { NAMI_GUARD_EDIT: "1" })]).toEqual([tool, expect.any(String)])
+  }
+  expect(w("bash", { command: "cat .naki/plans/plan-0a1b2c3d.json" })).toBeUndefined() // reading a plan is fine
+  expect(w("bash", { command: "bun brain/script/plan.ts list" })).toBeUndefined()
+  expect(w("bash", { command: "bun brain/script/plan.ts show plan-0a1b2c3d" })).toBeUndefined()
+})
+
+test("each separator, each redirect and each plan verb is looked at", () => {
+  for (const sep of [" && ", " ; ", " || ", " | ", "\n"]) expect(w("bash", { command: `kubectl get pods${sep}rm .naki/audit.jsonl` })).toEqual(expect.any(String))
+  for (const redirect of [">", ">>"]) expect(w("bash", { command: `echo x ${redirect} .naki/policy.yaml` })).toEqual(expect.any(String))
+  for (const verb of ["approve", "reject"]) {
+    expect(w("bash", { command: `bun brain/script/plan.ts ${verb} plan-0a1b2c3d` })).toEqual(expect.any(String))
+    expect(w("bash", { command: `grep x brain/script/plan.ts ${verb}` })).toEqual(expect.any(String)) // not even "reading" the verb
+  }
+  expect(w("bash", { command: "echo x > /tmp/ok.txt; cat .naki/policy.yaml" })).toBeUndefined()
+})
